@@ -44,12 +44,50 @@ export default function LoginPage() {
         data.user.role === 'AUDITOR' ? '/auditor/dashboard' : '/dashboard';
 
       setTimeout(() => {
-        router.push(roleTarget);
-        router.refresh();
-      }, 700);
+        window.location.href = roleTarget;
+      }, 400);
     } catch (err) {
       console.error(err);
       setErrorMessage('Network error occurred. Please try again later.');
+      setIsLoading(false);
+    }
+  };
+
+  const instantLogin = async (userEmail: string, userPass: string) => {
+    setEmail(userEmail);
+    setPassword(userPass);
+    setIsLoading(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEmail, password: userPass }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.error || 'Authentication failed.');
+        setIsLoading(false);
+        return;
+      }
+
+      setSuccessMessage(`Signed in as ${data.user.fullName}! Loading dashboard...`);
+      const roleTarget = 
+        data.user.role === 'SUPER_ADMIN' || data.user.role === 'INSTITUTION_ADMIN' ? '/admin/dashboard' :
+        data.user.role === 'HOD' ? '/hod/dashboard' :
+        data.user.role === 'FACULTY' ? '/faculty/dashboard' :
+        data.user.role === 'ACCREDITATION_COORDINATOR' || data.user.role === 'PROGRAM_COORDINATOR' ? '/accreditation/dashboard' :
+        data.user.role === 'AUDITOR' ? '/auditor/dashboard' : '/dashboard';
+
+      setTimeout(() => {
+        window.location.href = roleTarget;
+      }, 300);
+    } catch {
+      setErrorMessage('Network error occurred during instant login.');
       setIsLoading(false);
     }
   };
@@ -88,47 +126,62 @@ export default function LoginPage() {
             Sign in to access Lovely Professional University (LPU) outcome analytics, CO-PO attainment, and NBA Tier-I SAR accreditation.
           </p>
 
-          {/* Quick Fill Test Accounts */}
-          <div className="mt-6 p-4 bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl space-y-2">
-            <p className="text-[10px] font-extrabold text-[#0E382F] uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#E5A93C]" />
-              5 Institutional Roles (Click to Quick-Fill):
-            </p>
-            <div className="flex flex-wrap gap-1.5">
+          {/* Quick Instant Sign-In Role Badges */}
+          <div className="mt-6 p-4 bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-extrabold text-[#0E382F] uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5A93C]" />
+                1-Click Instant Demo Login:
+              </p>
+              <span className="text-[9px] font-bold text-[#52665C] bg-[#E8F5EF] text-[#0E382F] px-2 py-0.5 rounded-full">
+                Single Click
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => setQuickCredentials('admin@outcome360.edu', 'Admin@123')}
-                className="px-2.5 py-1.5 text-xs font-bold bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:text-[#0E382F] rounded-xl text-slate-700 shadow-2xs transition"
+                disabled={isLoading}
+                onClick={() => instantLogin('admin@outcome360.edu', 'Admin@123')}
+                className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
-                Super Admin
+                <div className="text-xs font-bold text-[#0E382F]">Super Admin</div>
+                <div className="text-[10px] text-slate-500">Dr. Mitchell</div>
               </button>
               <button
                 type="button"
-                onClick={() => setQuickCredentials('hod.cse@outcome360.edu', 'Hod@123')}
-                className="px-2.5 py-1.5 text-xs font-bold bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:text-[#0E382F] rounded-xl text-slate-700 shadow-2xs transition"
+                disabled={isLoading}
+                onClick={() => instantLogin('hod.cse@outcome360.edu', 'Hod@123')}
+                className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
-                HOD (CSE)
+                <div className="text-xs font-bold text-[#0E382F]">HOD (CSE)</div>
+                <div className="text-[10px] text-slate-500">Dr. Jenkins</div>
               </button>
               <button
                 type="button"
-                onClick={() => setQuickCredentials('faculty.cse@outcome360.edu', 'Faculty@123')}
-                className="px-2.5 py-1.5 text-xs font-bold bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:text-[#0E382F] rounded-xl text-slate-700 shadow-2xs transition"
+                disabled={isLoading}
+                onClick={() => instantLogin('faculty.cse@outcome360.edu', 'Faculty@123')}
+                className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
-                Faculty
+                <div className="text-xs font-bold text-[#0E382F]">Faculty</div>
+                <div className="text-[10px] text-slate-500">Prof. Chen</div>
               </button>
               <button
                 type="button"
-                onClick={() => setQuickCredentials('coordinator.obe@outcome360.edu', 'Coord@123')}
-                className="px-2.5 py-1.5 text-xs font-bold bg-white border border-[#0E382F] text-[#0E382F] hover:bg-[#E8F5EF] rounded-xl shadow-2xs transition"
+                disabled={isLoading}
+                onClick={() => instantLogin('coordinator.obe@outcome360.edu', 'Coord@123')}
+                className="p-2 text-left bg-white border border-[#0E382F] bg-[#E8F5EF]/30 hover:bg-[#E8F5EF] rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
-                Accreditation Coord
+                <div className="text-xs font-bold text-[#0E382F]">Accred. Coord</div>
+                <div className="text-[10px] text-slate-500">Dr. Sharma</div>
               </button>
               <button
                 type="button"
-                onClick={() => setQuickCredentials('auditor@outcome360.edu', 'Auditor@123')}
-                className="px-2.5 py-1.5 text-xs font-bold bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:text-[#0E382F] rounded-xl text-slate-700 shadow-2xs transition"
+                disabled={isLoading}
+                onClick={() => instantLogin('auditor@outcome360.edu', 'Auditor@123')}
+                className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50 col-span-2 sm:col-span-1"
               >
-                Auditor
+                <div className="text-xs font-bold text-[#0E382F]">Auditor</div>
+                <div className="text-[10px] text-slate-500">Dr. Vance</div>
               </button>
             </div>
           </div>
