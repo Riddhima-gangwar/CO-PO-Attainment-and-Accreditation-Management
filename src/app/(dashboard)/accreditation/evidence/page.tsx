@@ -1,8 +1,16 @@
-export default function EvidencePage() {
+import React, { Suspense } from 'react';
+import EvidenceVaultHub from '@/components/accreditation/EvidenceVaultHub';
+
+export default function AccreditationEvidencePage() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Evidence</h1>
-      <p>Placeholder for Evidence functionality.</p>
-    </div>
+    <Suspense
+      fallback={
+        <div className="py-24 text-center bg-white rounded-3xl border border-slate-200">
+          <p className="text-sm font-semibold text-slate-600">Loading Evidence Repository...</p>
+        </div>
+      }
+    >
+      <EvidenceVaultHub />
+    </Suspense>
   );
 }

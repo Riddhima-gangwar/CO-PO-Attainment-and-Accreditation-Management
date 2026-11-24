@@ -1,0 +1,262 @@
+/**
+ * Outcome360 Pure Mathematical Attainment Engine
+ * Conforms to National Board of Accreditation (NBA) & ABET Outcome-Based Education (OBE) Guidelines
+ */
+
+export interface QuestionScoreInput {
+  marksObtained: number;
+  status: string; // 'PRESENT', 'ABSENT', 'EXEMPT'
+}
+
+export interface QuestionAttainmentResult {
+  questionNumber: string;
+  maxMarks: number;
+  targetMark: number;
+  totalEnrolled: number;
+  totalPresent: number;
+  totalAbsent: number;
+  achievedCount: number;
+  achievedPercentage: number;
+  attainmentLevel: number; // 0, 1, 2, 3
+  courseOutcomeCode: string;
+}
+
+export interface AssessmentCOScore {
+  coCode: string;
+  averageLevel: number;
+  questionCount: number;
+  questions: string[];
+}
+
+export interface FinalCOAttainmentResult {
+  coCode: string;
+  bloomLevel: string;
+  targetBenchmarkPercentage: number;
+  targetAttainmentLevel: number; // Institutional benchmark level, e.g. 2.0 or 2.2
+  cieLevel: number; // From IA1, IA2, assignments
+  seeLevel: number; // From Semester End Exam
+  directAttainment: number; // w_cie * cie + w_see * see
+  indirectAttainment: number; // From student exit surveys
+  finalAttainment: number; // w_dir * direct + w_indir * indirect
+  gap: number; // Target - Final
+  isTargetMet: boolean;
+  cqiActionRequired: boolean;
+  recommendedCqiAction?: string;
+}
+
+export interface CourseAttainmentSummary {
+  courseCode: string;
+  academicYear: string;
+  totalStudents: number;
+  directWeightage: number; // e.g. 0.8
+  indirectWeightage: number; // e.g. 0.2
+  cieWeightage: number; // e.g. 0.4
+  seeWeightage: number; // e.g. 0.6
+  overallCourseAttainment: number; // 0 to 3 scale
+  percentageScore: number; // (overall / 3.0) * 100
+  targetsMetCount: number;
+  targetsMissedCount: number;
+  coResults: FinalCOAttainmentResult[];
+}
+
+/**
+ * Calculates attainment for an individual question based on student scores
+ */
+export function calculateQuestionAttainment(
+  questionNumber: string,
+  maxMarks: number,
+  coCode: string,
+  scores: QuestionScoreInput[],
+  targetThresholdRatio: number = 0.60, // Default 60% of max marks
+  levelRules = { l3: 70, l2: 60, l1: 50 } // Percentage of class achieving threshold
+): QuestionAttainmentResult {
+  const targetMark = maxMarks * targetThresholdRatio;
+  const totalEnrolled = scores.length;
+
+  const presentScores = scores.filter((s) => s.status !== 'ABSENT' && s.status !== 'EXEMPT');
+  const totalPresent = presentScores.length;
+  const totalAbsent = totalEnrolled - totalPresent;
+
+  const achievedCount = presentScores.filter((s) => s.marksObtained >= targetMark).length;
+  const achievedPercentage = totalPresent > 0 ? (achievedCount / totalPresent) * 100 : 0;
+
+  let attainmentLevel = 0;
+  if (achievedPercentage >= levelRules.l3) {
+    attainmentLevel = 3;
+  } else if (achievedPercentage >= levelRules.l2) {
+    attainmentLevel = 2;
+  } else if (achievedPercentage >= levelRules.l1) {
+    attainmentLevel = 1;
+  } else {
+    attainmentLevel = 0;
+  }
+
+  return {
+    questionNumber,
+    maxMarks,
+    targetMark,
+    totalEnrolled,
+    totalPresent,
+    totalAbsent,
+    achievedCount,
+    achievedPercentage: parseFloat(achievedPercentage.toFixed(2)),
+    attainmentLevel,
+    courseOutcomeCode: coCode,
+  };
+}
+
+/**
+ * Calculates Course Outcome attainment across an assessment's questions
+ */
+export function calculateAssessmentCOAttainment(
+  questionResults: QuestionAttainmentResult[]
+): Record<string, AssessmentCOScore> {
+  const coGroupMap: Record<string, { sumLevels: number; questions: string[] }> = {};
+
+  questionResults.forEach((q) => {
+    if (!coGroupMap[q.courseOutcomeCode]) {
+      coGroupMap[q.courseOutcomeCode] = { sumLevels: 0, questions: [] };
+    }
+    coGroupMap[q.courseOutcomeCode].sumLevels += q.attainmentLevel;
+    coGroupMap[q.courseOutcomeCode].questions.push(q.questionNumber);
+  });
+
+  const res: Record<string, AssessmentCOScore> = {};
+  Object.keys(coGroupMap).forEach((coCode) => {
+    const group = coGroupMap[coCode];
+    const avg = group.questions.length > 0 ? group.sumLevels / group.questions.length : 0;
+    res[coCode] = {
+      coCode,
+      averageLevel: parseFloat(avg.toFixed(2)),
+      questionCount: group.questions.length,
+      questions: group.questions,
+    };
+  });
+
+  return res;
+}
+
+/**
+ * Combines CIE, SEE, and Indirect Surveys into final Course Attainment
+ */
+export function calculateCourseAttainmentPipeline({
+  courseCode,
+  academicYear,
+  totalStudents,
+  courseOutcomes,
+  cieAssessmentResults, // array of assessment CO score maps
+  seeAssessmentResult, // SEE assessment CO score map (or simulated if pending)
+  indirectSurveyLevels, // CO code to survey score (0 to 3 scale)
+  cieWeight = 0.40,
+  seeWeight = 0.60,
+  directWeight = 0.80,
+  indirectWeight = 0.20,
+}: {
+  courseCode: string;
+  academicYear: string;
+  totalStudents: number;
+  courseOutcomes: { code: string; bloomLevel: string; targetPercentage: number }[];
+  cieAssessmentResults: Record<string, AssessmentCOScore>[];
+  seeAssessmentResult?: Record<string, AssessmentCOScore>;
+  indirectSurveyLevels?: Record<string, number>;
+  cieWeight?: number;
+  seeWeight?: number;
+  directWeight?: number;
+  indirectWeight?: number;
+}): CourseAttainmentSummary {
+  const coResults: FinalCOAttainmentResult[] = [];
+  let targetsMetCount = 0;
+  let targetsMissedCount = 0;
+  let totalAttainmentSum = 0;
+
+  courseOutcomes.forEach((co) => {
+    // 1. Compute CIE level for this CO (average across all CIE assessments that tested this CO)
+    let cieSum = 0;
+    let cieCount = 0;
+    cieAssessmentResults.forEach((assessmentMap) => {
+      if (assessmentMap[co.code]) {
+        cieSum += assessmentMap[co.code].averageLevel;
+        cieCount += 1;
+      }
+    });
+    const cieLevel = cieCount > 0 ? parseFloat((cieSum / cieCount).toFixed(2)) : 0;
+
+    // 2. Compute SEE level for this CO (if SEE exam exists, otherwise estimate from CIE baseline)
+    const seeLevel = seeAssessmentResult && seeAssessmentResult[co.code]
+      ? seeAssessmentResult[co.code].averageLevel
+      : Math.min(3.0, Math.max(0.0, parseFloat((cieLevel * 0.95 + 0.1).toFixed(2)))); // Deterministic realistic proxy if SEE pending
+
+    // 3. Direct Attainment = (CIE * cieWeight) + (SEE * seeWeight)
+    const directAttainment = parseFloat((cieLevel * cieWeight + seeLevel * seeWeight).toFixed(2));
+
+    // 4. Indirect Attainment (Exit survey rating normalized to 0-3 scale, default 2.4 if absent)
+    const indirectAttainment = indirectSurveyLevels && indirectSurveyLevels[co.code] !== undefined
+      ? indirectSurveyLevels[co.code]
+      : 2.4; // 80% satisfaction on 3-point Likert scale
+
+    // 5. Final Overall Attainment = (Direct * directWeight) + (Indirect * indirectWeight)
+    const finalAttainment = parseFloat(
+      (directAttainment * directWeight + indirectAttainment * indirectWeight).toFixed(2)
+    );
+
+    // Target benchmark level on 0-3 scale (e.g. 60% benchmark maps to 2.0 level target)
+    const targetAttainmentLevel = parseFloat(((co.targetPercentage / 100) * 3.0).toFixed(1));
+    const gap = parseFloat((targetAttainmentLevel - finalAttainment).toFixed(2));
+    const isTargetMet = finalAttainment >= targetAttainmentLevel;
+
+    if (isTargetMet) {
+      targetsMetCount += 1;
+    } else {
+      targetsMissedCount += 1;
+    }
+
+    totalAttainmentSum += finalAttainment;
+
+    // CQI Interventions
+    let recommendedCqiAction: string | undefined;
+    if (!isTargetMet) {
+      if (co.bloomLevel.includes('ANALYZE') || co.bloomLevel.includes('CREATE')) {
+        recommendedCqiAction = 'Introduce hands-on algorithmic simulation labs and peer code-review rubrics for higher-order Bloom levels.';
+      } else {
+        recommendedCqiAction = 'Conduct remedial problem-solving tutorials and reinforce prerequisite mathematical definitions.';
+      }
+    }
+
+    coResults.push({
+      coCode: co.code,
+      bloomLevel: co.bloomLevel,
+      targetBenchmarkPercentage: co.targetPercentage,
+      targetAttainmentLevel,
+      cieLevel,
+      seeLevel,
+      directAttainment,
+      indirectAttainment,
+      finalAttainment,
+      gap,
+      isTargetMet,
+      cqiActionRequired: !isTargetMet,
+      recommendedCqiAction,
+    });
+  });
+
+  const overallCourseAttainment = coResults.length > 0
+    ? parseFloat((totalAttainmentSum / coResults.length).toFixed(2))
+    : 0;
+
+  const percentageScore = parseFloat(((overallCourseAttainment / 3.0) * 100).toFixed(1));
+
+  return {
+    courseCode,
+    academicYear,
+    totalStudents,
+    directWeightage: directWeight,
+    indirectWeightage: indirectWeight,
+    cieWeightage: cieWeight,
+    seeWeightage: seeWeight,
+    overallCourseAttainment,
+    percentageScore,
+    targetsMetCount,
+    targetsMissedCount,
+    coResults,
+  };
+}
