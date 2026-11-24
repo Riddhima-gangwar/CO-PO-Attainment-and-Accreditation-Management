@@ -268,8 +268,15 @@ export default function EvidenceVaultHub() {
     }
   };
 
-  const handleSimulatedDownload = (fileName: string) => {
-    alert(`Downloading verified accreditation proof artifact: ${fileName}\nIntegrity verified against Lovely Professional University Vault.`);
+  const handleDownloadFile = (file: EvidenceFileItem) => {
+    const a = document.createElement('a');
+    a.href = `/api/evidence/download?id=${file.id}`;
+    a.download = file.fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setSuccessMsg(`Downloading verified accreditation proof artifact: ${file.fileName}`);
+    setTimeout(() => setSuccessMsg(''), 4000);
   };
 
   return (
@@ -521,7 +528,7 @@ export default function EvidenceVaultHub() {
 
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => handleSimulatedDownload(file.fileName)}
+                    onClick={() => handleDownloadFile(file)}
                     className="flex items-center gap-1 px-3 py-1.5 text-[#0E382F] hover:bg-[#E8F5EF] rounded-xl font-bold transition-all cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />

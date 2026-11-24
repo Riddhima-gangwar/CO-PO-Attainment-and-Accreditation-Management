@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 import { getCurrentSession } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit';
+import { getInstitutionalAttainmentConfig } from '@/lib/attainment/config';
 import {
   calculateCoursePoContributions,
   calculateProgramPoAttainmentPipeline,
@@ -35,8 +36,13 @@ export async function GET(req: NextRequest) {
 
     const academicYear = searchParams.get('academicYear') || '2024-2025';
     const batch = searchParams.get('batch') || '2022-2026';
-    const directWeight = parseFloat(searchParams.get('directWeight') || '0.8');
-    const indirectWeight = parseFloat(searchParams.get('indirectWeight') || '0.2');
+    const config = await getInstitutionalAttainmentConfig({
+      programId: programId || undefined,
+      explicitDirectWeight: searchParams.has('directWeight') ? parseFloat(searchParams.get('directWeight')!) : undefined,
+      explicitIndirectWeight: searchParams.has('indirectWeight') ? parseFloat(searchParams.get('indirectWeight')!) : undefined,
+    });
+    const directWeight = config.directWeight;
+    const indirectWeight = config.indirectWeight;
 
     // 1. Fetch Program, Outcomes & Courses
     const program = await prisma.program.findUnique({
@@ -176,6 +182,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      config,
       program: {
         id: program.id,
         code: program.code,
@@ -241,6 +248,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const postConfig = await getInstitutionalAttainmentConfig({
+      programId,
+      explicitDirectWeight: typeof directWeightage === 'number' ? directWeightage : undefined,
+      explicitIndirectWeight: typeof indirectWeightage === 'number' ? indirectWeightage : undefined,
+    });
+    const effectiveDirectWeight = postConfig.directWeight;
+    const effectiveIndirectWeight = postConfig.indirectWeight;
+
     // Cryptographic Checksum for NBA / NAAC audit trail
     const payloadString = JSON.stringify(summaryPayload);
     const checksum = crypto.createHash('sha256').update(payloadString).digest('hex');
@@ -250,8 +265,8 @@ export async function POST(req: NextRequest) {
         programId,
         academicYear: academicYear || '2024-2025',
         batch: batch || '2022-2026',
-        directWeightage: Number(directWeightage) || 0.8,
-        indirectWeightage: Number(indirectWeightage) || 0.2,
+        directWeightage: effectiveDirectWeight,
+        indirectWeightage: effectiveIndirectWeight,
         overallPoScore: Number(summaryPayload.overallPoAttainment) || 0,
         resultsPayload: payloadString,
         status: 'LOCKED',

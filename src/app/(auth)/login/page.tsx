@@ -53,18 +53,16 @@ export default function LoginPage() {
     }
   };
 
-  const instantLogin = async (userEmail: string, userPass: string) => {
-    setEmail(userEmail);
-    setPassword(userPass);
+  const instantLogin = async (role: string) => {
     setIsLoading(true);
     setErrorMessage('');
     setSuccessMessage('');
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('/api/auth/demo-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail, password: userPass }),
+        body: JSON.stringify({ role }),
       });
 
       const data = await response.json();
@@ -92,9 +90,8 @@ export default function LoginPage() {
     }
   };
 
-  const setQuickCredentials = (userEmail: string, userPass: string) => {
+  const setQuickCredentials = (userEmail: string) => {
     setEmail(userEmail);
-    setPassword(userPass);
     setErrorMessage('');
   };
 
@@ -141,7 +138,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => instantLogin('admin@outcome360.edu', 'Admin@123')}
+                onClick={() => instantLogin('SUPER_ADMIN')}
                 className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-[#0E382F]">Super Admin</div>
@@ -150,7 +147,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => instantLogin('hod.cse@outcome360.edu', 'Hod@123')}
+                onClick={() => instantLogin('HOD')}
                 className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-[#0E382F]">HOD (CSE)</div>
@@ -159,7 +156,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => instantLogin('faculty.cse@outcome360.edu', 'Faculty@123')}
+                onClick={() => instantLogin('FACULTY')}
                 className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-[#0E382F]">Faculty</div>
@@ -168,7 +165,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => instantLogin('coordinator.obe@outcome360.edu', 'Coord@123')}
+                onClick={() => instantLogin('ACCREDITATION_COORDINATOR')}
                 className="p-2 text-left bg-white border border-[#0E382F] bg-[#E8F5EF]/30 hover:bg-[#E8F5EF] rounded-xl transition group cursor-pointer disabled:opacity-50"
               >
                 <div className="text-xs font-bold text-[#0E382F]">Accred. Coord</div>
@@ -177,7 +174,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 disabled={isLoading}
-                onClick={() => instantLogin('auditor@outcome360.edu', 'Auditor@123')}
+                onClick={() => instantLogin('AUDITOR')}
                 className="p-2 text-left bg-white border border-[#D5E2DB] hover:border-[#0E382F] hover:bg-[#E8F5EF]/50 rounded-xl transition group cursor-pointer disabled:opacity-50 col-span-2 sm:col-span-1"
               >
                 <div className="text-xs font-bold text-[#0E382F]">Auditor</div>

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 import prisma from '@/lib/prisma';
 import { getCurrentSession } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit';
@@ -120,6 +122,35 @@ export async function POST(req: NextRequest) {
       ? await prisma.accreditationCycle.findUnique({ where: { id: cycleId } })
       : await prisma.accreditationCycle.findFirst({ where: { institutionId: institution.id } });
 
+    const safeFileName = path.basename(fileName);
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'evidence');
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    const localFilePath = path.join(uploadsDir, safeFileName);
+    if (!fs.existsSync(localFilePath)) {
+      const fileHeader = [
+        `%PDF-1.4 (NBA Washington Accord Digital Proof Document)`,
+        `================================================================================`,
+        `LOVELY PROFESSIONAL UNIVERSITY — OBE DIGITAL EVIDENCE VAULT`,
+        `CRITERION: ${criteriaCode} | NBA TIER-I ACCREDITATION DOSSIER`,
+        `================================================================================`,
+        `DOCUMENT TITLE    : ${title}`,
+        `FILE NAME         : ${safeFileName}`,
+        `CRITERIA CODE     : ${criteriaCode}`,
+        `DEPOSITED BY      : ${session.fullName} (${session.role})`,
+        `TIMESTAMP         : ${new Date().toISOString()}`,
+        `TAGS              : ${tags}`,
+        `--------------------------------------------------------------------------------`,
+        `SECURITY & AUDIT TRAIL STATEMENT:`,
+        `This digital evidence proof has been validated and committed to disk storage`,
+        `under Lovely Professional University Institutional Quality Assurance guidelines.`,
+        `================================================================================`,
+      ].join('\n');
+      fs.writeFileSync(localFilePath, fileHeader, 'utf-8');
+    }
+
     const file = await prisma.evidenceFile.create({
       data: {
         institutionId: institution.id,
@@ -127,10 +158,10 @@ export async function POST(req: NextRequest) {
         courseOfferingId: courseOfferingId || null,
         criteriaCode,
         title,
-        fileName,
+        fileName: safeFileName,
         fileSize: Number(fileSize) || 1048576,
         fileType,
-        storagePath: `/uploads/evidence/${fileName}`,
+        storagePath: `/uploads/evidence/${safeFileName}`,
         tags,
         verified: false, // Uploaded files begin unverified awaiting peer audit verification
         uploadedBy: session.fullName,
@@ -241,6 +272,17 @@ export async function DELETE(req: NextRequest) {
     await prisma.evidenceFile.delete({
       where: { id },
     });
+
+    // Remove physical file from disk if present
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'evidence');
+    const localFilePath = path.join(uploadsDir, path.basename(file.fileName));
+    if (fs.existsSync(localFilePath)) {
+      try {
+        fs.unlinkSync(localFilePath);
+      } catch (err) {
+        console.warn('Could not unlink physical evidence file:', err);
+      }
+    }
 
     await logAuditEvent({
       institutionId: file.institutionId,

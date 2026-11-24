@@ -12,22 +12,35 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const requestedInstId = searchParams.get('institutionId') || session.institutionId;
+    let requestedInstId = searchParams.get('institutionId') || session.institutionId;
+
+    if (!requestedInstId) {
+      const defaultInst = await prisma.institution.findFirst();
+      requestedInstId = defaultInst?.id;
+    }
 
     if (!requestedInstId) {
       return NextResponse.json({ error: 'Institution ID required' }, { status: 400 });
     }
 
     // Verify scope
-    if (session.role !== 'SUPER_ADMIN' && session.institutionId !== requestedInstId) {
+    if (session.role !== 'SUPER_ADMIN' && session.institutionId && session.institutionId !== requestedInstId) {
       return NextResponse.json({ error: 'Forbidden: Cannot access other institutions' }, { status: 403 });
     }
 
     const departments = await prisma.department.findMany({
       where: { institutionId: requestedInstId },
       include: {
+        users: {
+          where: { role: 'HOD' },
+          select: { id: true, fullName: true, email: true },
+          take: 1,
+        },
+        programs: {
+          select: { id: true, name: true, code: true },
+        },
         _count: {
-          select: { users: true },
+          select: { users: true, programs: true, students: true },
         },
       },
       orderBy: { name: 'asc' },

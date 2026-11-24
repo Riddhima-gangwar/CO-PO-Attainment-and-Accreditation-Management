@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { getCurrentSession } from '@/lib/auth/session';
 import { isAuthorizedRole } from '@/lib/auth/roles';
 import { logAuditEvent } from '@/lib/audit';
+import { getInstitutionalAttainmentConfig } from '@/lib/attainment/config';
 import {
   calculateQuestionAttainment,
   calculateAssessmentCOAttainment,
@@ -22,12 +23,20 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const offeringId = searchParams.get('offeringId');
 
-    // Threshold query params (defaults: targetThreshold = 60%, directWeight = 80%, indirectWeight = 20%)
-    const targetThreshold = parseFloat(searchParams.get('threshold') || '60') / 100;
-    const directWeight = parseFloat(searchParams.get('directWeight') || '0.8');
-    const indirectWeight = parseFloat(searchParams.get('indirectWeight') || '0.2');
-    const cieWeight = parseFloat(searchParams.get('cieWeight') || '0.4');
-    const seeWeight = parseFloat(searchParams.get('seeWeight') || '0.6');
+    // Dynamic institutional attainment configuration from database with query override support
+    const config = await getInstitutionalAttainmentConfig({
+      offeringId: offeringId || undefined,
+      explicitThreshold: searchParams.has('threshold') ? parseFloat(searchParams.get('threshold')!) / 100 : undefined,
+      explicitDirectWeight: searchParams.has('directWeight') ? parseFloat(searchParams.get('directWeight')!) : undefined,
+      explicitIndirectWeight: searchParams.has('indirectWeight') ? parseFloat(searchParams.get('indirectWeight')!) : undefined,
+      explicitCieWeight: searchParams.has('cieWeight') ? parseFloat(searchParams.get('cieWeight')!) : undefined,
+      explicitSeeWeight: searchParams.has('seeWeight') ? parseFloat(searchParams.get('seeWeight')!) : undefined,
+    });
+    const targetThreshold = config.targetThresholdRatio;
+    const directWeight = config.directWeight;
+    const indirectWeight = config.indirectWeight;
+    const cieWeight = config.cieWeight;
+    const seeWeight = config.seeWeight;
 
     // Role-based scoping for course offerings
     const offeringWhere: any = {};
@@ -204,6 +213,7 @@ export async function GET(req: NextRequest) {
       questionAuditLog,
       latestSnapshot,
       offerings,
+      config,
     });
   } catch (error) {
     console.error('Attainment calculation error:', error);
@@ -233,7 +243,14 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { offeringId, summaryPayload, directWeightage = 0.8, indirectWeightage = 0.2 } = body;
+    const { offeringId, summaryPayload } = body;
+    const config = await getInstitutionalAttainmentConfig({
+      offeringId,
+      explicitDirectWeight: typeof body.directWeightage === 'number' ? body.directWeightage : undefined,
+      explicitIndirectWeight: typeof body.indirectWeightage === 'number' ? body.indirectWeightage : undefined,
+    });
+    const directWeightage = config.directWeight;
+    const indirectWeightage = config.indirectWeight;
 
     if (!offeringId || !summaryPayload) {
       return NextResponse.json(

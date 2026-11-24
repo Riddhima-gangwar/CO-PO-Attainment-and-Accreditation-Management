@@ -30,7 +30,6 @@ const ROLES = [
     title: 'Super Admin',
     name: 'Dr. Arthur Mitchell',
     email: 'admin@outcome360.edu',
-    pass: 'Admin@123',
     target: '/admin/dashboard',
     color: 'border-[#E5A93C] bg-[#FEF9EE]',
     badgeBg: 'bg-[#E5A93C]/20 text-[#B8801C]',
@@ -41,7 +40,6 @@ const ROLES = [
     title: 'Head of Department',
     name: 'Dr. Sarah Jenkins',
     email: 'hod.cse@outcome360.edu',
-    pass: 'Hod@123',
     target: '/hod/dashboard',
     color: 'border-[#0E382F] bg-[#E8F5EF]/60',
     badgeBg: 'bg-[#0E382F]/15 text-[#0E382F]',
@@ -52,7 +50,6 @@ const ROLES = [
     title: 'Course Faculty',
     name: 'Prof. David Chen',
     email: 'faculty.cse@outcome360.edu',
-    pass: 'Faculty@123',
     target: '/faculty/dashboard',
     color: 'border-emerald-300 bg-emerald-50/60',
     badgeBg: 'bg-emerald-100 text-emerald-800',
@@ -63,7 +60,6 @@ const ROLES = [
     title: 'Accreditation Coord',
     name: 'Dr. Rajiv Sharma',
     email: 'coordinator.obe@outcome360.edu',
-    pass: 'Coord@123',
     target: '/accreditation/dashboard',
     color: 'border-indigo-300 bg-indigo-50/60',
     badgeBg: 'bg-indigo-100 text-indigo-800',
@@ -74,7 +70,6 @@ const ROLES = [
     title: 'Academic Auditor',
     name: 'Dr. Eleanor Vance',
     email: 'auditor@outcome360.edu',
-    pass: 'Auditor@123',
     target: '/auditor/dashboard',
     color: 'border-slate-300 bg-slate-50',
     badgeBg: 'bg-slate-200 text-slate-800',
@@ -154,10 +149,10 @@ export default function HomePage() {
   const handleInstantLogin = async (roleObj: typeof ROLES[0]) => {
     setLoadingRole(roleObj.role);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/demo-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: roleObj.email, password: roleObj.pass })
+        body: JSON.stringify({ role: roleObj.role }),
       });
       if (res.ok) {
         window.location.href = roleObj.target;

@@ -3,6 +3,20 @@
  * Conforms to National Board of Accreditation (NBA) & ABET Outcome-Based Education (OBE) Guidelines
  */
 
+export const DEFAULT_ATTAINMENT_CONFIG = {
+  cieWeight: 0.40,
+  seeWeight: 0.60,
+  directWeight: 0.80,
+  indirectWeight: 0.20,
+  targetThresholdRatio: 0.60,
+  levelRules: {
+    l3: 70,
+    l2: 60,
+    l1: 50,
+  },
+  source: 'SYSTEM_DEFAULT' as const,
+};
+
 export interface QuestionScoreInput {
   marksObtained: number;
   status: string; // 'PRESENT', 'ABSENT', 'EXEMPT'
@@ -67,8 +81,8 @@ export function calculateQuestionAttainment(
   maxMarks: number,
   coCode: string,
   scores: QuestionScoreInput[],
-  targetThresholdRatio: number = 0.60, // Default 60% of max marks
-  levelRules = { l3: 70, l2: 60, l1: 50 } // Percentage of class achieving threshold
+  targetThresholdRatio: number = DEFAULT_ATTAINMENT_CONFIG.targetThresholdRatio,
+  levelRules = DEFAULT_ATTAINMENT_CONFIG.levelRules
 ): QuestionAttainmentResult {
   const targetMark = maxMarks * targetThresholdRatio;
   const totalEnrolled = scores.length;
@@ -147,10 +161,10 @@ export function calculateCourseAttainmentPipeline({
   cieAssessmentResults, // array of assessment CO score maps
   seeAssessmentResult, // SEE assessment CO score map (or simulated if pending)
   indirectSurveyLevels, // CO code to survey score (0 to 3 scale)
-  cieWeight = 0.40,
-  seeWeight = 0.60,
-  directWeight = 0.80,
-  indirectWeight = 0.20,
+  cieWeight = DEFAULT_ATTAINMENT_CONFIG.cieWeight,
+  seeWeight = DEFAULT_ATTAINMENT_CONFIG.seeWeight,
+  directWeight = DEFAULT_ATTAINMENT_CONFIG.directWeight,
+  indirectWeight = DEFAULT_ATTAINMENT_CONFIG.indirectWeight,
 }: {
   courseCode: string;
   academicYear: string;
