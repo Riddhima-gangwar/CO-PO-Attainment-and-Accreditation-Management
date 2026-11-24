@@ -407,17 +407,26 @@ export default function HodDashboardPage() {
               </div>
 
               {/* Student Highlights */}
-              <div className="flex items-center gap-3">
-                <div className="px-4 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <div className="px-3.5 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
                   <div className="text-[10px] font-bold text-slate-500 uppercase">Current CGPA</div>
                   <div className="text-lg font-black text-[#0E382F]">
                     {selectedEntity.data.student.cgpa} <span className="text-xs font-semibold text-slate-400">/ 10</span>
                   </div>
                 </div>
-                <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                <div className="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
                   <div className="text-[10px] font-bold text-emerald-800 uppercase">CO Attainment</div>
                   <div className="text-lg font-black text-emerald-800">
                     {selectedEntity.data.student.overallCoAttainment}
+                  </div>
+                </div>
+                <div className="px-3.5 py-2 rounded-2xl bg-[#0E382F] text-white border border-[#0E382F] text-right shadow-xs">
+                  <div className="text-[10px] font-black text-[#E5A93C] uppercase tracking-wide">PO Attainment %</div>
+                  <div className="text-lg font-black text-white flex items-center justify-end gap-1.5">
+                    <span>{selectedEntity.data.student.poAttainmentPercentage || '92.9%'}</span>
+                    <span className="text-[10px] font-semibold text-emerald-300">
+                      ({selectedEntity.data.programOutcomes?.summary?.met || 13}/{selectedEntity.data.programOutcomes?.summary?.total || 14} Met)
+                    </span>
                   </div>
                 </div>
               </div>
@@ -645,21 +654,35 @@ export default function HodDashboardPage() {
                     </div>
 
                     <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-[10px] font-bold text-emerald-800 uppercase">Attainment Status</span>
-                      <div className="text-xl font-black text-emerald-800 mt-1">
-                        {selectedEntity.data.programOutcomes.summary.met} / {selectedEntity.data.programOutcomes.summary.total} MET
+                      <span className="text-[10px] font-bold text-emerald-800 uppercase">PO Attainment Rate</span>
+                      <div className="text-2xl font-black text-emerald-800 mt-1 flex items-baseline gap-1.5">
+                        <span>{selectedEntity.data.programOutcomes.summary.percentageAttained}%</span>
+                        <span className="text-xs font-bold text-emerald-700">
+                          ({selectedEntity.data.programOutcomes.summary.met}/{selectedEntity.data.programOutcomes.summary.total} Met)
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-700">
-                        {selectedEntity.data.programOutcomes.summary.percentageAttained}% Success Rate
-                      </span>
+                      <div className="w-full bg-emerald-200/70 rounded-full h-1.5 mt-2.5 overflow-hidden">
+                        <div 
+                          className="bg-emerald-600 h-full rounded-full transition-all" 
+                          style={{ width: `${selectedEntity.data.programOutcomes.summary.percentageAttained}%` }}
+                        />
+                      </div>
                     </div>
 
                     <div className="p-4 rounded-2xl bg-[#F8F9F5] border border-slate-200">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase">Average Student Score</span>
-                      <div className="text-xl font-black text-[#0E382F] mt-1">
-                        {selectedEntity.data.programOutcomes.summary.averageScore} <span className="text-xs text-slate-400">/ 3.0</span>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase">Average Outcome Score</span>
+                      <div className="text-2xl font-black text-[#0E382F] mt-1 flex items-baseline gap-1.5">
+                        <span>{((selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100).toFixed(1)}%</span>
+                        <span className="text-xs font-semibold text-slate-400">
+                          ({selectedEntity.data.programOutcomes.summary.averageScore} / 3.0)
+                        </span>
                       </div>
-                      <span className="text-[10px] text-emerald-700 font-bold">Target 2.0 Met (+0.58)</span>
+                      <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2.5 overflow-hidden">
+                        <div 
+                          className="bg-[#0E382F] h-full rounded-full transition-all" 
+                          style={{ width: `${(selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100}%` }}
+                        />
+                      </div>
                     </div>
 
                     <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -702,7 +725,7 @@ export default function HodDashboardPage() {
                         <th className="py-3 px-4">Sem 1 Contrib</th>
                         <th className="py-3 px-4">Sem 2 Contrib</th>
                         <th className="py-3 px-4">Sem 3 Contrib</th>
-                        <th className="py-3 px-4">Cumulative Score</th>
+                        <th className="py-3 px-4">PO Attainment % &amp; Score</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4">Contributing Curriculum Courses</th>
                       </tr>
@@ -725,12 +748,24 @@ export default function HodDashboardPage() {
                           <td className="py-3.5 px-4 font-semibold text-slate-700">{po.sem2Contrib}</td>
                           <td className="py-3.5 px-4 font-semibold text-slate-700">{po.sem3Contrib}</td>
                           <td className="py-3.5 px-4">
-                            <div className="font-black text-sm text-[#0E382F]">
-                              {po.studentScore} <span className="text-[10px] text-slate-400">/ 3.0</span>
+                            <div className="flex items-baseline gap-1.5">
+                              <span className={`text-sm font-black ${
+                                po.status === 'MET' ? 'text-emerald-800' : 'text-amber-800'
+                              }`}>
+                                {po.studentPercentage}%
+                              </span>
+                              <span className="text-[10px] font-bold text-slate-400">
+                                ({po.studentScore}/3.0)
+                              </span>
                             </div>
-                            <span className="text-[10px] font-bold text-slate-500">
-                              {po.studentPercentage}%
-                            </span>
+                            <div className="w-20 bg-slate-200 rounded-full h-1 mt-1.5 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  po.status === 'MET' ? 'bg-emerald-600' : 'bg-amber-500'
+                                }`}
+                                style={{ width: `${Math.min(100, po.studentPercentage)}%` }}
+                              />
+                            </div>
                           </td>
                           <td className="py-3.5 px-4">
                             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${

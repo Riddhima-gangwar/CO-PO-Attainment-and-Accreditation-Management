@@ -801,6 +801,8 @@ export async function GET(req: NextRequest) {
           cgpa: 8.42,
           overallCoAttainment: '86.4%',
           poAttainmentSummary: `${totalMetPOs} / ${programOutcomesLedger.length} POs/PSOs MET`,
+          poAttainmentPercentage: `${((totalMetPOs / programOutcomesLedger.length) * 100).toFixed(1)}%`,
+          poAverageScorePercentage: `${((2.58 / 3.0) * 100).toFixed(1)}%`,
         },
         semesters: completeSemesters,
         programOutcomes: {
@@ -810,6 +812,7 @@ export async function GET(req: NextRequest) {
             gaps: programOutcomesLedger.length - totalMetPOs,
             averageScore: 2.58,
             percentageAttained: parseFloat(((totalMetPOs / programOutcomesLedger.length) * 100).toFixed(1)),
+            averagePercentage: parseFloat(((2.58 / 3.0) * 100).toFixed(1)),
           },
           outcomes: programOutcomesLedger,
         },
