@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { 
   FolderTree, 
@@ -17,12 +17,46 @@ import {
   RefreshCw, 
   Layers,
   ChevronRight,
-  AlertTriangle
+  AlertTriangle,
+  Search,
+  GraduationCap,
+  UserCheck,
+  ArrowLeft,
+  X,
+  Clock,
+  Award,
+  BookMarked,
+  SlidersHorizontal,
+  ChevronDown,
+  Building
 } from 'lucide-react';
+
+interface SuggestionItem {
+  type: 'STUDENT' | 'FACULTY';
+  id: string;
+  uid: string;
+  registerNumber?: string;
+  name: string;
+  department: string;
+  departmentCode: string;
+  subtitle: string;
+}
 
 export default function HodDashboardPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isLocking, setIsLocking] = useState(false);
+
+  // Omnisearch State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Active Dossier State (null = default department view)
+  const [selectedEntity, setSelectedEntity] = useState<{ type: 'STUDENT' | 'FACULTY'; data: any } | null>(null);
+  const [isLoadingDossier, setIsLoadingDossier] = useState(false);
+  const [activeStudentSem, setActiveStudentSem] = useState<number>(3);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -37,7 +71,79 @@ export default function HodDashboardPage() {
     }, 1200);
   };
 
-  // Department Courses Attainment & CQI Analysis
+  // Click outside to dismiss suggestions dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Debounced search suggestions
+  useEffect(() => {
+    if (!searchQuery.trim() || searchQuery.length < 2) {
+      setSuggestions([]);
+      setShowDropdown(false);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await fetch(`/api/hod/omnisearch?q=${encodeURIComponent(searchQuery.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          setSuggestions(data.suggestions || []);
+          setShowDropdown(true);
+        }
+      } catch (err) {
+        console.error('Failed to fetch suggestions:', err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Load Full Dossier for selected entity
+  const handleSelectEntity = async (type: 'STUDENT' | 'FACULTY', id: string) => {
+    setShowDropdown(false);
+    setIsLoadingDossier(true);
+    try {
+      const res = await fetch(`/api/hod/omnisearch?entityType=${type}&id=${id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedEntity({ type, data });
+        if (type === 'STUDENT' && data.semesters?.length > 0) {
+          // Default to latest semester
+          const maxSem = Math.max(...data.semesters.map((s: any) => s.semester));
+          setActiveStudentSem(maxSem);
+        }
+      } else {
+        showToast('Failed to load dossier');
+      }
+    } catch (err) {
+      console.error('Failed to load dossier:', err);
+      showToast('Error loading dossier');
+    } finally {
+      setIsLoadingDossier(false);
+    }
+  };
+
+  const handleQuickSearch = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const handleClearDossier = () => {
+    setSelectedEntity(null);
+    setSearchQuery('');
+  };
+
+  // Department Courses Attainment & CQI Analysis (Ground Truth Table)
   const courseAttainmentList = [
     { 
       code: 'CS301', 
@@ -102,7 +208,7 @@ export default function HodDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300 pb-12">
+    <div className="space-y-8 animate-in fade-in duration-300 pb-16 font-sans">
       
       {/* Toast Notification */}
       {toastMessage && (
@@ -117,13 +223,13 @@ export default function HodDashboardPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-extrabold border border-[#0E382F]/20">
             <FolderTree className="w-3.5 h-3.5 text-[#0E382F]" />
-            <span>School of Computer Science & Engineering (SCSE) • HOD Portal</span>
+            <span>School of Computer Science & Engineering (SCSE) • HOD Intelligence Portal</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
-            Department OBE & Curriculum Management
+            Department Academic & Outcome Oversight
           </h1>
           <p className="text-xs sm:text-sm text-[#52665C] max-w-2xl leading-relaxed">
-            Oversee course outcomes, verify faculty assessment mark entry, review CO-PO articulation matrices, and track continuous quality improvement (CQI) actions for Lovely Professional University.
+            Manage course outcome attainments, verify continuous assessments, inspect multi-section faculty performance, and access student 360° academic ledgers for Lovely Professional University.
           </p>
         </div>
 
@@ -148,153 +254,612 @@ export default function HodDashboardPage() {
         </div>
       </div>
 
-      {/* 5 DEPARTMENT METRICS */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active B.Tech Cohort</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">240 Students</div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-[#0E382F] font-bold">4 Sections (A-D)</span>
-            <span className="text-emerald-700 font-extrabold">Active</span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Courses</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">5 Offerings</div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-emerald-700 font-bold">18 Total Credits</span>
-            <span className="text-xs font-bold text-slate-500">R2022 Reg</span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CO-PO Matrix Status</span>
-            <div className="text-2xl font-black text-emerald-700 mt-2">100%</div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-emerald-700 font-bold">All 5 Mapped</span>
-            <span className="text-[#0E382F] font-bold">Verified</span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Department Attainment</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">81.7%</div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-emerald-700 font-bold">Target 80% Met</span>
-            <span className="text-emerald-700 font-black">4/5 Courses</span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
-          <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CQI Gap Alerts</span>
-            <div className="text-2xl font-black text-amber-600 mt-2">1 Course</div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-amber-700 font-bold">CS303 (77.2%)</span>
-            <span className="text-slate-500 font-bold">Action Needed</span>
-          </div>
-        </div>
-
-      </div>
-
-      {/* DEPARTMENT COURSE ATTAINMENT & CQI GAP TRACKER TABLE */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
-        
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
-          <div>
-            <h2 className="text-base font-black text-[#0E382F]">
-              Course Outcome Attainment & CQI Analysis Ledger
+      {/* UNIVERSAL SMART OMNISEARCH BAR */}
+      <div className="bg-gradient-to-r from-[#0E382F] via-[#124238] to-[#164E41] rounded-3xl p-6 sm:p-7 text-white shadow-xl space-y-4 border border-[#0A2922]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-black text-[#E8F5EF] border border-white/15">
+              <Sparkles className="w-3 h-3 text-[#E5A93C]" />
+              <span>Universal Entity Intelligence</span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-black text-white">
+              Instant 360° Dossier Search
             </h2>
-            <p className="text-xs text-[#52665C]">
-              Computed direct evaluation (40% CIE + 60% SEE) combined with 20% indirect survey input.
-            </p>
           </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/co-attainment"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
-            >
-              <BarChart4 className="w-3.5 h-3.5 text-[#0E382F]" />
-              <span>Full Attainment Engine</span>
-            </Link>
-          </div>
+          <span className="text-xs text-[#C5E4D4] font-medium hidden sm:inline">
+            Auto-detects Student UIDs &amp; Faculty Names
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
-                <th className="py-3 px-4">Course & Code</th>
-                <th className="py-3 px-4">Instructor</th>
-                <th className="py-3 px-4">Direct (80%)</th>
-                <th className="py-3 px-4">Indirect (20%)</th>
-                <th className="py-3 px-4">Final Attain %</th>
-                <th className="py-3 px-4">NBA Benchmark</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">CQI Improvement Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EEF3F0]">
-              {courseAttainmentList.map((item) => (
-                <tr key={item.code} className="hover:bg-[#FAFBF9] transition">
-                  <td className="py-3.5 px-4 font-bold text-[#0E382F]">
-                    <div className="font-extrabold">{item.code}</div>
-                    <div className="text-[10px] text-[#52665C] font-semibold">{item.name}</div>
-                  </td>
-                  <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
-                  <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
-                  <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
-                  <td className="py-3.5 px-4 font-black text-[#0E382F]">
-                    <span className={`px-2 py-0.5 rounded-md ${
-                      item.status === 'MET'
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+        {/* Search Input Container */}
+        <div ref={searchContainerRef} className="relative">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 absolute left-4 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search Student UID (e.g. 22CSE001), Faculty (e.g. Prof. David Chen), or Name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => {
+                if (suggestions.length > 0) setShowDropdown(true);
+              }}
+              className="w-full pl-11 pr-24 py-3.5 bg-white text-slate-900 placeholder-slate-400 rounded-2xl text-xs sm:text-sm font-semibold shadow-inner focus:outline-none focus:ring-2 focus:ring-[#E5A93C]"
+            />
+            {isSearching ? (
+              <RefreshCw className="w-4 h-4 absolute right-4 text-slate-400 animate-spin" />
+            ) : searchQuery ? (
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSuggestions([]);
+                  setShowDropdown(false);
+                }}
+                className="absolute right-4 text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Typeahead Suggestions Dropdown */}
+          {showDropdown && suggestions.length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 text-slate-900 divide-y divide-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="p-2.5 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
+                <span>Matching Institutional Records</span>
+                <span>Select to open 360° Dossier</span>
+              </div>
+              {suggestions.map((item) => (
+                <button
+                  key={`${item.type}-${item.id}`}
+                  onClick={() => handleSelectEntity(item.type, item.id)}
+                  className="w-full px-4 py-3 text-left hover:bg-[#F2F7F4] flex items-center justify-between transition cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2 rounded-xl text-white ${
+                      item.type === 'STUDENT' ? 'bg-[#0E382F]' : 'bg-[#E5A93C]'
                     }`}>
-                      {item.final}%
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 font-bold text-slate-500">{item.target}%</td>
-                  <td className="py-3.5 px-4">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                      item.status === 'MET'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}>
-                      {item.status === 'MET' ? (
-                        <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                          BENCHMARK MET
-                        </>
+                      {item.type === 'STUDENT' ? (
+                        <GraduationCap className="w-4 h-4" />
                       ) : (
-                        <>
-                          <AlertTriangle className="w-3 h-3 text-amber-600" />
-                          GAP DETECTED
-                        </>
+                        <UserCheck className="w-4 h-4" />
                       )}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
-                    {item.cqi}
-                  </td>
-                </tr>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-xs text-[#0E382F] group-hover:text-emerald-800">
+                          {item.name}
+                        </span>
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
+                          item.type === 'STUDENT'
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            : 'bg-amber-100 text-amber-900 border border-amber-200'
+                        }`}>
+                          {item.type === 'STUDENT' ? 'STUDENT' : 'FACULTY'}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-medium">
+                        UID: <span className="font-bold text-slate-700">{item.uid}</span> • {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E382F] transition" />
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
 
+        {/* Quick Sample Chips for Immediate Testing */}
+        <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+          <span className="text-[#C5E4D4] font-semibold text-[11px]">Quick Samples:</span>
+          <button
+            onClick={() => handleQuickSearch('22CSE001')}
+            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+          >
+            🎓 22CSE001 (Aarav Sharma)
+          </button>
+          <button
+            onClick={() => handleQuickSearch('22CSE002')}
+            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+          >
+            🎓 22CSE002 (Ananya Verma)
+          </button>
+          <button
+            onClick={() => handleQuickSearch('David Chen')}
+            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+          >
+            👨‍🏫 Prof. David Chen (Faculty)
+          </button>
+        </div>
       </div>
+
+      {/* ============================================================= */}
+      {/* CASE A: STUDENT 360° ACADEMIC & OUTCOME DOSSIER              */}
+      {/* ============================================================= */}
+      {selectedEntity?.type === 'STUDENT' && (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          
+          {/* Back button & Dossier header */}
+          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-5">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleClearDossier}
+                  className="p-2 rounded-xl bg-[#F8F9F5] border border-slate-200 text-[#0E382F] hover:bg-[#E8F5EF] transition cursor-pointer"
+                  title="Back to Department Courses"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div>
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-200">
+                    <GraduationCap className="w-3 h-3 text-emerald-700" />
+                    <span>Active Undergraduate Student • B.Tech CSE</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#0E382F] tracking-tight">
+                    {selectedEntity.data.student.fullName}
+                  </h2>
+                  <p className="text-xs text-[#52665C]">
+                    UID: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.uid}</span> • Reg No: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.registerNumber}</span> • Batch: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.batch}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Student Highlights */}
+              <div className="flex items-center gap-3">
+                <div className="px-4 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
+                  <div className="text-[10px] font-bold text-slate-500 uppercase">Current CGPA</div>
+                  <div className="text-lg font-black text-[#0E382F]">
+                    {selectedEntity.data.student.cgpa} <span className="text-xs font-semibold text-slate-400">/ 10</span>
+                  </div>
+                </div>
+                <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                  <div className="text-[10px] font-bold text-emerald-800 uppercase">CO Attainment</div>
+                  <div className="text-lg font-black text-emerald-800">
+                    {selectedEntity.data.student.overallCoAttainment}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Semester Tabs */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {selectedEntity.data.semesters?.map((semGroup: any) => (
+                <button
+                  key={semGroup.semester}
+                  onClick={() => setActiveStudentSem(semGroup.semester)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                    activeStudentSem === semGroup.semester
+                      ? 'bg-[#0E382F] text-white shadow-xs'
+                      : 'bg-[#F8F9F5] text-slate-600 hover:bg-[#E8F5EF] hover:text-[#0E382F]'
+                  }`}
+                >
+                  Semester {semGroup.semester} ({semGroup.academicYear || '2024-25'})
+                </button>
+              ))}
+            </div>
+
+            {/* Semester Course Marks Table */}
+            {selectedEntity.data.semesters
+              ?.filter((s: any) => s.semester === activeStudentSem)
+              .map((semGroup: any) => (
+                <div key={semGroup.semester} className="space-y-4">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                          <th className="py-3 px-4">Course & Title</th>
+                          <th className="py-3 px-4">Instructor & Sec</th>
+                          <th className="py-3 px-4">IA-1 (30)</th>
+                          <th className="py-3 px-4">IA-2 (30)</th>
+                          <th className="py-3 px-4">CAS (20)</th>
+                          <th className="py-3 px-4">SEE (70)</th>
+                          <th className="py-3 px-4">Total & Grade</th>
+                          <th className="py-3 px-4">CO Attainment</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEF3F0]">
+                        {semGroup.courses.map((course: any) => (
+                          <React.Fragment key={course.courseCode}>
+                            <tr className="hover:bg-[#FAFBF9] transition">
+                              <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                                <div className="font-extrabold">{course.courseCode}</div>
+                                <div className="text-[10px] text-[#52665C] font-semibold">{course.courseName}</div>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="font-semibold text-slate-800">{course.instructor}</div>
+                                <div className="text-[10px] text-slate-500">Section {course.section}</div>
+                              </td>
+                              <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.ia1}</td>
+                              <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.ia2}</td>
+                              <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.cas}</td>
+                              <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.see}</td>
+                              <td className="py-3.5 px-4">
+                                <div className="font-black text-[#0E382F]">{course.marks.percentage}%</div>
+                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                                  Grade {course.marks.grade}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15">
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                  {course.coSummary}
+                                </span>
+                              </td>
+                            </tr>
+                            
+                            {/* Course Outcomes Drilldown Chips */}
+                            <tr className="bg-[#FAFBF9]/60">
+                              <td colSpan={8} className="px-4 py-2">
+                                <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                                  <span className="font-bold text-slate-500">Outcomes Tested:</span>
+                                  {course.coDetails?.map((co: any) => (
+                                    <span
+                                      key={co.coCode}
+                                      className={`px-2 py-0.5 rounded-md font-bold flex items-center gap-1 ${
+                                        co.status === 'MET'
+                                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      }`}
+                                    >
+                                      <span>{co.coCode} ({co.bloomLevel}):</span>
+                                      <span className="font-black">{co.percentage}%</span>
+                                      <span>{co.status === 'MET' ? '✔' : '⚠️'}</span>
+                                    </span>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          </React.Fragment>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+          </div>
+
+        </div>
+      )}
+
+      {/* ============================================================= */}
+      {/* CASE B: FACULTY 360° TEACHING & MULTI-SECTION PORTFOLIO       */}
+      {/* ============================================================= */}
+      {selectedEntity?.type === 'FACULTY' && (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          
+          {/* Back button & Faculty Header */}
+          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-5">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleClearDossier}
+                  className="p-2 rounded-xl bg-[#F8F9F5] border border-slate-200 text-[#0E382F] hover:bg-[#E8F5EF] transition cursor-pointer"
+                  title="Back to Department Courses"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div>
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black border border-amber-200">
+                    <UserCheck className="w-3 h-3 text-amber-800" />
+                    <span>{selectedEntity.data.faculty.designation}</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#0E382F] tracking-tight">
+                    {selectedEntity.data.faculty.fullName}
+                  </h2>
+                  <p className="text-xs text-[#52665C]">
+                    Email: <span className="font-bold text-[#0E382F]">{selectedEntity.data.faculty.email}</span> • Dept: <span className="font-bold text-[#0E382F]">{selectedEntity.data.faculty.department}</span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Faculty Key Metrics */}
+              <div className="flex items-center gap-3">
+                <div className="px-4 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
+                  <div className="text-[10px] font-bold text-slate-500 uppercase">Active Sections</div>
+                  <div className="text-lg font-black text-[#0E382F]">
+                    {selectedEntity.data.faculty.activeCoursesCount} Sections
+                  </div>
+                </div>
+                <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                  <div className="text-[10px] font-bold text-emerald-800 uppercase">Course Attainment</div>
+                  <div className="text-lg font-black text-emerald-800">
+                    {selectedEntity.data.faculty.combinedCourseAttainment}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* MULTI-SECTION COMBINED PERFORMANCE HIGHLIGHT CARD */}
+            {selectedEntity.data.multiSectionSummary && (
+              <div className="p-5 rounded-2xl bg-[#E8F5EF]/60 border border-[#C5E4D4] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-black text-[#0E382F] uppercase tracking-wider">
+                      Multi-Section Aggregated Teaching Load
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-700 text-white">
+                      Benchmark Met
+                    </span>
+                  </div>
+                  <div className="text-sm font-extrabold text-[#0E382F]">
+                    {selectedEntity.data.multiSectionSummary.courseCode} — {selectedEntity.data.multiSectionSummary.courseName}
+                  </div>
+                  <div className="text-xs text-[#52665C]">
+                    Sections Taught: <span className="font-bold text-[#0E382F]">{selectedEntity.data.multiSectionSummary.sectionsTaught.join(' & ')}</span> • Total Cohort: <span className="font-bold text-[#0E382F]">{selectedEntity.data.multiSectionSummary.totalStudents} Students</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">Combined Score</div>
+                    <div className="text-2xl font-black text-emerald-800">
+                      {selectedEntity.data.multiSectionSummary.combinedAttainmentScore}%
+                    </div>
+                  </div>
+                  <div className="text-right border-l border-emerald-200 pl-4">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">Target</div>
+                    <div className="text-2xl font-black text-slate-600">
+                      {selectedEntity.data.multiSectionSummary.nbaBenchmark}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION-BY-SECTION CURRENT OFFERINGS */}
+            <div className="space-y-3 pt-2">
+              <h3 className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
+                Current Term Offerings (AY 2024–2025 • Odd Semester)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {selectedEntity.data.currentOfferings?.map((offering: any) => (
+                  <div
+                    key={offering.offeringId}
+                    className="p-4 rounded-2xl bg-[#F8F9F5] border border-slate-200 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="font-black text-xs text-[#0E382F]">
+                        {offering.courseCode} • {offering.section}
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        {offering.overallAttainment}% Met
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold text-slate-800">
+                      {offering.courseName}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-[11px]">
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Students</span>
+                        <span className="font-bold text-slate-700">{offering.studentCount}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Direct Exam</span>
+                        <span className="font-bold text-slate-700">{offering.directScore}%</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Marks Status</span>
+                        <span className="font-bold text-emerald-700">100% Synced</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* HISTORICAL TEACHING PORTFOLIO TABLE */}
+            <div className="space-y-3 pt-4 border-t border-[#EEF3F0]">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
+                  Previous Semesters Teaching History &amp; CO Attainments
+                </h3>
+                <span className="text-[11px] text-slate-500 font-medium">Longitudinal Accreditation Record</span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                      <th className="py-3 px-4">Academic Term</th>
+                      <th className="py-3 px-4">Course & Title</th>
+                      <th className="py-3 px-4">Section</th>
+                      <th className="py-3 px-4">Students</th>
+                      <th className="py-3 px-4">Direct (80%)</th>
+                      <th className="py-3 px-4">Indirect (20%)</th>
+                      <th className="py-3 px-4">Overall Score</th>
+                      <th className="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EEF3F0]">
+                    {selectedEntity.data.historicalOfferings?.map((hist: any, idx: number) => (
+                      <tr key={idx} className="hover:bg-[#FAFBF9] transition">
+                        <td className="py-3 px-4 font-bold text-[#0E382F]">{hist.academicYear}</td>
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-slate-800">{hist.courseCode}</div>
+                          <div className="text-[10px] text-slate-500">{hist.courseName}</div>
+                        </td>
+                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.section}</td>
+                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.studentCount}</td>
+                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.directScore}%</td>
+                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.indirectScore}%</td>
+                        <td className="py-3 px-4 font-black text-[#0E382F]">
+                          {hist.overallScore} / 3.0
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            hist.status === 'MET'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {hist.status === 'MET' ? 'BENCHMARK MET' : 'GAP DETECTED'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+      {/* ============================================================= */}
+      {/* CASE C: DEFAULT DEPARTMENT METRICS & GROUND TRUTH TABLE       */}
+      {/* ============================================================= */}
+      {!selectedEntity && (
+        <>
+          {/* 5 DEPARTMENT METRICS */}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            
+            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active B.Tech Cohort</span>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">240 Students</div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+                <span className="text-[#0E382F] font-bold">4 Sections (A-D)</span>
+                <span className="text-emerald-700 font-extrabold">Active</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Courses</span>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">5 Offerings</div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+                <span className="text-emerald-700 font-bold">18 Total Credits</span>
+                <span className="text-xs font-bold text-slate-500">R2022 Reg</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CO-PO Matrix Status</span>
+                <div className="text-2xl font-black text-emerald-700 mt-2">100%</div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+                <span className="text-emerald-700 font-bold">All 5 Mapped</span>
+                <span className="text-[#0E382F] font-bold">Verified</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Department Attainment</span>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">81.7%</div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+                <span className="text-emerald-700 font-bold">Target 80% Met</span>
+                <span className="text-emerald-700 font-black">4/5 Courses</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
+              <div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CQI Gap Alerts</span>
+                <div className="text-2xl font-black text-amber-600 mt-2">1 Course</div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+                <span className="text-amber-700 font-bold">CS303 (77.2%)</span>
+                <span className="text-slate-500 font-bold">Action Needed</span>
+              </div>
+            </div>
+
+          </div>
+
+          {/* DEPARTMENT COURSE ATTAINMENT & CQI GAP TRACKER TABLE */}
+          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
+            
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
+              <div>
+                <h2 className="text-base font-black text-[#0E382F]">
+                  Course Outcome Attainment & CQI Analysis Ledger
+                </h2>
+                <p className="text-xs text-[#52665C]">
+                  Computed direct evaluation (40% CIE + 60% SEE) combined with 20% indirect survey input.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/co-attainment"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
+                >
+                  <BarChart4 className="w-3.5 h-3.5 text-[#0E382F]" />
+                  <span>Full Attainment Engine</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                    <th className="py-3 px-4">Course & Code</th>
+                    <th className="py-3 px-4">Instructor</th>
+                    <th className="py-3 px-4">Direct (80%)</th>
+                    <th className="py-3 px-4">Indirect (20%)</th>
+                    <th className="py-3 px-4">Final Attain %</th>
+                    <th className="py-3 px-4">NBA Benchmark</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">CQI Improvement Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EEF3F0]">
+                  {courseAttainmentList.map((item) => (
+                    <tr key={item.code} className="hover:bg-[#FAFBF9] transition">
+                      <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                        <div className="font-extrabold">{item.code}</div>
+                        <div className="text-[10px] text-[#52665C] font-semibold">{item.name}</div>
+                      </td>
+                      <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
+                      <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
+                      <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
+                      <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                        <span className={`px-2 py-0.5 rounded-md ${
+                          item.status === 'MET'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}>
+                          {item.final}%
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-bold text-slate-500">{item.target}%</td>
+                      <td className="py-3.5 px-4">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          item.status === 'MET'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {item.status === 'MET' ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              BENCHMARK MET
+                            </>
+                          ) : (
+                            <>
+                              <AlertTriangle className="w-3 h-3 text-amber-600" />
+                              GAP DETECTED
+                            </>
+                          )}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
+                        {item.cqi}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </>
+      )}
 
     </div>
   );
