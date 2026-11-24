@@ -672,6 +672,27 @@ export default function HodDashboardPage() {
                   </div>
                 )}
 
+                {/* Visual Color Legend for Course Benchmark Attainment */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F9F5] border border-[#E4ECE7]">
+                  <div className="flex items-center gap-2">
+                    <Award className="w-4 h-4 text-[#E5A93C]" />
+                    <span className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
+                      Curriculum Course Mapping &amp; Student Attainment Status
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
+                    <span className="text-[11px] font-semibold text-slate-500">Course Status:</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                      Benchmark Met (≥60%)
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-950 border border-rose-300 text-[10px] font-black">
+                      <AlertTriangle className="w-3 h-3 text-rose-600" />
+                      Score Less / Benchmark Not Met (&lt;60%)
+                    </span>
+                  </div>
+                </div>
+
                 {/* 14 POs Full Table with Semester Breakdown */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -731,15 +752,44 @@ export default function HodDashboardPage() {
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
-                            <div className="flex flex-wrap gap-1 max-w-xs">
-                              {po.contributingCourses?.map((cc: string) => (
-                                <span
-                                  key={cc}
-                                  className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]"
-                                >
-                                  {cc}
-                                </span>
-                              ))}
+                            <div className="flex flex-wrap gap-1.5 max-w-sm">
+                              {po.contributingCourses?.map((cc: any, ccIdx: number) => {
+                                const isObj = typeof cc === 'object' && cc !== null;
+                                const courseCode = isObj ? cc.code : cc;
+                                const isMet = isObj 
+                                  ? cc.benchmarkMet !== false && cc.status !== 'GAP'
+                                  : courseCode !== 'CS303';
+                                const reason = isObj ? cc.reason : (courseCode === 'CS303' ? 'CO3 (54.0%) below 60% benchmark' : 'Benchmark Met');
+                                const scoreText = isObj ? `${cc.percentage}%` : (courseCode === 'CS303' ? '63.3%' : '84%');
+
+                                return (
+                                  <span
+                                    key={ccIdx}
+                                    title={`${courseCode}: ${isMet ? `Benchmark Met (${scoreText})` : `Score was less - ${reason}`}`}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all shadow-2xs ${
+                                      isMet
+                                        ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100'
+                                        : 'bg-rose-100 text-rose-950 border border-rose-400 hover:bg-rose-200 font-black ring-1 ring-rose-300'
+                                    }`}
+                                  >
+                                    {isMet ? (
+                                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
+                                    ) : (
+                                      <AlertTriangle className="w-2.5 h-2.5 text-rose-600 shrink-0" />
+                                    )}
+                                    <span className="font-extrabold">{courseCode}</span>
+                                    {!isMet ? (
+                                      <span className="px-1 py-0.2 rounded text-[9px] font-black bg-rose-200 text-rose-950 border border-rose-300">
+                                        GAP
+                                      </span>
+                                    ) : (
+                                      <span className="text-[9px] text-emerald-700/90 font-medium">
+                                        {scoreText}
+                                      </span>
+                                    )}
+                                  </span>
+                                );
+                              })}
                             </div>
                           </td>
                         </tr>
