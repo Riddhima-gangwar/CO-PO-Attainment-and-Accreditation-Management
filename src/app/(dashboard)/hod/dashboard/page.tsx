@@ -1029,7 +1029,7 @@ export default function HodDashboardPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[950px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
                     <th className="py-3 px-4">Course & Code</th>

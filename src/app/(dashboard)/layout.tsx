@@ -14,22 +14,17 @@ import {
   Menu, 
   X, 
   ChevronDown,
-  ChevronRight,
   Building2,
   FolderTree,
   Users,
   Settings as SettingsIcon,
   Sparkles,
-  Award,
-  Bell,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  GraduationCap,
   Layers,
   FileCheck,
   ClipboardList,
-  PenTool
+  PenTool,
+  Calendar,
+  ExternalLink
 } from 'lucide-react';
 
 interface AuthUser {
@@ -46,6 +41,7 @@ interface NavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
+  section?: string;
 }
 
 interface NavSection {
@@ -81,7 +77,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [selectedTerm] = useState('AY 2026-27 (Odd)');
 
@@ -101,6 +97,12 @@ export default function DashboardLayout({
     }
     checkAuth();
   }, [router]);
+
+  // Close menus on route change
+  useEffect(() => {
+    setIsMobileNavOpen(false);
+    setIsUserMenuOpen(false);
+  }, [pathname]);
 
   const handleLogout = async () => {
     try {
@@ -179,9 +181,8 @@ export default function DashboardLayout({
 
   const roleConfig = getRoleConfig(userRole);
 
-  // Dynamic role-specific menu sections (Option A: Shared Sidebar with Role-Specific Menus)
+  // Dynamic role-specific menu sections
   const getRoleMenuSections = (role: string): NavSection[] => {
-    // 1. Primary Hub Section (Custom for each role)
     const primarySection: NavSection = {
       title: 'WORKSPACE',
       items: [
@@ -190,11 +191,11 @@ export default function DashboardLayout({
           label: roleConfig.dashboardLabel,
           icon: Home,
           badge: 'Active',
+          section: 'Workspace',
         },
       ],
     };
 
-    // 2. OBE & Curriculum Operations (Tailored for each role)
     let academicSection: NavSection;
     let adminSection: NavSection;
 
@@ -202,100 +203,100 @@ export default function DashboardLayout({
       academicSection = {
         title: 'OUTCOME OPERATIONS',
         items: [
-          { href: '/courses', label: 'Curriculum & Syllabi', icon: BookOpen },
-          { href: '/co-po-mapping', label: 'CO-PO Matrix Oversight', icon: PieChart },
-          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList },
-          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool },
-          { href: '/co-attainment', label: 'Attainment Engine', icon: BarChart4 },
-          { href: '/accreditation', label: 'NBA Accreditation Hub', icon: ShieldCheck },
-          { href: '/reports', label: 'Institutional Reports', icon: FileText },
+          { href: '/courses', label: 'Curriculum & Syllabi', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'CO-PO Matrix', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Attainment Engine', icon: BarChart4, section: 'Academics' },
+          { href: '/accreditation', label: 'NBA Accreditation Hub', icon: ShieldCheck, section: 'Academics' },
+          { href: '/reports', label: 'Institutional Reports', icon: FileText, section: 'Academics' },
         ],
       };
       adminSection = {
         title: 'GOVERNANCE & AUDIT',
         items: [
-          { href: '/departments', label: 'Schools & Departments', icon: FolderTree },
-          { href: '/users', label: 'User Administration', icon: Users },
-          { href: '/settings', label: 'System Security & Logs', icon: SettingsIcon },
+          { href: '/departments', label: 'Schools & Depts', icon: FolderTree, section: 'Governance' },
+          { href: '/users', label: 'User Admin', icon: Users, section: 'Governance' },
+          { href: '/settings', label: 'System Security', icon: SettingsIcon, section: 'Governance' },
         ],
       };
     } else if (role === 'HOD') {
       academicSection = {
         title: 'DEPARTMENT OBE',
         items: [
-          { href: '/courses', label: 'Department Courses', icon: BookOpen },
-          { href: '/co-po-mapping', label: 'CO-PO Articulation Matrix', icon: PieChart },
-          { href: '/assessments', label: 'Department Assessments', icon: ClipboardList },
-          { href: '/student-marks', label: 'Marks Ledger Oversight', icon: PenTool },
-          { href: '/co-attainment', label: 'Attainment Analytics', icon: BarChart4 },
-          { href: '/accreditation', label: 'SAR Criterion 3 Matrix', icon: ShieldCheck },
-          { href: '/reports', label: 'Department Reports & SAR', icon: FileText },
+          { href: '/courses', label: 'Department Courses', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'CO-PO Articulation Matrix', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'Assessments', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Attainment Analytics', icon: BarChart4, section: 'Academics' },
+          { href: '/accreditation', label: 'NBA SAR Criterion 3', icon: ShieldCheck, section: 'Academics' },
+          { href: '/reports', label: 'Department Reports & SAR', icon: FileText, section: 'Academics' },
         ],
       };
       adminSection = {
         title: 'DEPARTMENT GOVERNANCE',
         items: [
-          { href: '/departments', label: 'Faculty & Workload', icon: Users },
-          { href: '/settings', label: 'Audit Records', icon: FileCheck },
+          { href: '/departments', label: 'Faculty & Workload', icon: Users, section: 'Governance' },
+          { href: '/settings', label: 'Audit Records', icon: FileCheck, section: 'Governance' },
         ],
       };
     } else if (role === 'FACULTY') {
       academicSection = {
         title: 'MY COURSE OBE',
         items: [
-          { href: '/courses', label: 'My Assigned Courses', icon: BookOpen },
-          { href: '/co-po-mapping', label: 'CO-PO Articulation Matrix', icon: PieChart },
-          { href: '/assessments', label: 'CIE & SEE Blueprints', icon: ClipboardList },
-          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool },
-          { href: '/co-attainment', label: 'Direct & Indirect Attainment', icon: BarChart4 },
-          { href: '/reports', label: 'Course Dossier (B.3.1.1)', icon: FileText },
+          { href: '/courses', label: 'My Assigned Courses', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'CO-PO Matrix', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'CIE & SEE Blueprints', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Course Attainment', icon: BarChart4, section: 'Academics' },
+          { href: '/reports', label: 'Course Dossier (B.3.1.1)', icon: FileText, section: 'Academics' },
         ],
       };
       adminSection = {
         title: 'COMPLIANCE',
         items: [
-          { href: '/accreditation', label: 'NBA Assessment Evidence', icon: ShieldCheck },
-          { href: '/settings', label: 'My Profile & Preferences', icon: SettingsIcon },
+          { href: '/accreditation', label: 'NBA Evidence', icon: ShieldCheck, section: 'Governance' },
+          { href: '/settings', label: 'Profile & Settings', icon: SettingsIcon, section: 'Governance' },
         ],
       };
     } else if (role === 'ACCREDITATION_COORDINATOR' || role === 'PROGRAM_COORDINATOR') {
       academicSection = {
         title: 'ACCREDITATION MANAGEMENT',
         items: [
-          { href: '/accreditation', label: 'NBA Tier-I Criteria 1-10', icon: ShieldCheck },
-          { href: '/courses', label: 'Academic Regulations & COs', icon: BookOpen },
-          { href: '/co-po-mapping', label: 'PO/PSO Rollup Matrix', icon: PieChart },
-          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList },
-          { href: '/student-marks', label: 'Marks Completeness', icon: PenTool },
-          { href: '/co-attainment', label: 'Attainment Engine', icon: BarChart4 },
-          { href: '/reports', label: 'SAR Compliance Dossiers', icon: FileText },
+          { href: '/accreditation', label: 'NBA Tier-I Criteria 1-10', icon: ShieldCheck, section: 'Academics' },
+          { href: '/courses', label: 'Academic Regs & COs', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'PO/PSO Rollup Matrix', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Marks Completeness', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Attainment Engine', icon: BarChart4, section: 'Academics' },
+          { href: '/reports', label: 'SAR Compliance Dossiers', icon: FileText, section: 'Academics' },
         ],
       };
       adminSection = {
         title: 'EVIDENCE REPOSITORY',
         items: [
-          { href: '/accreditation/evidence', label: 'Digital Evidence Vault', icon: FileCheck },
-          { href: '/settings', label: 'Accreditation Cycles', icon: SettingsIcon },
+          { href: '/accreditation/evidence', label: 'Digital Evidence Vault', icon: FileCheck, section: 'Governance' },
+          { href: '/settings', label: 'Accreditation Cycles', icon: SettingsIcon, section: 'Governance' },
         ],
       };
     } else {
-      // AUDITOR (Read-Only)
+      // AUDITOR
       academicSection = {
         title: 'INSPECTION & VERIFICATION',
         items: [
-          { href: '/courses', label: 'Syllabus & CO Taxonomy', icon: BookOpen },
-          { href: '/co-po-mapping', label: 'Mapping Audit Trail', icon: PieChart },
-          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList },
-          { href: '/student-marks', label: 'Marks Ledger Audit', icon: PenTool },
-          { href: '/co-attainment', label: 'Attainment Hash Verifier', icon: BarChart4 },
-          { href: '/accreditation', label: 'Criterion Compliance Proofs', icon: ShieldCheck },
-          { href: '/reports', label: 'Audit Observations & Logs', icon: FileText },
+          { href: '/courses', label: 'Syllabus & Taxonomy', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'Mapping Audit Trail', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Marks Ledger Audit', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Attainment Hash Verifier', icon: BarChart4, section: 'Academics' },
+          { href: '/accreditation', label: 'Criterion Compliance Proofs', icon: ShieldCheck, section: 'Academics' },
+          { href: '/reports', label: 'Audit Observations & Logs', icon: FileText, section: 'Academics' },
         ],
       };
       adminSection = {
         title: 'AUDIT LOGS',
         items: [
-          { href: '/settings', label: 'Cryptographic Audit Trail', icon: SettingsIcon },
+          { href: '/settings', label: 'Cryptographic Audit Trail', icon: SettingsIcon, section: 'Governance' },
         ],
       };
     }
@@ -304,6 +305,7 @@ export default function DashboardLayout({
   };
 
   const navSections = getRoleMenuSections(userRole);
+  const allNavItems = navSections.flatMap((s) => s.items);
 
   const isLinkActive = (href: string) => {
     if (href === pathname) return true;
@@ -314,252 +316,325 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9F5] text-[#1A2E26] flex font-sans selection:bg-[#E8F5EF] selection:text-[#0E382F]">
+    <div className="min-h-screen bg-[#F8F9F5] text-[#1A2E26] flex flex-col font-sans selection:bg-[#E8F5EF] selection:text-[#0E382F]">
       
       {/* ============================================================ */}
-      {/* 1. SHARED SIDEBAR NAVIGATION (Desktop & Mobile Slide-Over)   */}
+      {/* 1. TOP STICKY HEADER & MODERN NAVIGATION BAR                */}
       {/* ============================================================ */}
-      
-      {/* Mobile Backdrop */}
-      {isSidebarOpen && (
-        <div 
-          onClick={() => setIsSidebarOpen(false)} 
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden transition-opacity"
-        />
-      )}
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E2ECE7] shadow-xs">
+        
+        {/* Tier 1: Brand Logo + Institution + Quick Profile Controls */}
+        <div className="px-4 sm:px-6 lg:px-8 max-w-[1600px] w-full mx-auto">
+          <div className="flex items-center justify-between h-16">
+            
+            {/* Left: Brand Identity & Institution Badge */}
+            <div className="flex items-center gap-3 sm:gap-5">
+              
+              {/* Mobile Hamburger Menu Toggle */}
+              <button
+                onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+                className="lg:hidden p-2 rounded-xl border border-[#D5E2DB] text-[#0E382F] hover:bg-[#F2F6F3] transition focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 cursor-pointer"
+                aria-label="Toggle navigation menu"
+              >
+                {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
 
-      {/* Main Sidebar Component */}
-      <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-[#E2ECE7] flex flex-col justify-between transition-transform duration-200 ease-in-out shadow-xs lg:shadow-none ${
-          isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
-      >
-        <div className="flex flex-col h-full overflow-hidden">
-          
-          {/* A. Sidebar Header: Brand + Institutional Context */}
-          <div className="p-5 border-b border-[#EEF3F0]">
-            <div className="flex items-center justify-between">
-              <Link href={roleConfig.dashboardHref} className="flex items-center gap-3 group">
-                <div className="w-10 h-10 rounded-2xl bg-[#0E382F] flex items-center justify-center text-white font-black text-lg shadow-sm group-hover:scale-105 transition transform">
+              {/* Outcome360 Brand Link */}
+              <Link href={roleConfig.dashboardHref} className="flex items-center gap-2.5 group">
+                <div className="w-9 h-9 rounded-xl bg-[#0E382F] flex items-center justify-center text-white font-black text-base shadow-sm group-hover:scale-105 transition transform">
                   <span className="text-[#E5A93C]">O</span>
                 </div>
                 <div className="flex flex-col">
-                  <div className="text-xl font-black tracking-tight text-[#0E382F] leading-none">
+                  <div className="text-lg font-black tracking-tight text-[#0E382F] leading-none">
                     Outcome<span className="text-[#E5A93C]">360</span>
                   </div>
-                  <span className="text-[9px] font-extrabold tracking-wider text-[#52665C] uppercase mt-1">
-                    OBE & Accreditation
+                  <span className="text-[8px] font-extrabold tracking-wider text-[#52665C] uppercase mt-0.5">
+                    OBE &amp; NBA Tier-I
                   </span>
                 </div>
               </Link>
+
+              {/* LPU Institutional Banner (Visible on Tablet/Desktop) */}
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-xl bg-[#F8F9F5] border border-[#E4ECE7] text-[11px] font-bold text-[#0E382F]">
+                <Building2 className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
+                <span className="truncate">Lovely Professional University</span>
+                <span className="text-slate-300">•</span>
+                <span className="text-[#52665C] font-semibold text-[10px] hidden md:inline">
+                  School of Computer Science &amp; Engineering (SCSE)
+                </span>
+                <span className="text-[#52665C] font-semibold text-[10px] md:hidden">
+                  SCSE
+                </span>
+              </div>
+            </div>
+
+            {/* Right: Academic Term + Role Badge + User Dropdown */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5">
               
-              {/* Close Mobile Sidebar button */}
-              <button 
-                onClick={() => setIsSidebarOpen(false)}
-                className="lg:hidden p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"
+              {/* Active Term Pill */}
+              <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#F8F9F5] border border-[#E4ECE7] text-xs font-bold text-[#52665C]">
+                <Calendar className="w-3.5 h-3.5 text-[#0E382F]" />
+                <span className="text-[#0E382F] font-black">{selectedTerm}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              </div>
+
+              {/* Role Indicator Pill */}
+              <div className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${roleConfig.badgeBg} ${roleConfig.badgeText} ${roleConfig.border}`}>
+                <Sparkles className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <span>{roleConfig.title}</span>
+              </div>
+
+              {/* User Avatar Menu Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-[#D5E2DB] hover:border-[#0E382F] bg-white transition shadow-2xs cursor-pointer focus:outline-none"
+                  aria-expanded={isUserMenuOpen}
+                >
+                  <div className="w-7 h-7 rounded-lg bg-[#0E382F] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    {getUserInitials(currentUser?.fullName || 'Arthur Mitchell')}
+                  </div>
+                  <span className="text-xs font-black text-[#0E382F] hidden sm:inline-block max-w-[130px] truncate">
+                    {getUserDisplayName(currentUser?.fullName || 'Dr. Arthur Mitchell')}
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Profile Dropdown Sheet */}
+                {isUserMenuOpen && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-40" 
+                      onClick={() => setIsUserMenuOpen(false)} 
+                    />
+                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-[#E3ECE7] shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-4 py-3 border-b border-[#EEF3F0]">
+                        <p className="text-xs font-black text-[#0E382F]">
+                          {currentUser?.fullName || 'Dr. Arthur Mitchell'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          {currentUser?.email || 'admin@outcome360.edu'}
+                        </p>
+                        <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15">
+                          {roleConfig.title}
+                        </div>
+                      </div>
+                      
+                      <div className="py-1">
+                        <Link
+                          href={roleConfig.dashboardHref}
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-semibold"
+                        >
+                          <Home className="w-4 h-4 text-[#5A6D65]" />
+                          <span>My Role Dashboard</span>
+                        </Link>
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-medium"
+                        >
+                          <Layers className="w-4 h-4 text-[#5A6D65]" />
+                          <span>Institution Overview</span>
+                        </Link>
+                        <Link
+                          href="/settings"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-medium"
+                        >
+                          <SettingsIcon className="w-4 h-4 text-[#5A6D65]" />
+                          <span>Account Settings</span>
+                        </Link>
+                      </div>
+
+                      <div className="border-t border-[#EEF3F0] pt-1">
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-xl font-bold transition cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign Out Session</span>
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        {/* Tier 2: Desktop Horizontal Navigation Bar (Full Width, Zero Squeeze) */}
+        <div className="hidden lg:block border-t border-[#EEF3F0] bg-[#FAFBF9]">
+          <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <nav className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1.5">
+              {allNavItems.map((item) => {
+                const active = isLinkActive(item.href);
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`group shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      active
+                        ? 'bg-[#0E382F] text-white shadow-xs'
+                        : 'text-[#41554C] hover:bg-white hover:text-[#0E382F] hover:shadow-2xs border border-transparent hover:border-[#E2ECE7]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 transition ${active ? 'text-[#E5A93C]' : 'text-[#73887E] group-hover:text-[#0E382F]'}`} />
+                    <span>{item.label}</span>
+                    {item.badge && (
+                      <span className={`text-[9px] font-black px-1.5 py-0.2 rounded-md ${
+                        active 
+                          ? 'bg-white/20 text-white' 
+                          : 'bg-[#E8F5EF] text-[#0E382F]'
+                      }`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* ============================================================ */}
+        {/* MOBILE NAVIGATION DRAWER & SLIDE-DOWN MENU                   */}
+        {/* ============================================================ */}
+        {isMobileNavOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex flex-col bg-white animate-in slide-in-from-top duration-200">
+            {/* Mobile Header Bar */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#EEF3F0] bg-white">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#0E382F] flex items-center justify-center text-white font-black text-sm">
+                  <span className="text-[#E5A93C]">O</span>
+                </div>
+                <div>
+                  <div className="text-base font-black text-[#0E382F]">Outcome<span className="text-[#E5A93C]">360</span></div>
+                  <div className="text-[9px] font-bold text-[#52665C]">Lovely Professional University</div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setIsMobileNavOpen(false)}
+                className="p-2 rounded-xl text-[#0E382F] hover:bg-[#F2F6F3] border border-[#D5E2DB]"
+                aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Institution Tagline */}
-            <div className="mt-3.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#E4ECE7] flex items-center gap-2 text-[11px] font-bold text-[#0E382F]">
-              <Building2 className="w-3.5 h-3.5 text-[#E5A93C] shrink-0" />
-              <span className="truncate">Lovely Professional University</span>
-            </div>
-          </div>
-
-          {/* B. User Profile Card in Sidebar */}
-          <div className="px-5 py-3.5 bg-[#FAFBF9] border-b border-[#EEF3F0]">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#0E382F] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
-                {getUserInitials(currentUser?.fullName || 'Arthur Mitchell')}
-              </div>
-              <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-black text-[#0E382F] truncate">
-                  {currentUser?.fullName || 'Dr. Arthur Mitchell'}
-                </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${roleConfig.badgeBg} ${roleConfig.badgeText} ${roleConfig.border} truncate`}>
-                    {roleConfig.title}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* C. Scrollable Navigation Menu */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 scrollbar-thin">
-            {navSections.map((section, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="px-3 text-[10px] font-black tracking-wider uppercase text-[#73887E]">
-                  {section.title}
-                </div>
-                <div className="space-y-1">
-                  {section.items.map((item) => {
-                    const active = isLinkActive(item.href);
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setIsSidebarOpen(false)}
-                        className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                          active
-                            ? 'bg-[#0E382F] text-white shadow-sm'
-                            : 'text-[#41554C] hover:bg-[#F2F6F3] hover:text-[#0E382F]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Icon className={`w-4 h-4 shrink-0 transition ${active ? 'text-[#E5A93C]' : 'text-[#73887E] group-hover:text-[#0E382F]'}`} />
-                          <span className="truncate">{item.label}</span>
-                        </div>
-                        {item.badge && (
-                          <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${
-                            active 
-                              ? 'bg-white/20 text-white' 
-                              : 'bg-[#E8F5EF] text-[#0E382F]'
-                          }`}>
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* D. Sidebar Footer */}
-          <div className="p-4 border-t border-[#EEF3F0] bg-white space-y-2">
-            <div className="flex items-center justify-between px-3 py-2 bg-[#F8F9F5] rounded-xl border border-[#E4ECE7] text-[11px] font-semibold text-[#52665C]">
-              <span className="font-bold text-[#0E382F]">{selectedTerm}</span>
-              <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-bold border border-emerald-200">
-                Active Term
-              </span>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl transition"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out Session</span>
-            </button>
-          </div>
-
-        </div>
-      </aside>
-
-      {/* ============================================================ */}
-      {/* 2. MAIN APP CONTENT CONTAINER                                */}
-      {/* ============================================================ */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        
-        {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2ECE7] px-4 sm:px-8 py-3.5 flex items-center justify-between">
-          
-          <div className="flex items-center gap-3">
-            {/* Mobile Hamburger Button */}
-            <button
-              onClick={() => setIsSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#D5E2DB] text-[#0E382F] hover:bg-slate-50"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            {/* Institution & Active School Label */}
-            <div className="hidden sm:flex items-center gap-2">
-              <span className="text-xs font-black text-[#0E382F]">
-                Lovely Professional University
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="text-xs font-semibold text-[#52665C]">
-                School of Computer Science & Engineering (SCSE)
-              </span>
-            </div>
-          </div>
-
-          {/* Top Right Header Controls */}
-          <div className="flex items-center gap-2.5 sm:gap-4">
-            
-            {/* Role Indicator Pill */}
-            <div className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${roleConfig.badgeBg} ${roleConfig.badgeText} ${roleConfig.border}`}>
-              <Sparkles className="w-3.5 h-3.5 text-[#E5A93C]" />
-              <span>{roleConfig.title}</span>
-            </div>
-
-            {/* User Dropdown */}
-            <div className="relative">
-              <button
-                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-[#D5E2DB] hover:border-[#0E382F] bg-white transition shadow-2xs cursor-pointer"
-              >
-                <div className="w-6 h-6 rounded-lg bg-[#0E382F] text-white flex items-center justify-center font-bold text-[10px]">
+            {/* User Profile Mini Bar */}
+            <div className="p-4 bg-[#FAFBF9] border-b border-[#EEF3F0] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#0E382F] text-white flex items-center justify-center font-black text-xs">
                   {getUserInitials(currentUser?.fullName || 'Arthur Mitchell')}
                 </div>
-                <span className="text-xs font-black text-[#0E382F] hidden sm:inline-block">
-                  {getUserDisplayName(currentUser?.fullName || 'Dr. Arthur Mitchell')}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </button>
-
-              {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl border border-[#E3ECE7] shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-4 py-3 border-b border-[#EEF3F0]">
-                    <p className="text-xs font-black text-[#0E382F]">{currentUser?.fullName || 'Dr. Arthur Mitchell'}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{currentUser?.email || 'admin@outcome360.edu'}</p>
-                    <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F5EF] text-[#0E382F]">
-                      {roleConfig.title}
-                    </div>
+                <div>
+                  <div className="text-xs font-black text-[#0E382F]">
+                    {currentUser?.fullName || 'Dr. Arthur Mitchell'}
                   </div>
-                  <div className="py-1">
-                    <Link
-                      href={roleConfig.dashboardHref}
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-medium"
-                    >
-                      <Home className="w-4 h-4 text-[#5A6D65]" /> My Role Dashboard
-                    </Link>
-                    <Link
-                      href="/dashboard"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-medium"
-                    >
-                      <Layers className="w-4 h-4 text-[#5A6D65]" /> Institution Overview
-                    </Link>
-                    <Link
-                      href="/settings"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-xs text-[#2D3748] hover:bg-[#F8F9F5] rounded-xl font-medium"
-                    >
-                      <SettingsIcon className="w-4 h-4 text-[#5A6D65]" /> Account Settings
-                    </Link>
-                  </div>
-                  <div className="border-t border-[#EEF3F0] pt-1">
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-xl font-semibold transition"
-                    >
-                      <LogOut className="w-4 h-4" /> Sign Out
-                    </button>
-                  </div>
+                  <div className="text-[10px] text-slate-500">{currentUser?.email}</div>
                 </div>
-              )}
+              </div>
+
+              <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full border ${roleConfig.badgeBg} ${roleConfig.badgeText} ${roleConfig.border}`}>
+                {roleConfig.title}
+              </span>
             </div>
 
-          </div>
-        </header>
+            {/* Term indicator in mobile */}
+            <div className="px-5 py-2.5 bg-[#F8F9F5] border-b border-[#EEF3F0] flex items-center justify-between text-xs font-bold text-[#52665C]">
+              <span>Active Semester Term:</span>
+              <span className="text-[#0E382F] font-black">{selectedTerm}</span>
+            </div>
 
-        {/* Main Content Body */}
-        <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-8">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
-        </main>
+            {/* Scrollable Nav Sections */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+              {navSections.map((section, idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="px-3 text-[10px] font-black tracking-wider uppercase text-[#73887E]">
+                    {section.title}
+                  </div>
+                  <div className="space-y-1">
+                    {section.items.map((item) => {
+                      const active = isLinkActive(item.href);
+                      const Icon = item.icon;
 
-      </div>
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setIsMobileNavOpen(false)}
+                          className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                            active
+                              ? 'bg-[#0E382F] text-white shadow-xs'
+                              : 'text-[#41554C] hover:bg-[#F2F6F3] hover:text-[#0E382F]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E5A93C]' : 'text-[#73887E]'}`} />
+                            <span>{item.label}</span>
+                          </div>
+                          {item.badge && (
+                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-md ${
+                              active 
+                                ? 'bg-white/20 text-white' 
+                                : 'bg-[#E8F5EF] text-[#0E382F]'
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile Footer Sign Out */}
+            <div className="p-4 border-t border-[#EEF3F0] bg-white">
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out of Outcome360</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+      </header>
+
+      {/* ============================================================ */}
+      {/* 2. EXPANDED FULL-WIDTH CONTENT AREA (Zero Sidebar Squeeze)   */}
+      {/* ============================================================ */}
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {children}
+      </main>
+
+      {/* ============================================================ */}
+      {/* 3. LIGHTWEIGHT INSTITUTIONAL FOOTER                          */}
+      {/* ============================================================ */}
+      <footer className="border-t border-[#E4ECE7] bg-white py-4 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1600px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-[#52665C]">
+          <div className="flex items-center gap-2 font-bold text-[#0E382F]">
+            <Building2 className="w-3.5 h-3.5 text-[#E5A93C]" />
+            <span>Lovely Professional University</span>
+            <span className="text-slate-300">•</span>
+            <span className="font-semibold text-[#52665C]">School of Computer Science &amp; Engineering</span>
+          </div>
+          <div className="text-[11px] font-medium text-slate-500">
+            Outcome360 OBE &amp; NBA Tier-I Washington Accord Accreditation Platform • AY 2026-27
+          </div>
+        </div>
+      </footer>
 
     </div>
   );
