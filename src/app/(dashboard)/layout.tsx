@@ -53,6 +53,26 @@ interface NavSection {
   items: NavItem[];
 }
 
+function getUserDisplayName(fullName?: string): string {
+  if (!fullName) return 'User';
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  if (parts[0] === 'Dr.' || parts[0] === 'Prof.') {
+    return `${parts[0]} ${parts[parts.length - 1]}`;
+  }
+  return parts.slice(0, 2).join(' ');
+}
+
+function getUserInitials(fullName?: string): string {
+  if (!fullName) return 'U';
+  const clean = fullName.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.)\s*/i, '').trim();
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase() || 'U';
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -170,11 +190,6 @@ export default function DashboardLayout({
           label: roleConfig.dashboardLabel,
           icon: Home,
           badge: 'Active',
-        },
-        {
-          href: '/dashboard',
-          label: 'Institutional Overview',
-          icon: Layers,
         },
       ],
     };
@@ -357,8 +372,8 @@ export default function DashboardLayout({
           {/* B. User Profile Card in Sidebar */}
           <div className="px-5 py-3.5 bg-[#FAFBF9] border-b border-[#EEF3F0]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#0E382F] text-white flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
-                {currentUser?.fullName?.charAt(0) || 'A'}
+              <div className="w-9 h-9 rounded-xl bg-[#0E382F] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+                {getUserInitials(currentUser?.fullName || 'Arthur Mitchell')}
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-xs font-black text-[#0E382F] truncate">
@@ -479,13 +494,13 @@ export default function DashboardLayout({
             <div className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-[#D5E2DB] hover:border-[#0E382F] bg-white transition shadow-2xs"
+                className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl border border-[#D5E2DB] hover:border-[#0E382F] bg-white transition shadow-2xs cursor-pointer"
               >
-                <div className="w-6 h-6 rounded-lg bg-[#0E382F] text-white flex items-center justify-center font-bold text-xs">
-                  {currentUser?.fullName?.charAt(0) || 'A'}
+                <div className="w-6 h-6 rounded-lg bg-[#0E382F] text-white flex items-center justify-center font-bold text-[10px]">
+                  {getUserInitials(currentUser?.fullName || 'Arthur Mitchell')}
                 </div>
                 <span className="text-xs font-black text-[#0E382F] hidden sm:inline-block">
-                  {currentUser?.fullName?.split(' ')[0] || 'User'}
+                  {getUserDisplayName(currentUser?.fullName || 'Dr. Arthur Mitchell')}
                 </span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
