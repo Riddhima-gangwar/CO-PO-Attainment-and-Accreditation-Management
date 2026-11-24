@@ -28,7 +28,11 @@ import {
   BookMarked,
   SlidersHorizontal,
   ChevronDown,
-  Building
+  ChevronUp,
+  Building,
+  Star,
+  Target,
+  Briefcase
 } from 'lucide-react';
 
 interface SuggestionItem {
@@ -59,6 +63,11 @@ export default function HodDashboardPage() {
   const [activeStudentSem, setActiveStudentSem] = useState<number>(3);
   const [studentViewTab, setStudentViewTab] = useState<'courses' | 'pos'>('courses');
   const [expandedCourseCo, setExpandedCourseCo] = useState<string | null>('CS301');
+
+  // Multi-Discipline / Course HOD Perspective State
+  const [selectedDiscipline, setSelectedDiscipline] = useState<'PHY' | 'CSE' | 'MTH' | 'ECE'>('PHY');
+  const [hodTab, setHodTab] = useState<'faculties' | 'courses'>('faculties');
+  const [expandedClassCo, setExpandedClassCo] = useState<string | null>('PHY101-SecA');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -145,69 +154,625 @@ export default function HodDashboardPage() {
     setSearchQuery('');
   };
 
-  // Department Courses Attainment & CQI Analysis (Ground Truth Table)
-  const courseAttainmentList = [
-    { 
-      code: 'CS301', 
-      name: 'Data Structures & Algorithms', 
-      faculty: 'Prof. David Chen', 
-      credits: 4.0, 
-      direct: 83.5, 
-      indirect: 88.0, 
-      final: 84.4, 
-      target: 80.0, 
-      status: 'MET',
-      cqi: 'Target exceeded; introduce competitive programming modules'
+  // Multi-Department Intelligence Registry & HOD Perspective Ground Truth
+  const departmentRegistry: Record<'PHY' | 'CSE' | 'MTH' | 'ECE', {
+    code: string;
+    name: string;
+    school: string;
+    hodName: string;
+    hodTitle: string;
+    hodEmpId: string;
+    metrics: {
+      cohort: string;
+      sections: string;
+      activeCourses: string;
+      totalCredits: string;
+      matrixStatus: string;
+      deptAttainment: string;
+      targetMet: string;
+      cqiGaps: string;
+      cqiDetail: string;
+    };
+    courses: Array<{
+      code: string;
+      name: string;
+      faculty: string;
+      credits: number;
+      direct: number;
+      indirect: number;
+      final: number;
+      target: number;
+      status: 'MET' | 'GAP';
+      cqi: string;
+    }>;
+    faculties: Array<{
+      id: string;
+      empId: string;
+      name: string;
+      designation: string;
+      specialization: string;
+      experience: string;
+      email: string;
+      overallScore: number;
+      directScore: number;
+      indirectScore: number;
+      target: number;
+      status: 'MET' | 'GAP';
+      rating: number;
+      studentSatisfaction: number;
+      classes: Array<{
+        id: string;
+        courseCode: string;
+        courseName: string;
+        section: string;
+        type: 'Lecture' | 'Laboratory' | 'Tutorial';
+        room: string;
+        schedule: string;
+        enrolled: number;
+        attainedCount: number;
+        attainedPercent: number;
+        classAvgScore: number;
+        status: 'MET' | 'GAP';
+        variance: string;
+        cos: Array<{
+          code: string;
+          title: string;
+          bloom: string;
+          attainedCount: number;
+          totalStudents: number;
+          attainedPercent: number;
+          avgScore: number;
+          status: 'MET' | 'GAP';
+        }>;
+        remarks: string;
+      }>;
+    }>;
+  }> = {
+    PHY: {
+      code: 'PHY',
+      name: 'Department of Physics',
+      school: 'School of Chemical Engineering & Physical Sciences (SCEPS)',
+      hodName: 'Dr. Rajeshwar Sharma, Ph.D. (IIT Delhi / Cambridge)',
+      hodTitle: 'Head of Department (Physics) • Lovely Professional University',
+      hodEmpId: 'LPU-HOD-PHY-001',
+      metrics: {
+        cohort: '256 Students',
+        sections: '4 Sections (A-D) + 3 Lab Batches',
+        activeCourses: '3 Offerings (PHY101, PHY111, PHY201)',
+        totalCredits: '10 Credits',
+        matrixStatus: '100% Mapped',
+        deptAttainment: '83.4%',
+        targetMet: '3/3 Courses Met',
+        cqiGaps: '1 Section Alert',
+        cqiDetail: 'PHY101 Sec D (73.0% in CO3)'
+      },
+      courses: [
+        {
+          code: 'PHY101',
+          name: 'Engineering Physics (Wave Optics & Quantum)',
+          faculty: 'Dr. Ramanathan Iyer & Dr. Priya Sharma',
+          credits: 4.0,
+          direct: 81.1,
+          indirect: 85.0,
+          final: 81.9,
+          target: 80.0,
+          status: 'MET',
+          cqi: 'Mandatory remedial problem solving for Section D Quantum mechanics rubrics'
+        },
+        {
+          code: 'PHY111',
+          name: 'Physics Laboratory & Optical Bench',
+          faculty: 'Prof. Sandeep Verma & Dr. Ramanathan Iyer',
+          credits: 2.0,
+          direct: 89.2,
+          indirect: 92.0,
+          final: 89.8,
+          target: 80.0,
+          status: 'MET',
+          cqi: 'Excellent hands-on spectrometer calibration; introduce digital diffraction sensors'
+        },
+        {
+          code: 'PHY201',
+          name: 'Electromagnetic Theory & Electrodynamics',
+          faculty: 'Dr. Neha Gupta',
+          credits: 4.0,
+          direct: 82.4,
+          indirect: 85.0,
+          final: 82.9,
+          target: 80.0,
+          status: 'MET',
+          cqi: 'Vector field simulation using computational Jupyter notebooks'
+        }
+      ],
+      faculties: [
+        {
+          id: 'fac-phy-01',
+          empId: 'LPU-PHY-1042',
+          name: 'Dr. Ramanathan Iyer',
+          designation: 'Associate Professor',
+          specialization: 'Quantum Mechanics, Solid State Physics & Lasers',
+          experience: '14 Years Academic & Research Experience',
+          email: 'ramanathan.iyer@lpu.co.in',
+          overallScore: 85.6,
+          directScore: 85.0,
+          indirectScore: 88.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.8,
+          studentSatisfaction: 96,
+          classes: [
+            {
+              id: 'PHY101-SecA',
+              courseCode: 'PHY101',
+              courseName: 'Engineering Physics',
+              section: 'Section A (B.Tech 1st Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Hall 402',
+              schedule: 'Mon, Wed, Fri (09:00 - 10:00 AM)',
+              enrolled: 64,
+              attainedCount: 57,
+              attainedPercent: 89.1,
+              classAvgScore: 84.2,
+              status: 'MET',
+              variance: '+5.7% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 59, totalStudents: 64, attainedPercent: 92.2, avgScore: 86.4, status: 'MET' },
+                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 58, totalStudents: 64, attainedPercent: 90.6, avgScore: 84.8, status: 'MET' },
+                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 55, totalStudents: 64, attainedPercent: 85.9, avgScore: 81.2, status: 'MET' },
+                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 56, totalStudents: 64, attainedPercent: 87.5, avgScore: 83.5, status: 'MET' },
+                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 57, totalStudents: 64, attainedPercent: 89.1, avgScore: 85.0, status: 'MET' }
+              ],
+              remarks: 'Benchmark exceeded comfortably across all continuous internal assessments (CIE).'
+            },
+            {
+              id: 'PHY101-SecB',
+              courseCode: 'PHY101',
+              courseName: 'Engineering Physics',
+              section: 'Section B (B.Tech 1st Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Hall 403',
+              schedule: 'Mon, Wed, Fri (11:00 - 12:00 PM)',
+              enrolled: 62,
+              attainedCount: 53,
+              attainedPercent: 85.5,
+              classAvgScore: 81.7,
+              status: 'MET',
+              variance: '+2.1% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 56, totalStudents: 62, attainedPercent: 90.3, avgScore: 84.1, status: 'MET' },
+                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 54, totalStudents: 62, attainedPercent: 87.1, avgScore: 82.3, status: 'MET' },
+                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 51, totalStudents: 62, attainedPercent: 82.3, avgScore: 79.5, status: 'MET' },
+                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 62, attainedPercent: 83.9, avgScore: 80.6, status: 'MET' },
+                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 52, totalStudents: 62, attainedPercent: 83.9, avgScore: 81.4, status: 'MET' }
+              ],
+              remarks: 'Inter-section variance between Sec A (89.1%) and Sec B (85.5%) is 3.6% (within 5% NBA acceptable bound).'
+            },
+            {
+              id: 'PHY111-BatchP1',
+              courseCode: 'PHY111',
+              courseName: 'Physics Laboratory',
+              section: 'Batch P1 (Practical Hands-on)',
+              type: 'Laboratory',
+              room: 'Central Physics Lab 102',
+              schedule: 'Tuesday (02:00 - 04:00 PM)',
+              enrolled: 32,
+              attainedCount: 30,
+              attainedPercent: 93.8,
+              classAvgScore: 88.5,
+              status: 'MET',
+              variance: '+10.4% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Spectrometer, Newton Rings & Optical Bench Precision', bloom: 'Practical Application (P4)', attainedCount: 31, totalStudents: 32, attainedPercent: 96.9, avgScore: 90.2, status: 'MET' },
+                { code: 'CO2', title: 'Hall Effect, Bandgap Estimation & Photodiode Response', bloom: 'Experimental Analysis (P5)', attainedCount: 29, totalStudents: 32, attainedPercent: 90.6, avgScore: 86.8, status: 'MET' }
+              ],
+              remarks: 'Exceptional laboratory notebook rigor and hands-on optical alignment accuracy.'
+            }
+          ]
+        },
+        {
+          id: 'fac-phy-02',
+          empId: 'LPU-PHY-1088',
+          name: 'Dr. Priya Sharma',
+          designation: 'Assistant Professor',
+          specialization: 'Electrodynamics, Photonics & Nanotechnology',
+          experience: '7 Years Academic Experience',
+          email: 'priya.sharma@lpu.co.in',
+          overallScore: 78.2,
+          directScore: 77.2,
+          indirectScore: 82.0,
+          target: 80.0,
+          status: 'GAP',
+          rating: 4.2,
+          studentSatisfaction: 84,
+          classes: [
+            {
+              id: 'PHY101-SecC',
+              courseCode: 'PHY101',
+              courseName: 'Engineering Physics',
+              section: 'Section C (B.Tech 1st Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Hall 405',
+              schedule: 'Tue, Thu, Sat (09:00 - 10:00 AM)',
+              enrolled: 65,
+              attainedCount: 54,
+              attainedPercent: 83.1,
+              classAvgScore: 80.4,
+              status: 'MET',
+              variance: '-0.3% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 58, totalStudents: 65, attainedPercent: 89.2, avgScore: 83.2, status: 'MET' },
+                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 55, totalStudents: 65, attainedPercent: 84.6, avgScore: 81.0, status: 'MET' },
+                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 50, totalStudents: 65, attainedPercent: 76.9, avgScore: 77.4, status: 'MET' },
+                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 65, attainedPercent: 80.0, avgScore: 79.1, status: 'MET' },
+                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 55, totalStudents: 65, attainedPercent: 84.6, avgScore: 81.5, status: 'MET' }
+              ],
+              remarks: 'Satisfactory course progress. Additional tutorial sessions helped students meet CO1 and CO2 benchmarks.'
+            },
+            {
+              id: 'PHY101-SecD',
+              courseCode: 'PHY101',
+              courseName: 'Engineering Physics',
+              section: 'Section D (B.Tech 1st Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Hall 406',
+              schedule: 'Tue, Thu, Sat (11:00 - 12:00 PM)',
+              enrolled: 63,
+              attainedCount: 46,
+              attainedPercent: 73.0,
+              classAvgScore: 74.8,
+              status: 'GAP',
+              variance: '-10.4% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 52, totalStudents: 63, attainedPercent: 82.5, avgScore: 78.0, status: 'MET' },
+                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 48, totalStudents: 63, attainedPercent: 76.2, avgScore: 74.5, status: 'MET' },
+                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 38, totalStudents: 63, attainedPercent: 60.3, avgScore: 63.2, status: 'GAP' },
+                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 45, totalStudents: 63, attainedPercent: 71.4, avgScore: 71.0, status: 'MET' },
+                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 47, totalStudents: 63, attainedPercent: 74.6, avgScore: 73.8, status: 'MET' }
+              ],
+              remarks: '⚠ CQI GAP ALERT: 25 out of 63 students scored <60% in CO3 (Schrödinger equations). HOD scheduled 6 hours of remedial problem clinics before End-Term examination.'
+            }
+          ]
+        },
+        {
+          id: 'fac-phy-03',
+          empId: 'LPU-PHY-1055',
+          name: 'Prof. Sandeep Verma',
+          designation: 'Associate Professor',
+          specialization: 'Experimental Condensed Matter & Advanced Optics',
+          experience: '11 Years Academic Experience',
+          email: 'sandeep.verma@lpu.co.in',
+          overallScore: 88.2,
+          directScore: 87.5,
+          indirectScore: 91.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.9,
+          studentSatisfaction: 98,
+          classes: [
+            {
+              id: 'PHY111-BatchP2P3',
+              courseCode: 'PHY111',
+              courseName: 'Physics Laboratory',
+              section: 'Batch P2 & P3 (Practical Hands-on)',
+              type: 'Laboratory',
+              room: 'Central Physics Lab 104',
+              schedule: 'Wed, Thu (02:00 - 04:00 PM)',
+              enrolled: 64,
+              attainedCount: 59,
+              attainedPercent: 92.2,
+              classAvgScore: 89.1,
+              status: 'MET',
+              variance: '+8.8% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Diffraction Grating & Laser Wavelength Measurement', bloom: 'Practical Application (P4)', attainedCount: 61, totalStudents: 64, attainedPercent: 95.3, avgScore: 91.4, status: 'MET' },
+                { code: 'CO2', title: 'Planck Constant Measurement via Photocell Apparatus', bloom: 'Experimental Analysis (P5)', attainedCount: 57, totalStudents: 64, attainedPercent: 89.1, avgScore: 86.8, status: 'MET' }
+              ],
+              remarks: 'Highest laboratory attainment rate across SCEPS. High praise from NBA review panel.'
+            }
+          ]
+        },
+        {
+          id: 'fac-phy-04',
+          empId: 'LPU-PHY-1102',
+          name: 'Dr. Neha Gupta',
+          designation: 'Assistant Professor',
+          specialization: 'Electromagnetic Field Theory & Mathematical Physics',
+          experience: '5 Years Academic Experience',
+          email: 'neha.gupta@lpu.co.in',
+          overallScore: 82.9,
+          directScore: 82.4,
+          indirectScore: 85.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.6,
+          studentSatisfaction: 92,
+          classes: [
+            {
+              id: 'PHY201-SecA',
+              courseCode: 'PHY201',
+              courseName: 'Electromagnetic Theory',
+              section: 'Section A (B.Tech 2nd Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Room 301',
+              schedule: 'Mon, Wed (02:00 - 03:30 PM)',
+              enrolled: 58,
+              attainedCount: 49,
+              attainedPercent: 84.5,
+              classAvgScore: 82.6,
+              status: 'MET',
+              variance: '+1.1% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Vector Calculus & Electrostatic Potential Solutions', bloom: 'Apply (L3)', attainedCount: 51, totalStudents: 58, attainedPercent: 87.9, avgScore: 85.1, status: 'MET' },
+                { code: 'CO2', title: 'Poisson & Laplace Equations with Boundary Conditions', bloom: 'Analyze (L4)', attainedCount: 48, totalStudents: 58, attainedPercent: 82.8, avgScore: 81.3, status: 'MET' },
+                { code: 'CO3', title: 'Poynting Theorem, Energy Conservation & Guided Waves', bloom: 'Analyze & Apply (L4)', attainedCount: 48, totalStudents: 58, attainedPercent: 82.8, avgScore: 81.4, status: 'MET' }
+              ],
+              remarks: 'Solid grasp of electrodynamic boundary value problems demonstrated via computational MATLAB rubrics.'
+            }
+          ]
+        }
+      ]
     },
-    { 
-      code: 'CS302', 
-      name: 'Database Management Systems', 
-      faculty: 'Prof. Ananya Roy', 
-      credits: 4.0, 
-      direct: 80.2, 
-      indirect: 85.0, 
-      final: 81.2, 
-      target: 80.0, 
-      status: 'MET',
-      cqi: 'Maintain query optimization laboratory rubrics'
+    CSE: {
+      code: 'CSE',
+      name: 'School of Computer Science & Engineering',
+      school: 'School of Computer Science & Engineering (SCSE)',
+      hodName: 'Dr. Sarah Jenkins, Ph.D. (Stanford / IITB)',
+      hodTitle: 'Head of Department (CSE) • Lovely Professional University',
+      hodEmpId: 'LPU-HOD-CSE-001',
+      metrics: {
+        cohort: '240 Students',
+        sections: '4 Sections (A-D)',
+        activeCourses: '5 Offerings',
+        totalCredits: '18 Credits',
+        matrixStatus: '100% Mapped',
+        deptAttainment: '81.7%',
+        targetMet: '4/5 Courses Met',
+        cqiGaps: '1 Course Alert',
+        cqiDetail: 'CS303 Operating Systems (77.2%)'
+      },
+      courses: [
+        { code: 'CS301', name: 'Data Structures & Algorithms', faculty: 'Prof. David Chen', credits: 4.0, direct: 83.5, indirect: 88.0, final: 84.4, target: 80.0, status: 'MET', cqi: 'Target exceeded; introduce competitive programming modules' },
+        { code: 'CS302', name: 'Database Management Systems', faculty: 'Prof. Ananya Roy', credits: 4.0, direct: 80.2, indirect: 85.0, final: 81.2, target: 80.0, status: 'MET', cqi: 'Maintain query optimization laboratory rubrics' },
+        { code: 'CS303', name: 'Operating Systems & Systems Prog.', faculty: 'Prof. Vikram Joshi', credits: 4.0, direct: 76.0, indirect: 82.0, final: 77.2, target: 80.0, status: 'GAP', cqi: 'CQI Mandate: Add remedial process scheduling tutorials' },
+        { code: 'CS304', name: 'Computer Networks & Protocols', faculty: 'Prof. Sneha Verma', credits: 3.0, direct: 83.0, indirect: 87.5, final: 83.9, target: 80.0, status: 'MET', cqi: 'Wireshark packet capture practical sessions effective' },
+        { code: 'CS305', name: 'Theory of Computation', faculty: 'Dr. Sarah Jenkins', credits: 3.0, direct: 81.0, indirect: 84.0, final: 81.6, target: 80.0, status: 'MET', cqi: 'Automata proofs tutorial coverage met criteria' }
+      ],
+      faculties: [
+        {
+          id: 'fac-cse-01',
+          empId: 'LPU-CSE-1021',
+          name: 'Prof. David Chen',
+          designation: 'Associate Professor',
+          specialization: 'Advanced Algorithms, Graph Theory & Data Structures',
+          experience: '12 Years Academic Experience',
+          email: 'david.chen@lpu.co.in',
+          overallScore: 84.4,
+          directScore: 83.5,
+          indirectScore: 88.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.8,
+          studentSatisfaction: 95,
+          classes: [
+            {
+              id: 'CS301-SecA',
+              courseCode: 'CS301',
+              courseName: 'Data Structures & Algorithms',
+              section: 'Section A (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Hall 201',
+              schedule: 'Mon, Wed, Fri (10:00 - 11:00 AM)',
+              enrolled: 60,
+              attainedCount: 53,
+              attainedPercent: 88.3,
+              classAvgScore: 85.1,
+              status: 'MET',
+              variance: '+3.9% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Asymptotic Analysis & Recurrences', bloom: 'Analyze (L4)', attainedCount: 55, totalStudents: 60, attainedPercent: 91.7, avgScore: 87.5, status: 'MET' },
+                { code: 'CO2', title: 'Self-Balancing Trees (AVL, Red-Black)', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 83.9, status: 'MET' },
+                { code: 'CO3', title: 'Dynamic Programming & Greedy Algorithms', bloom: 'Evaluate (L5)', attainedCount: 51, totalStudents: 60, attainedPercent: 85.0, avgScore: 82.8, status: 'MET' },
+                { code: 'CO4', title: 'Graph Traversal & Shortest Paths (Dijkstra, Bellman-Ford)', bloom: 'Apply (L3)', attainedCount: 54, totalStudents: 60, attainedPercent: 90.0, avgScore: 86.2, status: 'MET' }
+              ],
+              remarks: 'Strong performance on algorithmic problem solving platforms (LeetCode/CodeChef).'
+            },
+            {
+              id: 'CS301-SecB',
+              courseCode: 'CS301',
+              courseName: 'Data Structures & Algorithms',
+              section: 'Section B (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Hall 202',
+              schedule: 'Mon, Wed, Fri (01:00 - 02:00 PM)',
+              enrolled: 60,
+              attainedCount: 49,
+              attainedPercent: 81.7,
+              classAvgScore: 81.3,
+              status: 'MET',
+              variance: '-2.7% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Asymptotic Analysis & Recurrences', bloom: 'Analyze (L4)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 83.0, status: 'MET' },
+                { code: 'CO2', title: 'Self-Balancing Trees (AVL, Red-Black)', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 48, totalStudents: 60, attainedPercent: 80.0, avgScore: 79.4, status: 'MET' },
+                { code: 'CO3', title: 'Dynamic Programming & Greedy Algorithms', bloom: 'Evaluate (L5)', attainedCount: 46, totalStudents: 60, attainedPercent: 76.7, avgScore: 78.1, status: 'MET' },
+                { code: 'CO4', title: 'Graph Traversal & Shortest Paths', bloom: 'Apply (L3)', attainedCount: 50, totalStudents: 60, attainedPercent: 83.3, avgScore: 81.5, status: 'MET' }
+              ],
+              remarks: 'Attainment benchmark met; recommended additional lab session for dynamic programming.'
+            }
+          ]
+        },
+        {
+          id: 'fac-cse-02',
+          empId: 'LPU-CSE-1034',
+          name: 'Prof. Vikram Joshi',
+          designation: 'Assistant Professor',
+          specialization: 'Operating Systems, Concurrency & Kernel Systems',
+          experience: '8 Years Academic Experience',
+          email: 'vikram.joshi@lpu.co.in',
+          overallScore: 77.2,
+          directScore: 76.0,
+          indirectScore: 82.0,
+          target: 80.0,
+          status: 'GAP',
+          rating: 4.1,
+          studentSatisfaction: 81,
+          classes: [
+            {
+              id: 'CS303-SecC',
+              courseCode: 'CS303',
+              courseName: 'Operating Systems & Systems Prog.',
+              section: 'Section C (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Hall 304',
+              schedule: 'Tue, Thu (10:00 - 11:30 AM)',
+              enrolled: 60,
+              attainedCount: 44,
+              attainedPercent: 73.3,
+              classAvgScore: 74.2,
+              status: 'GAP',
+              variance: '-8.4% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Process Lifecycle & IPC Mechanisms', bloom: 'Understand (L2)', attainedCount: 48, totalStudents: 60, attainedPercent: 80.0, avgScore: 77.5, status: 'MET' },
+                { code: 'CO2', title: 'CPU Scheduling Algorithms & Real-Time Constraints', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 45, totalStudents: 60, attainedPercent: 75.0, avgScore: 73.4, status: 'MET' },
+                { code: 'CO3', title: 'Synchronization, Deadlocks & Semaphore Implementation', bloom: 'Evaluate (L5)', attainedCount: 39, totalStudents: 60, attainedPercent: 65.0, avgScore: 68.2, status: 'GAP' },
+                { code: 'CO4', title: 'Virtual Memory & Page Replacement Strategies', bloom: 'Analyze (L4)', attainedCount: 44, totalStudents: 60, attainedPercent: 73.3, avgScore: 74.1, status: 'GAP' }
+              ],
+              remarks: '⚠ CQI GAP: Students showed struggle in POSIX semaphore and memory paging assessments. 2-week bridge clinic assigned.'
+            }
+          ]
+        }
+      ]
     },
-    { 
-      code: 'CS303', 
-      name: 'Operating Systems & Systems Prog.', 
-      faculty: 'Prof. Vikram Joshi', 
-      credits: 4.0, 
-      direct: 76.0, 
-      indirect: 82.0, 
-      final: 77.2, 
-      target: 80.0, 
-      status: 'GAP',
-      cqi: 'CQI Mandate: Add remedial process scheduling tutorials'
+    MTH: {
+      code: 'MTH',
+      name: 'Department of Mathematics',
+      school: 'School of Chemical Engineering & Physical Sciences (SCEPS)',
+      hodName: 'Dr. Anuradha Ramanujan, Ph.D. (ISI / Princeton)',
+      hodTitle: 'Head of Department (Mathematics) • Lovely Professional University',
+      hodEmpId: 'LPU-HOD-MTH-001',
+      metrics: {
+        cohort: '280 Students',
+        sections: '4 Sections',
+        activeCourses: '2 Offerings (MTH101, MTH201)',
+        totalCredits: '8 Credits',
+        matrixStatus: '100% Mapped',
+        deptAttainment: '85.2%',
+        targetMet: '2/2 Courses Met',
+        cqiGaps: '0 Course Alerts',
+        cqiDetail: 'All sections meeting 80% benchmark'
+      },
+      courses: [
+        { code: 'MTH101', name: 'Engineering Mathematics I (Calculus & Linear Algebra)', faculty: 'Dr. Anuradha Ramanujan', credits: 4.0, direct: 85.0, indirect: 88.0, final: 85.6, target: 80.0, status: 'MET', cqi: 'Excellent matrix diagonalization mastery' },
+        { code: 'MTH201', name: 'Probability, Random Processes & Statistics', faculty: 'Prof. K. Venkatesh', credits: 4.0, direct: 84.1, indirect: 87.0, final: 84.7, target: 80.0, status: 'MET', cqi: 'Bayesian inference case studies effective' }
+      ],
+      faculties: [
+        {
+          id: 'fac-mth-01',
+          empId: 'LPU-MTH-1002',
+          name: 'Prof. K. Venkatesh',
+          designation: 'Associate Professor',
+          specialization: 'Stochastic Processes, Markov Chains & Probability',
+          experience: '16 Years Teaching',
+          email: 'k.venkatesh@lpu.co.in',
+          overallScore: 84.7,
+          directScore: 84.1,
+          indirectScore: 87.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.7,
+          studentSatisfaction: 94,
+          classes: [
+            {
+              id: 'MTH201-SecA',
+              courseCode: 'MTH201',
+              courseName: 'Probability, Random Processes & Statistics',
+              section: 'Section A (B.Tech 2nd Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Room 101',
+              schedule: 'Mon, Wed, Fri (08:00 - 09:00 AM)',
+              enrolled: 70,
+              attainedCount: 61,
+              attainedPercent: 87.1,
+              classAvgScore: 85.4,
+              status: 'MET',
+              variance: '+1.9% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Probability Distributions & Central Limit Theorem', bloom: 'Apply (L3)', attainedCount: 63, totalStudents: 70, attainedPercent: 90.0, avgScore: 87.2, status: 'MET' },
+                { code: 'CO2', title: 'Markov Chains & Random Walks', bloom: 'Analyze (L4)', attainedCount: 59, totalStudents: 70, attainedPercent: 84.3, avgScore: 83.6, status: 'MET' }
+              ],
+              remarks: 'Strong computational verification using Python SciPy libraries.'
+            }
+          ]
+        }
+      ]
     },
-    { 
-      code: 'CS304', 
-      name: 'Computer Networks & Protocols', 
-      faculty: 'Prof. Sneha Verma', 
-      credits: 3.0, 
-      direct: 83.0, 
-      indirect: 87.5, 
-      final: 83.9, 
-      target: 80.0, 
-      status: 'MET',
-      cqi: 'Wireshark packet capture practical sessions effective'
-    },
-    { 
-      code: 'CS305', 
-      name: 'Theory of Computation', 
-      faculty: 'Dr. Sarah Jenkins', 
-      credits: 3.0, 
-      direct: 81.0, 
-      indirect: 84.0, 
-      final: 81.6, 
-      target: 80.0, 
-      status: 'MET',
-      cqi: 'Automata proofs tutorial coverage met criteria'
-    },
-  ];
+    ECE: {
+      code: 'ECE',
+      name: 'Department of Electronics & Communication',
+      school: 'School of Electronics & Electrical Engineering (SEEE)',
+      hodName: 'Dr. Vikram Malhotra, Ph.D. (IISc Bangalore)',
+      hodTitle: 'Head of Department (ECE) • Lovely Professional University',
+      hodEmpId: 'LPU-HOD-ECE-001',
+      metrics: {
+        cohort: '220 Students',
+        sections: '3 Sections',
+        activeCourses: '3 Offerings (ECE201, ECE211, ECE301)',
+        totalCredits: '11 Credits',
+        matrixStatus: '100% Mapped',
+        deptAttainment: '82.8%',
+        targetMet: '3/3 Courses Met',
+        cqiGaps: '0 Course Alerts',
+        cqiDetail: 'All benchmarks in compliance'
+      },
+      courses: [
+        { code: 'ECE201', name: 'Digital Logic Design & Verilog HDL', faculty: 'Dr. Vikram Malhotra', credits: 4.0, direct: 84.0, indirect: 87.0, final: 84.6, target: 80.0, status: 'MET', cqi: 'FPGA implementation labs successfully integrated' },
+        { code: 'ECE211', name: 'Analog Electronic Circuits', faculty: 'Prof. Shilpa Nair', credits: 4.0, direct: 81.2, indirect: 84.5, final: 81.9, target: 80.0, status: 'MET', cqi: 'BJT amplifier frequency response rubrics met' }
+      ],
+      faculties: [
+        {
+          id: 'fac-ece-01',
+          empId: 'LPU-ECE-1015',
+          name: 'Prof. Shilpa Nair',
+          designation: 'Associate Professor',
+          specialization: 'Analog VLSI Design & Microelectronics',
+          experience: '10 Years Teaching',
+          email: 'shilpa.nair@lpu.co.in',
+          overallScore: 81.9,
+          directScore: 81.2,
+          indirectScore: 84.5,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.5,
+          studentSatisfaction: 90,
+          classes: [
+            {
+              id: 'ECE211-SecA',
+              courseCode: 'ECE211',
+              courseName: 'Analog Electronic Circuits',
+              section: 'Section A (B.Tech ECE 2nd Year)',
+              type: 'Lecture',
+              room: 'Block 36 - Room 204',
+              schedule: 'Tue, Thu (08:30 - 10:00 AM)',
+              enrolled: 62,
+              attainedCount: 52,
+              attainedPercent: 83.9,
+              classAvgScore: 81.8,
+              status: 'MET',
+              variance: '+1.1% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Small Signal Analysis of BJT and MOSFET', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 54, totalStudents: 62, attainedPercent: 87.1, avgScore: 83.5, status: 'MET' },
+                { code: 'CO2', title: 'Feedback Amplifiers & Stability Analysis', bloom: 'Evaluate (L5)', attainedCount: 50, totalStudents: 62, attainedPercent: 80.6, avgScore: 80.1, status: 'MET' }
+              ],
+              remarks: 'Cadence Virtuoso SPICE simulation lab assessments completed on schedule.'
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  const activeDept = departmentRegistry[selectedDiscipline];
+  const courseAttainmentList = activeDept.courses;
+
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300 pb-16 font-sans">
@@ -222,36 +787,66 @@ export default function HodDashboardPage() {
 
       {/* HEADER: HOD Department Control */}
       <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-extrabold border border-[#0E382F]/20">
-            <FolderTree className="w-3.5 h-3.5 text-[#0E382F]" />
-            <span>School of Computer Science & Engineering (SCSE) • HOD Intelligence Portal</span>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-extrabold border border-[#0E382F]/20">
+              <FolderTree className="w-3.5 h-3.5 text-[#0E382F]" />
+              <span>{activeDept.name} • {activeDept.school}</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>HOD: {activeDept.hodName} ({activeDept.hodEmpId})</span>
+            </span>
           </div>
+
           <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
-            Department Academic & Outcome Oversight
+            {activeDept.name} • Academic & Outcome Oversight
           </h1>
-          <p className="text-xs sm:text-sm text-[#52665C] max-w-2xl leading-relaxed">
-            Manage course outcome attainments, verify continuous assessments, inspect multi-section faculty performance, and access student 360° academic ledgers for Lovely Professional University.
+          <p className="text-xs sm:text-sm text-[#52665C] max-w-3xl leading-relaxed">
+            Head of Department portal for Lovely Professional University. Review assigned faculty teaching schedules, multi-section student Course Outcome (CO) attainment counts, continuous internal evaluation rubrics, and automated CQI remediation alerts.
           </p>
+
+          {/* Quick Department / Discipline Switcher */}
+          <div className="pt-2 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-black uppercase text-[#52665C] mr-1">Switch HOD Portal:</span>
+            {[
+              { code: 'PHY', label: '⚛️ Department of Physics (Dr. Rajeshwar Sharma)', active: selectedDiscipline === 'PHY' },
+              { code: 'CSE', label: '💻 School of CSE (Dr. Sarah Jenkins)', active: selectedDiscipline === 'CSE' },
+              { code: 'MTH', label: '📐 Dept. of Mathematics (Dr. A. Ramanujan)', active: selectedDiscipline === 'MTH' },
+              { code: 'ECE', label: '⚡ Dept. of ECE (Dr. Vikram Malhotra)', active: selectedDiscipline === 'ECE' },
+            ].map((dept) => (
+              <button
+                key={dept.code}
+                onClick={() => setSelectedDiscipline(dept.code as any)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${
+                  dept.active
+                    ? 'bg-[#0E382F] text-white border-[#0E382F] shadow-sm'
+                    : 'bg-[#F8F9F5] hover:bg-[#E8F5EF] text-[#52665C] border-[#DCE6E0]'
+                }`}
+              >
+                {dept.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Quick HOD Actions */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 min-w-[200px]">
           <button
             onClick={handleLockBatch}
             disabled={isLocking}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#E5A93C]" />
-            <span>{isLocking ? 'Locking Snapshot...' : 'Lock Department Attainment'}</span>
+            <span>{isLocking ? 'Locking Snapshot...' : 'Lock Dept Attainment'}</span>
           </button>
           
           <Link
             href="/co-po-mapping"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
           >
             <PieChart className="w-3.5 h-3.5 text-[#0E382F]" />
-            <span>Audit Matrices</span>
+            <span>Audit CO-PO Matrices</span>
           </Link>
         </div>
       </div>
@@ -1025,20 +1620,20 @@ export default function HodDashboardPage() {
       )}
 
       {/* ============================================================= */}
-      {/* CASE C: DEFAULT DEPARTMENT METRICS & GROUND TRUTH TABLE       */}
+      {/* CASE C: DEFAULT DEPARTMENT METRICS & FACULTIES / COURSES VIEW */}
       {/* ============================================================= */}
       {!selectedEntity && (
-        <>
-          {/* 5 DEPARTMENT METRICS */}
+        <div className="space-y-6">
+          {/* 5 DYNAMIC DEPARTMENT METRICS */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             
             <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active B.Tech Cohort</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">240 Students</div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Cohort</span>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.cohort}</div>
               </div>
               <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-[#0E382F] font-bold">4 Sections (A-D)</span>
+                <span className="text-[#0E382F] font-bold">{activeDept.metrics.sections}</span>
                 <span className="text-emerald-700 font-extrabold">Active</span>
               </div>
             </div>
@@ -1046,10 +1641,10 @@ export default function HodDashboardPage() {
             <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
               <div>
                 <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Courses</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">5 Offerings</div>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.activeCourses}</div>
               </div>
               <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">18 Total Credits</span>
+                <span className="text-emerald-700 font-bold">{activeDept.metrics.totalCredits}</span>
                 <span className="text-xs font-bold text-slate-500">R2022 Reg</span>
               </div>
             </div>
@@ -1057,126 +1652,489 @@ export default function HodDashboardPage() {
             <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
               <div>
                 <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CO-PO Matrix Status</span>
-                <div className="text-2xl font-black text-emerald-700 mt-2">100%</div>
+                <div className="text-2xl font-black text-emerald-700 mt-2">{activeDept.metrics.matrixStatus}</div>
               </div>
               <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">All 5 Mapped</span>
+                <span className="text-emerald-700 font-bold">All Mapped</span>
                 <span className="text-[#0E382F] font-bold">Verified</span>
               </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Department Attainment</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">81.7%</div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Dept Attainment</span>
+                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.deptAttainment}</div>
               </div>
               <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">Target 80% Met</span>
-                <span className="text-emerald-700 font-black">4/5 Courses</span>
+                <span className="text-emerald-700 font-bold">Target 80%</span>
+                <span className="text-emerald-700 font-black">{activeDept.metrics.targetMet}</span>
               </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CQI Gap Alerts</span>
-                <div className="text-2xl font-black text-amber-600 mt-2">1 Course</div>
+                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CQI Alerts</span>
+                <div className="text-2xl font-black text-amber-600 mt-2">{activeDept.metrics.cqiGaps}</div>
               </div>
               <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-amber-700 font-bold">CS303 (77.2%)</span>
-                <span className="text-slate-500 font-bold">Action Needed</span>
+                <span className="text-amber-700 font-bold truncate">{activeDept.metrics.cqiDetail}</span>
+                <span className="text-slate-500 font-bold">Review</span>
               </div>
             </div>
 
           </div>
 
-          {/* DEPARTMENT COURSE ATTAINMENT & CQI GAP TRACKER TABLE */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
-            
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
-              <div>
-                <h2 className="text-base font-black text-[#0E382F]">
-                  Course Outcome Attainment & CQI Analysis Ledger
-                </h2>
-                <p className="text-xs text-[#52665C]">
-                  Computed direct evaluation (40% CIE + 60% SEE) combined with 20% indirect survey input.
-                </p>
+          {/* SUB-TABS: FACULTIES ROSTER VS COURSE ATTAINMENT LEDGER */}
+          <div className="flex items-center gap-4 border-b border-[#E4ECE7] pb-1">
+            <button
+              onClick={() => setHodTab('faculties')}
+              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition ${
+                hodTab === 'faculties'
+                  ? 'border-[#0E382F] text-[#0E382F]'
+                  : 'border-transparent text-[#52665C] hover:text-[#0E382F]'
+              }`}
+            >
+              <Users className="w-4 h-4 text-[#0E382F]" />
+              <span>Faculties Teaching & Student CO Attainment Roster</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-black">
+                {activeDept.faculties.length} Faculty Members
+              </span>
+            </button>
+
+            <button
+              onClick={() => setHodTab('courses')}
+              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition ${
+                hodTab === 'courses'
+                  ? 'border-[#0E382F] text-[#0E382F]'
+                  : 'border-transparent text-[#52665C] hover:text-[#0E382F]'
+              }`}
+            >
+              <BookOpen className="w-4 h-4 text-[#0E382F]" />
+              <span>Course Outcome Attainment & CQI Analysis Ledger</span>
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                {activeDept.courses.length} Courses
+              </span>
+            </button>
+          </div>
+
+          {/* ======================================================== */}
+          {/* TAB 1: FACULTIES SECTION (TEACHERS, SECTIONS, COs, SCORES) */}
+          {/* ======================================================== */}
+          {hodTab === 'faculties' && (
+            <div className="space-y-6">
+              
+              {/* Context Guidance Card */}
+              <div className="bg-gradient-to-r from-[#E8F5EF] to-white border border-[#C5E4D4] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F] text-white text-[10px] font-black tracking-wider uppercase">
+                      HOD Oversight Matrix
+                    </span>
+                    <span className="text-xs font-extrabold text-[#0E382F]">
+                      {activeDept.name} • Faculty Supervisory Ledger
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#52665C] max-w-3xl">
+                    Below is the live roster of all professors and lecturers reporting to <strong className="text-[#0E382F]">{activeDept.hodName}</strong>. Inspect which sections each teacher handles, exact counts and percentages of students attaining course outcomes, and multi-component appraisal scores.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0 text-xs">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D0E2D8] font-bold text-slate-700 shadow-2xs">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span>Target Met (≥ 80%)</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D0E2D8] font-bold text-amber-700 shadow-2xs">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span>CQI Gap Action</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/co-attainment"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
-                >
-                  <BarChart4 className="w-3.5 h-3.5 text-[#0E382F]" />
-                  <span>Full Attainment Engine</span>
-                </Link>
+              {/* FACULTY CARDS LIST */}
+              <div className="space-y-6">
+                {activeDept.faculties.map((faculty) => (
+                  <div 
+                    key={faculty.id}
+                    className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-7 shadow-[0_2px_12px_rgba(14,56,47,0.03)] space-y-6 transition hover:border-[#C5E4D4]"
+                  >
+                    {/* Top Row: Faculty Profile & Holistic Scores */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#EEF3F0]">
+                      
+                      {/* Left: Faculty Identity */}
+                      <div className="flex items-start gap-4">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0E382F] to-[#1E5D50] text-white flex items-center justify-center font-black text-xl shadow-md shrink-0">
+                          {faculty.name.split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('')}
+                        </div>
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-lg font-black text-[#0E382F]">{faculty.name}</h3>
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-[11px] font-extrabold border border-[#0E382F]/20">
+                              {faculty.designation}
+                            </span>
+                            <span className="text-xs text-slate-500 font-mono font-bold">
+                              {faculty.empId}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#52665C]">
+                            {faculty.specialization} • <span className="text-slate-600">{faculty.experience}</span>
+                          </p>
+                          <div className="text-[11px] text-slate-500 font-medium">
+                            Official Email: <span className="font-mono text-[#0E382F] font-bold">{faculty.email}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: Teacher Performance Appraisal Scores */}
+                      <div className="flex flex-wrap items-center gap-3">
+                        
+                        {/* Direct CIE/SEE Score */}
+                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[90px]">
+                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Direct (80%)</span>
+                          <span className="text-sm font-black text-[#0E382F]">{faculty.directScore}%</span>
+                        </div>
+
+                        {/* Indirect Student Exit Feedback */}
+                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[90px]">
+                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Indirect (20%)</span>
+                          <span className="text-sm font-black text-[#0E382F]">{faculty.indirectScore}%</span>
+                        </div>
+
+                        {/* Student Exit Rating */}
+                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[95px]">
+                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Student Rating</span>
+                          <span className="text-sm font-black text-amber-700 flex items-center justify-center gap-1">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                            {faculty.rating} / 5.0
+                          </span>
+                        </div>
+
+                        {/* Final Attainment Score Badge */}
+                        <div className={`rounded-2xl px-4 py-2 border text-center min-w-[130px] ${
+                          faculty.status === 'MET'
+                            ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                            : 'bg-amber-50 text-amber-900 border-amber-200'
+                        }`}>
+                          <span className="text-[10px] font-extrabold uppercase block tracking-wider">
+                            {faculty.status === 'MET' ? 'Final Score (MET)' : 'Final Score (GAP)'}
+                          </span>
+                          <span className="text-lg font-black">{faculty.overallScore}%</span>
+                          <span className="text-[10px] font-bold block opacity-80">Target: {faculty.target}%</span>
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                    {/* Classes & Sections Roster */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="w-4 h-4 text-[#0E382F]" />
+                          <h4 className="text-xs font-black uppercase tracking-wider text-[#0E382F]">
+                            Assigned Classes, Sections & Student Outcome Attainment ({faculty.classes.length} Offerings)
+                          </h4>
+                        </div>
+                        <span className="text-[11px] font-bold text-slate-500">
+                          NBA Washington Accord Criteria 3 & 4 Audit
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {faculty.classes.map((cls) => {
+                          const isExpanded = expandedClassCo === cls.id;
+                          return (
+                            <div 
+                              key={cls.id}
+                              className="bg-[#FAFBF9] rounded-2xl border border-[#E4ECE7] p-4 sm:p-5 space-y-4 hover:border-[#C5E4D4] transition"
+                            >
+                              {/* Class Row Header */}
+                              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                
+                                <div className="space-y-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-black text-[#0E382F] text-sm">
+                                      {cls.courseCode} — {cls.courseName}
+                                    </span>
+                                    <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F] text-white text-[11px] font-black">
+                                      {cls.section}
+                                    </span>
+                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                      cls.type === 'Lecture' 
+                                        ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                        : 'bg-purple-50 text-purple-800 border border-purple-200'
+                                    }`}>
+                                      {cls.type}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#52665C]">
+                                    <span className="flex items-center gap-1">
+                                      <Building className="w-3.5 h-3.5 text-slate-500" />
+                                      {cls.room}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="flex items-center gap-1">
+                                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                      {cls.schedule}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="font-bold text-slate-700">
+                                      Cohort: {cls.enrolled} Students Enrolled
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Right: Class CO Attainment Rate Pill */}
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <div className="text-right">
+                                    <div className="text-xs font-bold text-slate-500">Class Average</div>
+                                    <div className="text-sm font-black text-[#0E382F]">{cls.classAvgScore}%</div>
+                                  </div>
+                                  <span className={`px-2.5 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
+                                    cls.status === 'MET'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                  }`}>
+                                    {cls.status === 'MET' ? (
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                    ) : (
+                                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                                    )}
+                                    <span>{cls.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP'}</span>
+                                  </span>
+                                </div>
+
+                              </div>
+
+                              {/* Student CO Attainment Progress Bar & Key Numbers */}
+                              <div className="bg-white rounded-xl border border-[#E9EFEA] p-3.5 space-y-2">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                                  <div className="font-extrabold text-[#0E382F] flex items-center gap-1.5">
+                                    <Target className="w-3.5 h-3.5 text-[#0E382F]" />
+                                    <span>Students Attained CO Benchmark (≥ 60% Score):</span>
+                                    <span className="text-sm font-black underline decoration-emerald-500 underline-offset-2">
+                                      {cls.attainedCount} / {cls.enrolled} Students ({cls.attainedPercent}%)
+                                    </span>
+                                  </div>
+                                  <div className="text-[11px] font-bold text-[#52665C]">
+                                    Variance: <span className="font-mono text-slate-800">{cls.variance}</span>
+                                  </div>
+                                </div>
+
+                                {/* Visual Progress Bar */}
+                                <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                                  <div 
+                                    className={`h-full transition-all duration-500 rounded-full ${
+                                      cls.status === 'MET' ? 'bg-[#0E382F]' : 'bg-amber-500'
+                                    }`}
+                                    style={{ width: `${Math.min(100, cls.attainedPercent)}%` }}
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Action to Toggle Detailed Breakdown */}
+                              <div className="flex items-center justify-between pt-1">
+                                <button
+                                  onClick={() => setExpandedClassCo(isExpanded ? null : cls.id)}
+                                  className="inline-flex items-center gap-1.5 text-xs font-black text-[#0E382F] hover:underline"
+                                >
+                                  {isExpanded ? (
+                                    <>
+                                      <ChevronUp className="w-3.5 h-3.5 text-[#0E382F]" />
+                                      <span>Hide Detailed CO1-CO5 Student Counts</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ChevronDown className="w-3.5 h-3.5 text-[#0E382F]" />
+                                      <span>Inspect Detailed Student Counts for Each Course Outcome ({cls.cos.length} COs)</span>
+                                    </>
+                                  )}
+                                </button>
+
+                                <span className="text-[11px] font-semibold text-slate-500 italic">
+                                  {cls.remarks.includes('CQI GAP') ? '⚠️ Action Required' : '✓ Normal'}
+                                </span>
+                              </div>
+
+                              {/* Detailed CO Breakdown Table (Expanded) */}
+                              {isExpanded && (
+                                <div className="bg-white rounded-xl border border-[#D8E6DE] p-4 space-y-3 animate-in fade-in duration-200">
+                                  <div className="text-[11px] font-black uppercase text-[#0E382F] tracking-wider flex items-center justify-between">
+                                    <span>Course Outcomes Competency & Exact Student Attainment Ledger</span>
+                                    <span className="text-slate-500">Benchmark Criterion: ≥ 60% Raw Score</span>
+                                  </div>
+
+                                  <div className="overflow-x-auto">
+                                    <table className="w-full min-w-[700px] text-left text-xs">
+                                      <thead>
+                                        <tr className="border-b border-[#EEF3F0] text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                                          <th className="py-2 px-3">CO Code</th>
+                                          <th className="py-2 px-3">Bloom&apos;s Level</th>
+                                          <th className="py-2 px-3">Course Outcome Description</th>
+                                          <th className="py-2 px-3">Students Attained (≥ 60%)</th>
+                                          <th className="py-2 px-3">Attainment %</th>
+                                          <th className="py-2 px-3">Class Avg Score</th>
+                                          <th className="py-2 px-3">Status</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-[#EEF3F0]">
+                                        {cls.cos.map((co) => (
+                                          <tr key={co.code} className="hover:bg-[#F9FCFA] transition">
+                                            <td className="py-2.5 px-3 font-mono font-black text-[#0E382F]">
+                                              {co.code}
+                                            </td>
+                                            <td className="py-2.5 px-3 font-medium text-slate-600">
+                                              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
+                                                {co.bloom}
+                                              </span>
+                                            </td>
+                                            <td className="py-2.5 px-3 font-medium text-slate-800 max-w-xs">
+                                              {co.title}
+                                            </td>
+                                            <td className="py-2.5 px-3 font-extrabold text-[#0E382F]">
+                                              {co.attainedCount} / {co.totalStudents} Students
+                                            </td>
+                                            <td className="py-2.5 px-3 font-black">
+                                              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                                                co.status === 'MET'
+                                                  ? 'bg-emerald-50 text-emerald-800'
+                                                  : 'bg-rose-50 text-rose-800'
+                                              }`}>
+                                                {co.attainedPercent}%
+                                              </span>
+                                            </td>
+                                            <td className="py-2.5 px-3 font-bold text-slate-700">
+                                              {co.avgScore}%
+                                            </td>
+                                            <td className="py-2.5 px-3">
+                                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
+                                                co.status === 'MET'
+                                                  ? 'bg-emerald-100 text-emerald-800'
+                                                  : 'bg-rose-100 text-rose-800'
+                                              }`}>
+                                                {co.status === 'MET' ? 'MET' : 'GAP'}
+                                              </span>
+                                            </td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+
+                                  {/* HOD Continuous Quality Improvement (CQI) Remark */}
+                                  <div className="pt-2 border-t border-[#EEF3F0] text-xs">
+                                    <span className="font-extrabold text-[#0E382F] mr-1">HOD Observation & CQI Mandate:</span>
+                                    <span className="text-slate-700 font-medium">{cls.remarks}</span>
+                                  </div>
+                                </div>
+                              )}
+
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                  </div>
+                ))}
               </div>
+
             </div>
+          )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
-                    <th className="py-3 px-4">Course & Code</th>
-                    <th className="py-3 px-4">Instructor</th>
-                    <th className="py-3 px-4">Direct (80%)</th>
-                    <th className="py-3 px-4">Indirect (20%)</th>
-                    <th className="py-3 px-4">Final Attain %</th>
-                    <th className="py-3 px-4">NBA Benchmark</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">CQI Improvement Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EEF3F0]">
-                  {courseAttainmentList.map((item) => (
-                    <tr key={item.code} className="hover:bg-[#FAFBF9] transition">
-                      <td className="py-3.5 px-4 font-bold text-[#0E382F]">
-                        <div className="font-extrabold">{item.code}</div>
-                        <div className="text-[10px] text-[#52665C] font-semibold">{item.name}</div>
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
-                      <td className="py-3.5 px-4 font-black text-[#0E382F]">
-                        <span className={`px-2 py-0.5 rounded-md ${
-                          item.status === 'MET'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border border-amber-200'
-                        }`}>
-                          {item.final}%
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-500">{item.target}%</td>
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          item.status === 'MET'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}>
-                          {item.status === 'MET' ? (
-                            <>
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                              BENCHMARK MET
-                            </>
-                          ) : (
-                            <>
-                              <AlertTriangle className="w-3 h-3 text-amber-600" />
-                              GAP DETECTED
-                            </>
-                          )}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
-                        {item.cqi}
-                      </td>
+          {/* ======================================================== */}
+          {/* TAB 2: COURSE OUTCOME ATTAINMENT & CQI ANALYSIS LEDGER  */}
+          {/* ======================================================== */}
+          {hodTab === 'courses' && (
+            <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
+                <div>
+                  <h2 className="text-base font-black text-[#0E382F]">
+                    {activeDept.name} • Course Outcome Attainment & CQI Analysis Ledger
+                  </h2>
+                  <p className="text-xs text-[#52665C]">
+                    Computed direct continuous evaluation (40% CIE + 60% SEE) combined with 20% indirect student survey input.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/co-attainment"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
+                  >
+                    <BarChart4 className="w-3.5 h-3.5 text-[#0E382F]" />
+                    <span>Full Attainment Engine</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[950px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                      <th className="py-3 px-4">Course & Code</th>
+                      <th className="py-3 px-4">Instructor</th>
+                      <th className="py-3 px-4">Direct (80%)</th>
+                      <th className="py-3 px-4">Indirect (20%)</th>
+                      <th className="py-3 px-4">Final Attain %</th>
+                      <th className="py-3 px-4">NBA Benchmark</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">CQI Improvement Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#EEF3F0]">
+                    {courseAttainmentList.map((item) => (
+                      <tr key={item.code} className="hover:bg-[#FAFBF9] transition">
+                        <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                          <div className="font-extrabold">{item.code}</div>
+                          <div className="text-[10px] text-[#52665C] font-semibold">{item.name}</div>
+                        </td>
+                        <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
+                        <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
+                        <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
+                        <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                          <span className={`px-2 py-0.5 rounded-md ${
+                            item.status === 'MET'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          }`}>
+                            {item.final}%
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-slate-500">{item.target}%</td>
+                        <td className="py-3.5 px-4">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            item.status === 'MET'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {item.status === 'MET' ? (
+                              <>
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                BENCHMARK MET
+                              </>
+                            ) : (
+                              <>
+                                <AlertTriangle className="w-3 h-3 text-amber-600" />
+                                GAP DETECTED
+                              </>
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
+                          {item.cqi}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-          </div>
-        </>
+            </div>
+          )}
+
+        </div>
       )}
 
     </div>
