@@ -48,11 +48,6 @@ export async function middleware(request: NextRequest) {
 
   // 1. Public Routes: Home page (/) and Login page (/login)
   if (pathname === '/' || pathname === '/login') {
-    if (pathname === '/login' && session) {
-      // Redirect logged in users to their role-specific dashboard
-      const targetDashboard = getRoleDashboard(session.role);
-      return NextResponse.redirect(new URL(targetDashboard, request.url));
-    }
     return NextResponse.next();
   }
 
