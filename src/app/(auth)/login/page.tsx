@@ -102,9 +102,9 @@ export default function LoginPage() {
         {/* Subtle Background Radial Gradient */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#2B438E] via-[#233876] to-[#16234F] opacity-95"></div>
 
-        {/* Top Header: Slide Indicator & LPU Official Logo */}
+        {/* Top Header: Slide Indicator & LPU + Outcome360 Official Logo */}
         <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="bg-white/95 rounded-xl px-3 py-1.5 shadow-sm">
               <Image 
                 src="/lpu-logo-trimmed.png" 
@@ -114,6 +114,10 @@ export default function LoginPage() {
                 className="h-8 xl:h-9 w-auto object-contain"
                 priority
               />
+            </div>
+            <div className="flex items-center px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-xs select-none">
+              <span className="text-xs font-black tracking-wider text-[#FF7A29]">OUTCOME</span>
+              <span className="text-xs font-black tracking-wider text-white">360</span>
             </div>
           </div>
 
@@ -149,15 +153,23 @@ export default function LoginPage() {
             <div className="space-y-6 animate-in fade-in duration-500">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-white border border-white/15 backdrop-blur-xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#38BDF8]" />
-                <span>Lovely Professional University • Washington Accord Tier-I</span>
+                <span>Outcome360 OBE Platform • Washington Accord Tier-I</span>
               </div>
 
-              <h1 className="text-3xl xl:text-4xl font-black tracking-tight leading-snug text-white">
-                University Management System (UMS)
-              </h1>
+              <div className="space-y-1.5">
+                <div className="text-xs uppercase tracking-widest font-black text-[#FF7A29]">
+                  Outcome-Based Education System
+                </div>
+                <h1 className="text-3xl xl:text-4xl font-black tracking-tight leading-tight text-white">
+                  Outcome360
+                  <span className="text-xl xl:text-2xl font-medium text-blue-200 block mt-1">
+                    University Management System (UMS)
+                  </span>
+                </h1>
+              </div>
 
-              <p className="text-sm text-blue-100/80 leading-relaxed font-normal">
-                Digitized Academic &amp; Outcome-Based Education (OBE) Governance. Real-time Course Outcome (CO) attainment tracking, multi-section marks ledgers, and automated NBA SAR Criterion 3 compliance.
+              <p className="text-sm text-blue-100/90 leading-relaxed font-normal">
+                <strong className="font-bold text-white">Outcome360</strong> powers digitized Academic &amp; Outcome-Based Education (OBE) Governance. Real-time Course Outcome (CO) &amp; Program Outcome (PO) attainment tracking, multi-section marks ledgers, and automated NBA SAR Criterion 3 compliance.
               </p>
 
               {/* Metric Tiles */}
@@ -187,12 +199,20 @@ export default function LoginPage() {
                 <span>NAAC A++ Grade • NIRF Top Ranked Institution</span>
               </div>
 
-              <h1 className="text-3xl xl:text-4xl font-black tracking-tight leading-snug text-white">
-                Continuous Assessment &amp; Outcome Analytics
-              </h1>
+              <div className="space-y-1.5">
+                <div className="text-xs uppercase tracking-widest font-black text-[#FF7A29]">
+                  NBA SAR Criterion 3 &amp; Continuous Analytics
+                </div>
+                <h1 className="text-3xl xl:text-4xl font-black tracking-tight leading-tight text-white">
+                  Outcome360 Core Engine
+                  <span className="text-xl xl:text-2xl font-medium text-blue-200 block mt-1">
+                    Automated Attainment &amp; Audit Matrices
+                  </span>
+                </h1>
+              </div>
 
-              <p className="text-sm text-blue-100/80 leading-relaxed font-normal">
-                Unified evaluation engine powering direct &amp; indirect assessment metrics, multi-tiered course outcome matrices, and automated accreditation audit trails across all departments.
+              <p className="text-sm text-blue-100/90 leading-relaxed font-normal">
+                Unified <strong className="font-bold text-white">Outcome360</strong> evaluation engine powering direct &amp; indirect assessment metrics, multi-tiered course outcome matrices, and automated accreditation audit trails across all departments.
               </p>
 
               {/* Metric Tiles */}
@@ -278,11 +298,17 @@ export default function LoginPage() {
 
               {/* Vertical Divider & Stacked Text */}
               <div className="border-l-2 border-slate-300 pl-3 flex flex-col justify-center select-none">
-                <span className="text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.24em] text-slate-800 leading-tight">
-                  University
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.19em] text-slate-600 leading-tight mt-0.5">
-                  Management System
+                <div className="flex items-center gap-1.5 leading-tight">
+                  <span className="text-[12px] sm:text-[13px] font-black uppercase tracking-[0.12em] text-slate-800">
+                    UMS
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-bold">•</span>
+                  <span className="text-[12px] sm:text-[13px] font-black tracking-[0.02em] text-[#F15A24]">
+                    Outcome360
+                  </span>
+                </div>
+                <span className="text-[9px] sm:text-[9.5px] font-semibold uppercase tracking-[0.15em] text-slate-500 leading-tight mt-0.5">
+                  Outcome-Based Education
                 </span>
               </div>
             </div>
@@ -296,9 +322,14 @@ export default function LoginPage() {
             
             {/* Header: "Log in" + Real "HeadOffice" Location Dropdown */}
             <div className="flex items-center justify-between pb-1">
-              <h2 className="text-[26px] font-medium text-slate-800 tracking-tight">
-                Log in
-              </h2>
+              <div>
+                <h2 className="text-[26px] font-medium text-slate-800 tracking-tight leading-none">
+                  Log in
+                </h2>
+                <span className="text-[11px] font-bold tracking-wide text-[#F15A24] block mt-1">
+                  Outcome360 Academic Portal
+                </span>
+              </div>
 
               {/* Real Campus / Office Selector Pill Dropdown */}
               <div className="relative">
@@ -409,8 +440,8 @@ export default function LoginPage() {
           </div>
 
           {/* Subtext Footer */}
-          <div className="text-center text-[11px] text-slate-400">
-            Lovely Professional University Management System • Outcome360
+          <div className="text-center text-[11px] text-slate-500 font-medium">
+            Lovely Professional University Management System • <span className="font-bold text-[#F15A24]">Outcome360 OBE Platform</span>
           </div>
 
         </div>
