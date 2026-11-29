@@ -321,20 +321,19 @@ export default function CoursesPage() {
           return;
         }
 
-        showToast('success', `Course "${data.course.code}" created successfully.`);
+        showToast('success', `Course "${formCode}" created successfully.`);
       }
 
       setIsModalOpen(false);
       loadInitialData();
     } catch (err) {
       console.error(err);
-      setFormError('An unexpected network error occurred.');
+      setFormError('Network communication error while saving course.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Safe Archive execution (Decision 3)
   const handleConfirmArchive = async () => {
     if (!archiveTarget) return;
     setIsArchiving(true);
@@ -343,8 +342,8 @@ export default function CoursesPage() {
       const res = await fetch(`/api/courses/${archiveTarget.id}`, {
         method: 'DELETE',
       });
-      const data = await res.json();
 
+      const data = await res.json();
       if (!res.ok) {
         showToast('error', data.error || 'Failed to archive course.');
       } else {
@@ -380,36 +379,38 @@ export default function CoursesPage() {
   });
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300 pb-16">
+    <div className="space-y-6 pt-4 pb-16 font-sans">
       
       {/* Toast Notification */}
       {feedback && (
-        <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border animate-in fade-in slide-in-from-bottom-2 duration-150 ${
+        <div className={`fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border animate-in fade-in slide-in-from-bottom-2 duration-150 ${
           feedback.type === 'success'
-            ? 'bg-[#0E382F] text-white border-emerald-400/30'
-            : 'bg-red-900 text-white border-red-400/30'
+            ? 'bg-[#1E293B] text-white border-slate-700'
+            : 'bg-rose-900 text-white border-rose-700'
         }`}>
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-red-400" />
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           )}
           <span>{feedback.message}</span>
         </div>
       )}
 
-      {/* HEADER: Course Catalog Hub */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* ========================================================= */}
+      {/* 1. HEADER: Course Catalog Hub                             */}
+      {/* ========================================================= */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EF] text-[#0E382F] text-xs font-extrabold border border-[#C5E4D4]">
-            <Building2 className="w-3.5 h-3.5 text-[#E5A93C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#233876]/10 text-[#233876] text-xs font-extrabold border border-[#233876]/20">
+            <Building2 className="w-3.5 h-3.5 text-[#233876]" />
             <span>Lovely Professional University • Curriculum Management</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
-            Institutional Course Catalog
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Institutional Course Catalog &amp; Master Files
           </h1>
-          <p className="text-xs sm:text-sm text-[#52665C] max-w-2xl leading-relaxed">
-            Manage degree programs, credit structures, L-T-P contact hours, and course outcomes across university schools. All catalogs and regulations are loaded live from the academic database.
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+            Manage degree programs, credit structures, L-T-P contact hours, and Washington Accord course outcomes across university schools. All catalogs and academic regulations are loaded live from the university database.
           </p>
         </div>
 
@@ -418,27 +419,29 @@ export default function CoursesPage() {
           <button
             onClick={loadInitialData}
             disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs cursor-pointer"
             title="Reload live database catalog"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#0E382F] ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-slate-600 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Sync Catalog</span>
           </button>
 
           {canAddCourse && (
             <button
               onClick={handleOpenAddModal}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-black transition shadow-sm"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94E1B] text-white text-xs font-bold transition shadow-xs cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <Plus className="w-4 h-4 text-white" />
               <span>Add New Course</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* FILTER CONTROLS BAR (FutureSelector SaaS Style) */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-5 sm:p-6 shadow-xs space-y-4">
+      {/* ========================================================= */}
+      {/* 2. FILTER CONTROLS BAR                                    */}
+      {/* ========================================================= */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
         
         {/* Top Row: Search & Status Toggle */}
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -449,39 +452,39 @@ export default function CoursesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search course code (e.g. CS301) or title..."
-              className="w-full pl-10 pr-4 py-2.5 bg-[#F8F9F5] border border-[#D5E2DB] rounded-2xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 focus:border-[#0E382F]"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#233876]/20 focus:border-[#233876]"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-            <span className="text-[11px] font-bold text-[#52665C]">Status:</span>
-            <div className="inline-flex rounded-xl p-1 bg-[#F1F4EE] border border-[#0E382F]/10">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Status:</span>
+            <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200">
               <button
                 onClick={() => setStatusFilter('ACTIVE')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   statusFilter === 'ACTIVE'
-                    ? 'bg-white text-[#0E382F] shadow-2xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Active
               </button>
               <button
                 onClick={() => setStatusFilter('ARCHIVED')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   statusFilter === 'ARCHIVED'
-                    ? 'bg-white text-[#0E382F] shadow-2xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Archived
               </button>
               <button
                 onClick={() => setStatusFilter('ALL')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   statusFilter === 'ALL'
-                    ? 'bg-white text-[#0E382F] shadow-2xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 All
@@ -491,11 +494,11 @@ export default function CoursesPage() {
         </div>
 
         {/* Bottom Row: Dynamic Dropdown Selectors */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#EEF3F0]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
           
           {/* Department Filter */}
           <div>
-            <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#52665C] mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
               Department / School
             </label>
             <select
@@ -504,7 +507,7 @@ export default function CoursesPage() {
                 setSelectedDept(e.target.value);
                 setSelectedProgram('ALL');
               }}
-              className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F] focus:outline-none focus:ring-1 focus:ring-[#0E382F]"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#233876]"
             >
               <option value="ALL">All Departments ({departments.length})</option>
               {departments.map((d) => (
@@ -517,7 +520,7 @@ export default function CoursesPage() {
 
           {/* Program Filter */}
           <div>
-            <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#52665C] mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
               Degree Program
             </label>
             <select
@@ -526,7 +529,7 @@ export default function CoursesPage() {
                 setSelectedProgram(e.target.value);
                 setSelectedRegulation('ALL');
               }}
-              className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F] focus:outline-none focus:ring-1 focus:ring-[#0E382F]"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#233876]"
             >
               <option value="ALL">All Programs ({availablePrograms.length})</option>
               {availablePrograms.map((p) => (
@@ -539,13 +542,13 @@ export default function CoursesPage() {
 
           {/* Academic Regulation Filter */}
           <div>
-            <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#52665C] mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
               Academic Regulation
             </label>
             <select
               value={selectedRegulation}
               onChange={(e) => setSelectedRegulation(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F] focus:outline-none focus:ring-1 focus:ring-[#0E382F]"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#233876]"
             >
               <option value="ALL">All Regulations ({availableRegulations.length})</option>
               {availableRegulations.map((r) => (
@@ -558,13 +561,13 @@ export default function CoursesPage() {
 
           {/* Course Type Filter */}
           <div>
-            <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#52665C] mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
               Course Type
             </label>
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F] focus:outline-none focus:ring-1 focus:ring-[#0E382F]"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#233876]"
             >
               <option value="ALL">All Course Types</option>
               <option value="THEORY">Theory</option>
@@ -579,15 +582,15 @@ export default function CoursesPage() {
 
         {/* Semester Filter Pills */}
         <div className="pt-2 flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold text-[#52665C] mr-2">Semester:</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 mr-2">Semester:</span>
           {['ALL', '1', '2', '3', '4', '5', '6', '7', '8'].map((sem) => (
             <button
               key={sem}
               onClick={() => setSelectedSemester(sem)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition ${
+              className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
                 selectedSemester === sem
-                  ? 'bg-[#0E382F] text-white shadow-2xs'
-                  : 'bg-[#F8F9F5] text-[#52665C] hover:bg-[#E8F5EF] hover:text-[#0E382F] border border-[#D5E2DB]'
+                  ? 'bg-[#233876] text-white shadow-xs'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'
               }`}
             >
               {sem === 'ALL' ? 'All Semesters' : `Sem ${sem}`}
@@ -597,35 +600,37 @@ export default function CoursesPage() {
 
       </div>
 
-      {/* COURSE LISTING TABLE */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 shadow-xs space-y-4">
+      {/* ========================================================= */}
+      {/* 3. COURSE LISTING TABLE                                   */}
+      {/* ========================================================= */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
         
-        <div className="flex items-center justify-between pb-3 border-b border-[#EEF3F0]">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
-            <h2 className="text-base font-black text-[#0E382F]">
+            <h2 className="text-base font-black text-slate-900">
               Academic Course Catalog ({filteredCourses.length} Courses Found)
             </h2>
-            <p className="text-xs text-[#52665C]">
+            <p className="text-xs text-slate-500 mt-0.5">
               Click on any course row to open the complete 4-tab Course Master Dossier.
             </p>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#E8F5EF] text-[#0E382F]">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#233876]/10 text-[#233876] border border-[#233876]/20">
             LPU CBCS Framework
           </span>
         </div>
 
         {isLoading ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="text-xs font-bold text-[#52665C]">Loading courses from database...</p>
+            <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="text-xs font-bold text-slate-500">Loading courses from database...</p>
           </div>
         ) : filteredCourses.length === 0 ? (
           <div className="py-16 text-center space-y-3 max-w-sm mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-[#F8F9F5] border border-[#D5E2DB] flex items-center justify-center text-[#52665C] mx-auto">
-              <BookOpen className="w-6 h-6 text-slate-400" />
+            <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto">
+              <BookOpen className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-black text-[#0E382F]">No courses match your criteria</h3>
-            <p className="text-xs text-[#52665C]">
+            <h3 className="text-sm font-black text-slate-900">No courses match your criteria</h3>
+            <p className="text-xs text-slate-500">
               Try resetting your search query, department, or semester filters to view catalog entries.
             </p>
           </div>
@@ -633,7 +638,7 @@ export default function CoursesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50/50">
                   <th className="py-3 px-4">Code</th>
                   <th className="py-3 px-4">Course Title</th>
                   <th className="py-3 px-4">Sem</th>
@@ -645,13 +650,13 @@ export default function CoursesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF3F0]">
+              <tbody className="divide-y divide-slate-100">
                 {filteredCourses.map((c) => (
                   <tr 
                     key={c.id}
-                    className="hover:bg-[#FAFBF9] transition group cursor-pointer"
+                    className="hover:bg-slate-50/70 transition group cursor-pointer"
                   >
-                    <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                    <td className="py-3.5 px-4 font-black text-[#233876] font-mono">
                       <Link href={`/courses/${c.id}`} className="hover:underline flex items-center gap-1.5">
                         <span>{c.code}</span>
                       </Link>
@@ -659,10 +664,10 @@ export default function CoursesPage() {
 
                     <td className="py-3.5 px-4">
                       <Link href={`/courses/${c.id}`} className="block">
-                        <div className="font-extrabold text-[#0E382F] group-hover:text-emerald-800 transition">
+                        <div className="font-bold text-slate-900 group-hover:text-[#233876] transition text-sm">
                           {c.name}
                         </div>
-                        <div className="text-[10px] text-[#52665C] font-semibold flex items-center gap-1.5 mt-0.5">
+                        <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5 mt-0.5">
                           <span>{c.program.code}</span>
                           {c.regulation && (
                             <>
@@ -678,43 +683,43 @@ export default function CoursesPage() {
                       Sem {c.semester}
                     </td>
 
-                    <td className="py-3.5 px-4 font-black text-[#0E382F]">
-                      <span className="px-2 py-0.5 rounded-md bg-[#F1F4EE] border border-[#0E382F]/10">
+                    <td className="py-3.5 px-4 font-black text-slate-900">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">
                         {c.credits}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-semibold text-slate-600">
+                    <td className="py-3.5 px-4 font-semibold text-slate-600 font-mono">
                       {c.lectureHours}-{c.tutorialHours}-{c.practicalHours}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                         {c.type}
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0E382F]">
-                        <Target className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#233876]">
+                        <Target className="w-3.5 h-3.5 text-[#233876]" />
                         {c._count?.courseOutcomes || 0} COs
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                         c.status === 'ACTIVE'
-                          ? 'bg-[#E8F5EF] text-[#0E382F]'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
                       }`}>
                         {c.status === 'ACTIVE' ? (
                           <>
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             Active
                           </>
                         ) : (
                           <>
-                            <Archive className="w-3 h-3 text-amber-700" />
+                            <Archive className="w-3.5 h-3.5 text-amber-700" />
                             Archived
                           </>
                         )}
@@ -725,7 +730,7 @@ export default function CoursesPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
                           href={`/courses/${c.id}`}
-                          className="px-2.5 py-1 text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF] rounded-lg transition inline-flex items-center gap-1"
+                          className="px-2.5 py-1 text-xs font-bold text-[#233876] hover:bg-[#233876]/10 rounded-lg transition inline-flex items-center gap-1"
                           title="Open Master Dossier"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -739,7 +744,7 @@ export default function CoursesPage() {
                                 e.stopPropagation();
                                 handleOpenEditModal(c);
                               }}
-                              className="p-1.5 text-slate-500 hover:text-[#0E382F] hover:bg-slate-100 rounded-lg transition"
+                              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
                               title="Edit Course Metadata"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -751,7 +756,7 @@ export default function CoursesPage() {
                                   e.stopPropagation();
                                   setArchiveTarget(c);
                                 }}
-                                className="p-1.5 text-slate-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition"
+                                className="p-1.5 text-slate-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition cursor-pointer"
                                 title="Safely Archive Course"
                               >
                                 <Archive className="w-3.5 h-3.5" />
@@ -774,34 +779,34 @@ export default function CoursesPage() {
       {/* MODAL: ADD / EDIT COURSE                                      */}
       {/* ============================================================ */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
             
-            <div className="flex items-center justify-between pb-4 border-b border-[#EEF3F0]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center font-black">
-                  <BookOpen className="w-5 h-5 text-[#0E382F]" />
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#233876]/10 text-[#233876] flex items-center justify-center font-black">
+                  <BookOpen className="w-5 h-5 text-[#233876]" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-[#0E382F]">
+                  <h3 className="text-lg font-black text-slate-900">
                     {isEditMode ? `Edit Course: ${formCode}` : 'Add Course to Curriculum Catalog'}
                   </h3>
-                  <span className="text-xs text-[#52665C]">
+                  <span className="text-xs text-slate-500">
                     Lovely Professional University Academic Structure
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100"
+                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                 <span>{formError}</span>
               </div>
             )}
@@ -811,7 +816,7 @@ export default function CoursesPage() {
               {/* Program & Regulation Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Degree Program *
                   </label>
                   <select
@@ -819,7 +824,7 @@ export default function CoursesPage() {
                     onChange={(e) => setFormProgId(e.target.value)}
                     disabled={isEditMode}
                     required
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F] disabled:opacity-60"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 disabled:opacity-60"
                   >
                     {programs.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -830,13 +835,13 @@ export default function CoursesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Academic Regulation
                   </label>
                   <select
                     value={formRegId}
                     onChange={(e) => setFormRegId(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     <option value="">No Specific Regulation</option>
                     {regulations.map((r) => (
@@ -851,7 +856,7 @@ export default function CoursesPage() {
               {/* Code & Title */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Course Code *
                   </label>
                   <input
@@ -861,12 +866,12 @@ export default function CoursesPage() {
                     disabled={isEditMode}
                     placeholder="e.g. CS301"
                     required
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-black text-[#0E382F] uppercase disabled:opacity-60"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 uppercase disabled:opacity-60 font-mono"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Course Title *
                   </label>
                   <input
@@ -875,7 +880,7 @@ export default function CoursesPage() {
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Data Structures and Algorithms"
                     required
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
                   />
                 </div>
               </div>
@@ -883,13 +888,13 @@ export default function CoursesPage() {
               {/* Semester, Credits & Course Type */}
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Semester *
                   </label>
                   <select
                     value={formSemester}
                     onChange={(e) => setFormSemester(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                       <option key={s} value={s.toString()}>
@@ -900,7 +905,7 @@ export default function CoursesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Credits (Explicit) *
                   </label>
                   <input
@@ -911,19 +916,19 @@ export default function CoursesPage() {
                     value={formCredits}
                     onChange={(e) => setFormCredits(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-black text-[#0E382F]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 font-mono"
                   />
-                  <span className="text-[10px] text-[#52665C] block mt-0.5">As per LPU Gazette</span>
+                  <span className="text-[11px] text-slate-500 block mt-0.5">As per LPU Gazette</span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
                     Course Type
                   </label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs font-bold text-[#0E382F]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     <option value="THEORY">Theory</option>
                     <option value="PRACTICAL">Laboratory</option>
@@ -934,41 +939,41 @@ export default function CoursesPage() {
                 </div>
               </div>
 
-              {/* L-T-P Contact Hours (Approved Decision 1: Stored separately) */}
-              <div className="p-4 bg-[#F8F9F5] rounded-2xl border border-[#E4ECE7] space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0E382F]">
-                  <Clock className="w-3.5 h-3.5 text-[#E5A93C]" />
+              {/* L-T-P Contact Hours */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                  <Clock className="w-4 h-4 text-[#233876]" />
                   <span>Contact Hours per Week (L-T-P Structure)</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#52665C]">Lecture (L)</label>
+                    <label className="block text-xs font-semibold text-slate-500">Lecture (L)</label>
                     <input
                       type="number"
                       min="0"
                       value={formL}
                       onChange={(e) => setFormL(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#D5E2DB] rounded-lg text-xs font-bold text-slate-800"
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#52665C]">Tutorial (T)</label>
+                    <label className="block text-xs font-semibold text-slate-500">Tutorial (T)</label>
                     <input
                       type="number"
                       min="0"
                       value={formT}
                       onChange={(e) => setFormT(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#D5E2DB] rounded-lg text-xs font-bold text-slate-800"
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#52665C]">Practical (P)</label>
+                    <label className="block text-xs font-semibold text-slate-500">Practical (P)</label>
                     <input
                       type="number"
                       min="0"
                       value={formP}
                       onChange={(e) => setFormP(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-[#D5E2DB] rounded-lg text-xs font-bold text-slate-800"
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
                     />
                   </div>
                 </div>
@@ -981,40 +986,40 @@ export default function CoursesPage() {
                     type="checkbox"
                     checked={formIsElective}
                     onChange={(e) => setFormIsElective(e.target.checked)}
-                    className="w-4 h-4 rounded text-[#0E382F] focus:ring-[#0E382F]"
+                    className="w-4 h-4 rounded text-[#233876] focus:ring-[#233876]"
                   />
-                  <span className="text-xs font-bold text-[#0E382F]">
+                  <span className="text-xs font-bold text-slate-800">
                     Mark as Departmental or Open Elective Course
                   </span>
                 </label>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0E382F] mb-1">
-                    Course Description & Syllabus Summary
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                    Course Description &amp; Syllabus Summary
                   </label>
                   <textarea
                     rows={3}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="Enter course scope, prerequisites, and syllabus units overview..."
-                    className="w-full px-3 py-2 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs text-slate-800"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900"
                   />
                 </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-4 border-t border-[#EEF3F0] flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-black transition disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer shadow-xs"
                 >
                   {isSubmitting ? 'Saving Course...' : isEditMode ? 'Update Course' : 'Create Course'}
                 </button>
@@ -1026,41 +1031,41 @@ export default function CoursesPage() {
       )}
 
       {/* ============================================================ */}
-      {/* MODAL: SAFE ARCHIVE CONFIRMATION (Decision 3)                 */}
+      {/* MODAL: SAFE ARCHIVE CONFIRMATION                             */}
       {/* ============================================================ */}
       {archiveTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
             
             <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
               <Archive className="w-6 h-6" />
             </div>
 
             <div>
-              <h3 className="text-base font-black text-[#0E382F]">
+              <h3 className="text-base font-black text-slate-900">
                 Safely Archive Course {archiveTarget.code}?
               </h3>
-              <p className="text-xs text-[#52665C] mt-1 leading-relaxed">
+              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 Archiving removes <strong>{archiveTarget.name}</strong> from active course selections while 
                 preserving all historical course offerings, student enrollment marks, and CO-PO attainment matrices for official accreditation audits.
               </p>
             </div>
 
-            <div className="p-3 bg-[#FAFBF9] rounded-xl border border-slate-200 text-[11px] text-slate-600">
-              <span>Code: <strong>{archiveTarget.code}</strong> • {archiveTarget.credits} Credits • Sem {archiveTarget.semester}</span>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 font-medium">
+              <span>Code: <strong className="font-mono text-[#233876]">{archiveTarget.code}</strong> • {archiveTarget.credits} Credits • Sem {archiveTarget.semester}</span>
             </div>
 
             <div className="pt-2 flex items-center justify-end gap-3">
               <button
                 onClick={() => setArchiveTarget(null)}
-                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
+                className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmArchive}
                 disabled={isArchiving}
-                className="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white text-xs font-black rounded-xl transition shadow-xs disabled:opacity-50"
+                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {isArchiving ? 'Archiving...' : 'Confirm Safe Archive'}
               </button>
