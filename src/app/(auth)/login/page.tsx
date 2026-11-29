@@ -294,34 +294,8 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Cloudflare Security Verification Tile (Exact screenshot match) */}
-              <div className="bg-white rounded-xl border border-slate-200/90 p-2.5 px-3 flex items-center justify-between shadow-2xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-white">
-                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
-                  </div>
-                  <span className="text-xs font-semibold text-slate-800">Success!</span>
-                </div>
-
-                <div className="flex flex-col items-end">
-                  <div className="flex items-center gap-1">
-                    <svg className="w-4 h-3 text-[#F36F21]" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
-                    </svg>
-                    <span className="text-[10px] font-black tracking-wider uppercase text-slate-700">
-                      CLOUDFLARE
-                    </span>
-                  </div>
-                  <div className="text-[8px] text-slate-400 flex items-center gap-1">
-                    <span className="hover:underline cursor-pointer">Privacy</span>
-                    <span>•</span>
-                    <span className="hover:underline cursor-pointer">Help</span>
-                  </div>
-                </div>
-              </div>
-
               {/* Solid Vibrant Orange Login Button */}
-              <div>
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={isLoading}
