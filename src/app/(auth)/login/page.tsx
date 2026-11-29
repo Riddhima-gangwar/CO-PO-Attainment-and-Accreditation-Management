@@ -25,11 +25,21 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
+const panelPresets = {
+  'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
+  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Faculty Teaching Hub' },
+  'Admin Panel': { id: 'admin', pass: 'Admin@123', name: 'Central University Admin' },
+  'Accreditation Panel': { id: 'accreditation', pass: 'Admin@123', name: 'NBA Accreditation Cell' },
+  'Auditor Panel': { id: 'auditor', pass: 'Auditor@123', name: 'External Academic Auditor' }
+} as const;
+
+type PanelType = keyof typeof panelPresets;
+
 export default function LoginPage() {
-  const [userId, setUserId] = useState('');
-  const [password, setPassword] = useState('');
+  const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
+  const [userId, setUserId] = useState('hod');
+  const [password, setPassword] = useState('Hod@123');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedOffice, setSelectedOffice] = useState('HeadOffice');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -37,6 +47,15 @@ export default function LoginPage() {
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const router = useRouter();
+
+  const handlePanelChange = (newPanel: PanelType) => {
+    setSelectedPanel(newPanel);
+    const preset = panelPresets[newPanel];
+    if (preset) {
+      setUserId(preset.id);
+      setPassword(preset.pass);
+    }
+  };
 
   // Slide content for presentation side
   const slides = [
@@ -331,28 +350,29 @@ export default function LoginPage() {
           {/* ======================================================== */}
           <div className="bg-white rounded-[32px] p-7 sm:p-9 shadow-[0_20px_50px_rgba(35,56,118,0.06),0_1px_3px_rgba(0,0,0,0.03)] border border-slate-200/80 space-y-5">
             
-            {/* Header: "Log in" + Real "HeadOffice" Location Dropdown */}
+            {/* Header: "Log in" + Panel Selector Dropdown */}
             <div className="flex items-center justify-between pb-1">
               <div>
                 <h2 className="text-[26px] font-medium text-slate-800 tracking-tight leading-none">
                   Log in
                 </h2>
                 <span className="text-[11px] font-bold tracking-wide text-[#F15A24] block mt-1.5">
-                  Outcome360 Academic Portal
+                  {panelPresets[selectedPanel].name}
                 </span>
               </div>
 
-              {/* Real Campus / Office Selector Pill Dropdown (ums.lpu.in exact options) */}
+              {/* Panel Selector Pill Dropdown (HOD, Faculty, Admin, etc.) */}
               <div className="relative">
                 <select
-                  value={selectedOffice}
-                  onChange={(e) => setSelectedOffice(e.target.value)}
-                  className="appearance-none bg-[#F1F3F5] hover:bg-[#EAECEF] text-slate-700 text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
+                  value={selectedPanel}
+                  onChange={(e) => handlePanelChange(e.target.value as PanelType)}
+                  className="appearance-none bg-[#F1F3F5] hover:bg-[#EAECEF] text-slate-800 text-xs font-bold py-2 pl-3.5 pr-8 rounded-xl border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
                 >
-                  <option value="HeadOffice">HeadOffice</option>
-                  <option value="AmbedkarChowk">Ambedkar Chowk</option>
-                  <option value="DelhiCO">Delhi CO</option>
-                  <option value="DistanceEducation">Distance Education</option>
+                  <option value="HOD Panel">HOD Panel</option>
+                  <option value="Faculty Panel">Faculty Panel</option>
+                  <option value="Admin Panel">Admin Panel</option>
+                  <option value="Accreditation Panel">Accreditation Panel</option>
+                  <option value="Auditor Panel">Auditor Panel</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
