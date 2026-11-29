@@ -385,7 +385,7 @@ export default function LoginPage() {
                     required
                     value={userId}
                     onChange={(e) => setUserId(e.target.value)}
-                    placeholder="User ID (Faculty, HOD, Admin)"
+                    placeholder="User ID"
                     className="w-full py-3.5 pl-4 pr-11 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none"
                   />
                   <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
