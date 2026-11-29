@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { 
   FolderTree, 
@@ -15,24 +15,36 @@ import {
   ArrowRight, 
   ShieldCheck, 
   RefreshCw, 
-  Layers,
-  ChevronRight,
-  AlertTriangle,
-  Search,
-  GraduationCap,
-  UserCheck,
-  ArrowLeft,
-  X,
-  Clock,
-  Award,
-  BookMarked,
-  SlidersHorizontal,
-  ChevronDown,
-  ChevronUp,
-  Building,
-  Star,
-  Target,
-  Briefcase
+  Layers, 
+  ChevronRight, 
+  AlertTriangle, 
+  Search, 
+  GraduationCap, 
+  UserCheck, 
+  ArrowLeft, 
+  X, 
+  Clock, 
+  Award, 
+  BookMarked, 
+  SlidersHorizontal, 
+  ChevronDown, 
+  ChevronUp, 
+  Building, 
+  Star, 
+  Target, 
+  Briefcase,
+  FileSpreadsheet,
+  Send,
+  FileText,
+  Check,
+  HelpCircle,
+  Filter,
+  Lock,
+  Unlock,
+  AlertOctagon,
+  Calendar,
+  ExternalLink,
+  Info
 } from 'lucide-react';
 
 interface SuggestionItem {
@@ -46,9 +58,22 @@ interface SuggestionItem {
   subtitle: string;
 }
 
+interface AtRiskStudent {
+  id: string;
+  uid: string;
+  name: string;
+  section: string;
+  courseCode: string;
+  courseName: string;
+  laggingCo: string;
+  currentMarks: number;
+  totalMarks: number;
+  attendancePercent: number;
+  remedialStatus: 'PENDING_DIRECTIVE' | 'CLINIC_SCHEDULED' | 'MENTOR_ASSIGNED';
+}
+
 export default function HodDashboardPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isLocking, setIsLocking] = useState(false);
 
   // Omnisearch State
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,20 +91,74 @@ export default function HodDashboardPage() {
 
   // Multi-Discipline / Course HOD Perspective State
   const [selectedDiscipline, setSelectedDiscipline] = useState<'PHY' | 'CSE' | 'MTH' | 'ECE'>('CSE');
-  const [hodTab, setHodTab] = useState<'faculties' | 'courses'>('faculties');
+  const [hodTab, setHodTab] = useState<'faculties' | 'courses' | 'at_risk' | 'nba_matrix'>('faculties');
   const [expandedClassCo, setExpandedClassCo] = useState<string | null>('CS301-SecA');
+
+  // Interactive Filters
+  const [facultyFilter, setFacultyFilter] = useState<'ALL' | 'MET' | 'GAP'>('ALL');
+  const [courseFilter, setCourseFilter] = useState<'ALL' | 'MET' | 'GAP'>('ALL');
+  const [facultySearch, setFacultySearch] = useState('');
+
+  // Interactive Operational Modals
+  const [isLockModalOpen, setIsLockModalOpen] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
+  const [lockTimestamp, setLockTimestamp] = useState<string | null>(null);
+  const [isProcessingLock, setIsProcessingLock] = useState(false);
+
+  const [isDirectiveModalOpen, setIsDirectiveModalOpen] = useState(false);
+  const [directiveCourse, setDirectiveCourse] = useState('CS303');
+  const [directiveSection, setDirectiveSection] = useState('Section D');
+  const [directiveFaculty, setDirectiveFaculty] = useState('Prof. Vikram Joshi');
+  const [directiveActionType, setDirectiveActionType] = useState('6-Hour Remedial Problem Clinic');
+  const [directiveNotes, setDirectiveNotes] = useState('Focus on 1D/2D thread synchronization and Peterson semaphore algorithms. Mandatory attendance for students with CIA < 60%.');
+  const [isDispatchingDirective, setIsDispatchingDirective] = useState(false);
+
+  // At-Risk Student State
+  const [atRiskStudents, setAtRiskStudents] = useState<AtRiskStudent[]>([
+    {
+      id: 'ar-01',
+      uid: '22CSE041',
+      name: 'Rohan Kulkarni',
+      section: 'Section D',
+      courseCode: 'CS303',
+      courseName: 'Operating Systems & Systems Prog.',
+      laggingCo: 'CO3 (Process Scheduling & Deadlocks)',
+      currentMarks: 14,
+      totalMarks: 30,
+      attendancePercent: 68,
+      remedialStatus: 'PENDING_DIRECTIVE'
+    },
+    {
+      id: 'ar-02',
+      uid: '22CSE089',
+      name: 'Meera Nair',
+      section: 'Section D',
+      courseCode: 'CS303',
+      courseName: 'Operating Systems & Systems Prog.',
+      laggingCo: 'CO3 (Process Scheduling & Deadlocks)',
+      currentMarks: 16,
+      totalMarks: 30,
+      attendancePercent: 71,
+      remedialStatus: 'PENDING_DIRECTIVE'
+    },
+    {
+      id: 'ar-03',
+      uid: '22CSE114',
+      name: 'Kabir Singh',
+      section: 'Section D',
+      courseCode: 'CS303',
+      courseName: 'Operating Systems & Systems Prog.',
+      laggingCo: 'CO3 (Process Scheduling & Deadlocks)',
+      currentMarks: 17,
+      totalMarks: 30,
+      attendancePercent: 74,
+      remedialStatus: 'CLINIC_SCHEDULED'
+    }
+  ]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const handleLockBatch = () => {
-    setIsLocking(true);
-    setTimeout(() => {
-      setIsLocking(false);
-      showToast('Department Attainment Snapshot for AY 2026-27 Odd Semester LOCKED for NBA Inspection.');
-    }, 1200);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   // Click outside to dismiss suggestions dropdown
@@ -130,7 +209,6 @@ export default function HodDashboardPage() {
         const data = await res.json();
         setSelectedEntity({ type, data });
         if (type === 'STUDENT' && data.semesters?.length > 0) {
-          // Default to latest semester
           const maxSem = Math.max(...data.semesters.map((s: any) => s.semester));
           setActiveStudentSem(maxSem);
         }
@@ -152,6 +230,92 @@ export default function HodDashboardPage() {
   const handleClearDossier = () => {
     setSelectedEntity(null);
     setSearchQuery('');
+  };
+
+  // Execute snapshot lock
+  const handleConfirmLock = () => {
+    setIsProcessingLock(true);
+    setTimeout(() => {
+      setIsProcessingLock(false);
+      setIsLocked(true);
+      const now = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      setLockTimestamp(now);
+      setIsLockModalOpen(false);
+      showToast(`Department Attainment Snapshot for AY 2026-27 (Spring) LOCKED successfully on ${now}.`);
+    }, 1000);
+  };
+
+  // Dispatch CQI Remediation Directive
+  const handleDispatchDirective = () => {
+    setIsDispatchingDirective(true);
+    setTimeout(() => {
+      setIsDispatchingDirective(false);
+      setIsDirectiveModalOpen(false);
+      // Update at-risk student statuses
+      setAtRiskStudents(prev => prev.map(s => ({ ...s, remedialStatus: 'CLINIC_SCHEDULED' })));
+      showToast(`CQI Directive dispatched to ${directiveFaculty} (${directiveCourse} - ${directiveSection}). Scheduled: ${directiveActionType}.`);
+    }, 800);
+  };
+
+  // Open Directive modal prefilled for a course/faculty
+  const handleOpenDirectiveFor = (courseCode: string, section: string, facultyName: string) => {
+    setDirectiveCourse(courseCode);
+    setDirectiveSection(section);
+    setDirectiveFaculty(facultyName);
+    setIsDirectiveModalOpen(true);
+  };
+
+  // Export NBA SAR Criterion 3 Report as CSV
+  const handleExportSarDossier = () => {
+    const dept = departmentRegistry[selectedDiscipline];
+    const headers = [
+      'Course Code',
+      'Course Name',
+      'Faculty In-Charge',
+      'Credits',
+      'Direct Attainment (80%)',
+      'Indirect Survey (20%)',
+      'Final Attainment %',
+      'NBA Benchmark %',
+      'Status',
+      'CQI Remedial Improvement Action'
+    ];
+
+    const rows = dept.courses.map(c => [
+      `"${c.code}"`,
+      `"${c.name}"`,
+      `"${c.faculty}"`,
+      c.credits,
+      `${c.direct}%`,
+      `${c.indirect}%`,
+      `${c.final}%`,
+      `${c.target}%`,
+      c.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP DETECTED',
+      `"${c.cqi}"`
+    ]);
+
+    const csvContent = [
+      `"LOVELY PROFESSIONAL UNIVERSITY - OUTCOME360 OBE & NBA TIER-I ACCREDITATION"`,
+      `"CRITERION 3: COURSE OUTCOMES AND PROGRAM OUTCOMES - DEPARTMENT SUMMARY"`,
+      `"Department: ${dept.name} (${dept.school})"`,
+      `"HOD: ${dept.hodName} | Academic Year: 2026-27 (Spring)"`,
+      `"Generated: ${new Date().toLocaleString()}"`,
+      '',
+      headers.join(','),
+      ...rows.map(r => r.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `NBA_SAR_Criterion_3_${dept.code}_2026.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast(`NBA SAR Criterion 3 Dossier for ${dept.code} downloaded successfully.`);
   };
 
   // Multi-Department Intelligence Registry & HOD Perspective Ground Truth
@@ -228,290 +392,6 @@ export default function HodDashboardPage() {
       }>;
     }>;
   }> = {
-    PHY: {
-      code: 'PHY',
-      name: 'Department of Physics',
-      school: 'School of Chemical Engineering & Physical Sciences (SCEPS)',
-      hodName: 'Dr. Rajeshwar Sharma, Ph.D. (IIT Delhi / Cambridge)',
-      hodTitle: 'Head of Department (Physics) • Lovely Professional University',
-      hodEmpId: 'LPU-HOD-PHY-001',
-      metrics: {
-        cohort: '256 Students',
-        sections: '4 Sections (A-D) + 3 Lab Batches',
-        activeCourses: '3 Offerings (PHY101, PHY111, PHY201)',
-        totalCredits: '10 Credits',
-        matrixStatus: '100% Mapped',
-        deptAttainment: '83.4%',
-        targetMet: '3/3 Courses Met',
-        cqiGaps: '1 Section Alert',
-        cqiDetail: 'PHY101 Sec D (73.0% in CO3)'
-      },
-      courses: [
-        {
-          code: 'PHY101',
-          name: 'Engineering Physics (Wave Optics & Quantum)',
-          faculty: 'Dr. Ramanathan Iyer & Dr. Priya Sharma',
-          credits: 4.0,
-          direct: 81.1,
-          indirect: 85.0,
-          final: 81.9,
-          target: 80.0,
-          status: 'MET',
-          cqi: 'Mandatory remedial problem solving for Section D Quantum mechanics rubrics'
-        },
-        {
-          code: 'PHY111',
-          name: 'Physics Laboratory & Optical Bench',
-          faculty: 'Prof. Sandeep Verma & Dr. Ramanathan Iyer',
-          credits: 2.0,
-          direct: 89.2,
-          indirect: 92.0,
-          final: 89.8,
-          target: 80.0,
-          status: 'MET',
-          cqi: 'Excellent hands-on spectrometer calibration; introduce digital diffraction sensors'
-        },
-        {
-          code: 'PHY201',
-          name: 'Electromagnetic Theory & Electrodynamics',
-          faculty: 'Dr. Neha Gupta',
-          credits: 4.0,
-          direct: 82.4,
-          indirect: 85.0,
-          final: 82.9,
-          target: 80.0,
-          status: 'MET',
-          cqi: 'Vector field simulation using computational Jupyter notebooks'
-        }
-      ],
-      faculties: [
-        {
-          id: 'fac-phy-01',
-          empId: 'LPU-PHY-1042',
-          name: 'Dr. Ramanathan Iyer',
-          designation: 'Associate Professor',
-          specialization: 'Quantum Mechanics, Solid State Physics & Lasers',
-          experience: '14 Years Academic & Research Experience',
-          email: 'ramanathan.iyer@lpu.co.in',
-          overallScore: 85.6,
-          directScore: 85.0,
-          indirectScore: 88.0,
-          target: 80.0,
-          status: 'MET',
-          rating: 4.8,
-          studentSatisfaction: 96,
-          classes: [
-            {
-              id: 'PHY101-SecA',
-              courseCode: 'PHY101',
-              courseName: 'Engineering Physics',
-              section: 'Section A (B.Tech 1st Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Hall 402',
-              schedule: 'Mon, Wed, Fri (09:00 - 10:00 AM)',
-              enrolled: 64,
-              attainedCount: 57,
-              attainedPercent: 89.1,
-              classAvgScore: 84.2,
-              status: 'MET',
-              variance: '+5.7% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 59, totalStudents: 64, attainedPercent: 92.2, avgScore: 86.4, status: 'MET' },
-                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 58, totalStudents: 64, attainedPercent: 90.6, avgScore: 84.8, status: 'MET' },
-                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 55, totalStudents: 64, attainedPercent: 85.9, avgScore: 81.2, status: 'MET' },
-                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 56, totalStudents: 64, attainedPercent: 87.5, avgScore: 83.5, status: 'MET' },
-                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 57, totalStudents: 64, attainedPercent: 89.1, avgScore: 85.0, status: 'MET' }
-              ],
-              remarks: 'Benchmark exceeded comfortably across all continuous internal assessments (CIE).'
-            },
-            {
-              id: 'PHY101-SecB',
-              courseCode: 'PHY101',
-              courseName: 'Engineering Physics',
-              section: 'Section B (B.Tech 1st Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Hall 403',
-              schedule: 'Mon, Wed, Fri (11:00 - 12:00 PM)',
-              enrolled: 62,
-              attainedCount: 53,
-              attainedPercent: 85.5,
-              classAvgScore: 81.7,
-              status: 'MET',
-              variance: '+2.1% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 56, totalStudents: 62, attainedPercent: 90.3, avgScore: 84.1, status: 'MET' },
-                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 54, totalStudents: 62, attainedPercent: 87.1, avgScore: 82.3, status: 'MET' },
-                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 51, totalStudents: 62, attainedPercent: 82.3, avgScore: 79.5, status: 'MET' },
-                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 62, attainedPercent: 83.9, avgScore: 80.6, status: 'MET' },
-                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 52, totalStudents: 62, attainedPercent: 83.9, avgScore: 81.4, status: 'MET' }
-              ],
-              remarks: 'Inter-section variance between Sec A (89.1%) and Sec B (85.5%) is 3.6% (within 5% NBA acceptable bound).'
-            },
-            {
-              id: 'PHY111-BatchP1',
-              courseCode: 'PHY111',
-              courseName: 'Physics Laboratory',
-              section: 'Batch P1 (Practical Hands-on)',
-              type: 'Laboratory',
-              room: 'Central Physics Lab 102',
-              schedule: 'Tuesday (02:00 - 04:00 PM)',
-              enrolled: 32,
-              attainedCount: 30,
-              attainedPercent: 93.8,
-              classAvgScore: 88.5,
-              status: 'MET',
-              variance: '+10.4% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Spectrometer, Newton Rings & Optical Bench Precision', bloom: 'Practical Application (P4)', attainedCount: 31, totalStudents: 32, attainedPercent: 96.9, avgScore: 90.2, status: 'MET' },
-                { code: 'CO2', title: 'Hall Effect, Bandgap Estimation & Photodiode Response', bloom: 'Experimental Analysis (P5)', attainedCount: 29, totalStudents: 32, attainedPercent: 90.6, avgScore: 86.8, status: 'MET' }
-              ],
-              remarks: 'Exceptional laboratory notebook rigor and hands-on optical alignment accuracy.'
-            }
-          ]
-        },
-        {
-          id: 'fac-phy-02',
-          empId: 'LPU-PHY-1088',
-          name: 'Dr. Priya Sharma',
-          designation: 'Assistant Professor',
-          specialization: 'Electrodynamics, Photonics & Nanotechnology',
-          experience: '7 Years Academic Experience',
-          email: 'priya.sharma@lpu.co.in',
-          overallScore: 78.2,
-          directScore: 77.2,
-          indirectScore: 82.0,
-          target: 80.0,
-          status: 'GAP',
-          rating: 4.2,
-          studentSatisfaction: 84,
-          classes: [
-            {
-              id: 'PHY101-SecC',
-              courseCode: 'PHY101',
-              courseName: 'Engineering Physics',
-              section: 'Section C (B.Tech 1st Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Hall 405',
-              schedule: 'Tue, Thu, Sat (09:00 - 10:00 AM)',
-              enrolled: 65,
-              attainedCount: 54,
-              attainedPercent: 83.1,
-              classAvgScore: 80.4,
-              status: 'MET',
-              variance: '-0.3% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 58, totalStudents: 65, attainedPercent: 89.2, avgScore: 83.2, status: 'MET' },
-                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 55, totalStudents: 65, attainedPercent: 84.6, avgScore: 81.0, status: 'MET' },
-                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 50, totalStudents: 65, attainedPercent: 76.9, avgScore: 77.4, status: 'MET' },
-                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 65, attainedPercent: 80.0, avgScore: 79.1, status: 'MET' },
-                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 55, totalStudents: 65, attainedPercent: 84.6, avgScore: 81.5, status: 'MET' }
-              ],
-              remarks: 'Satisfactory course progress. Additional tutorial sessions helped students meet CO1 and CO2 benchmarks.'
-            },
-            {
-              id: 'PHY101-SecD',
-              courseCode: 'PHY101',
-              courseName: 'Engineering Physics',
-              section: 'Section D (B.Tech 1st Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Hall 406',
-              schedule: 'Tue, Thu, Sat (11:00 - 12:00 PM)',
-              enrolled: 63,
-              attainedCount: 46,
-              attainedPercent: 73.0,
-              classAvgScore: 74.8,
-              status: 'GAP',
-              variance: '-10.4% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 52, totalStudents: 63, attainedPercent: 82.5, avgScore: 78.0, status: 'MET' },
-                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 48, totalStudents: 63, attainedPercent: 76.2, avgScore: 74.5, status: 'MET' },
-                { code: 'CO3', title: 'Quantum Mechanics & 1D Schrödinger Wave Equation', bloom: 'Analyze & Evaluate (L4/L5)', attainedCount: 38, totalStudents: 63, attainedPercent: 60.3, avgScore: 63.2, status: 'GAP' },
-                { code: 'CO4', title: 'Electromagnetic Waves, Maxwell Equations & Poynting Vector', bloom: 'Apply (L3)', attainedCount: 45, totalStudents: 63, attainedPercent: 71.4, avgScore: 71.0, status: 'MET' },
-                { code: 'CO5', title: 'Superconductivity & Nanomaterials Synthesis', bloom: 'Evaluate (L5)', attainedCount: 47, totalStudents: 63, attainedPercent: 74.6, avgScore: 73.8, status: 'MET' }
-              ],
-              remarks: '⚠ CQI GAP ALERT: 25 out of 63 students scored <60% in CO3 (Schrödinger equations). HOD scheduled 6 hours of remedial problem clinics before End-Term examination.'
-            }
-          ]
-        },
-        {
-          id: 'fac-phy-03',
-          empId: 'LPU-PHY-1055',
-          name: 'Prof. Sandeep Verma',
-          designation: 'Associate Professor',
-          specialization: 'Experimental Condensed Matter & Advanced Optics',
-          experience: '11 Years Academic Experience',
-          email: 'sandeep.verma@lpu.co.in',
-          overallScore: 88.2,
-          directScore: 87.5,
-          indirectScore: 91.0,
-          target: 80.0,
-          status: 'MET',
-          rating: 4.9,
-          studentSatisfaction: 98,
-          classes: [
-            {
-              id: 'PHY111-BatchP2P3',
-              courseCode: 'PHY111',
-              courseName: 'Physics Laboratory',
-              section: 'Batch P2 & P3 (Practical Hands-on)',
-              type: 'Laboratory',
-              room: 'Central Physics Lab 104',
-              schedule: 'Wed, Thu (02:00 - 04:00 PM)',
-              enrolled: 64,
-              attainedCount: 59,
-              attainedPercent: 92.2,
-              classAvgScore: 89.1,
-              status: 'MET',
-              variance: '+8.8% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Diffraction Grating & Laser Wavelength Measurement', bloom: 'Practical Application (P4)', attainedCount: 61, totalStudents: 64, attainedPercent: 95.3, avgScore: 91.4, status: 'MET' },
-                { code: 'CO2', title: 'Planck Constant Measurement via Photocell Apparatus', bloom: 'Experimental Analysis (P5)', attainedCount: 57, totalStudents: 64, attainedPercent: 89.1, avgScore: 86.8, status: 'MET' }
-              ],
-              remarks: 'Highest laboratory attainment rate across SCEPS. High praise from NBA review panel.'
-            }
-          ]
-        },
-        {
-          id: 'fac-phy-04',
-          empId: 'LPU-PHY-1102',
-          name: 'Dr. Neha Gupta',
-          designation: 'Assistant Professor',
-          specialization: 'Electromagnetic Field Theory & Mathematical Physics',
-          experience: '5 Years Academic Experience',
-          email: 'neha.gupta@lpu.co.in',
-          overallScore: 82.9,
-          directScore: 82.4,
-          indirectScore: 85.0,
-          target: 80.0,
-          status: 'MET',
-          rating: 4.6,
-          studentSatisfaction: 92,
-          classes: [
-            {
-              id: 'PHY201-SecA',
-              courseCode: 'PHY201',
-              courseName: 'Electromagnetic Theory',
-              section: 'Section A (B.Tech 2nd Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Room 301',
-              schedule: 'Mon, Wed (02:00 - 03:30 PM)',
-              enrolled: 58,
-              attainedCount: 49,
-              attainedPercent: 84.5,
-              classAvgScore: 82.6,
-              status: 'MET',
-              variance: '+1.1% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Vector Calculus & Electrostatic Potential Solutions', bloom: 'Apply (L3)', attainedCount: 51, totalStudents: 58, attainedPercent: 87.9, avgScore: 85.1, status: 'MET' },
-                { code: 'CO2', title: 'Poisson & Laplace Equations with Boundary Conditions', bloom: 'Analyze (L4)', attainedCount: 48, totalStudents: 58, attainedPercent: 82.8, avgScore: 81.3, status: 'MET' },
-                { code: 'CO3', title: 'Poynting Theorem, Energy Conservation & Guided Waves', bloom: 'Analyze & Apply (L4)', attainedCount: 48, totalStudents: 58, attainedPercent: 82.8, avgScore: 81.4, status: 'MET' }
-              ],
-              remarks: 'Solid grasp of electrodynamic boundary value problems demonstrated via computational MATLAB rubrics.'
-            }
-          ]
-        }
-      ]
-    },
     CSE: {
       code: 'CSE',
       name: 'School of Computer Science & Engineering',
@@ -522,7 +402,7 @@ export default function HodDashboardPage() {
       metrics: {
         cohort: '240 Students',
         sections: '4 Sections (A-D)',
-        activeCourses: '5 Offerings',
+        activeCourses: '5 Core Courses',
         totalCredits: '18 Credits',
         matrixStatus: '100% Mapped',
         deptAttainment: '81.7%',
@@ -533,7 +413,7 @@ export default function HodDashboardPage() {
       courses: [
         { code: 'CS301', name: 'Data Structures & Algorithms', faculty: 'Prof. David Chen', credits: 4.0, direct: 83.5, indirect: 88.0, final: 84.4, target: 80.0, status: 'MET', cqi: 'Target exceeded; introduce competitive programming modules' },
         { code: 'CS302', name: 'Database Management Systems', faculty: 'Prof. Ananya Roy', credits: 4.0, direct: 80.2, indirect: 85.0, final: 81.2, target: 80.0, status: 'MET', cqi: 'Maintain query optimization laboratory rubrics' },
-        { code: 'CS303', name: 'Operating Systems & Systems Prog.', faculty: 'Prof. Vikram Joshi', credits: 4.0, direct: 76.0, indirect: 82.0, final: 77.2, target: 80.0, status: 'GAP', cqi: 'CQI Mandate: Add remedial process scheduling tutorials' },
+        { code: 'CS303', name: 'Operating Systems & Systems Prog.', faculty: 'Prof. Vikram Joshi', credits: 4.0, direct: 76.0, indirect: 82.0, final: 77.2, target: 80.0, status: 'GAP', cqi: 'CQI Mandate: Add remedial process scheduling problem clinics' },
         { code: 'CS304', name: 'Computer Networks & Protocols', faculty: 'Prof. Sneha Verma', credits: 3.0, direct: 83.0, indirect: 87.5, final: 83.9, target: 80.0, status: 'MET', cqi: 'Wireshark packet capture practical sessions effective' },
         { code: 'CS305', name: 'Theory of Computation', faculty: 'Dr. Sarah Jenkins', credits: 3.0, direct: 81.0, indirect: 84.0, final: 81.6, target: 80.0, status: 'MET', cqi: 'Automata proofs tutorial coverage met criteria' }
       ],
@@ -574,7 +454,7 @@ export default function HodDashboardPage() {
                 { code: 'CO3', title: 'Dynamic Programming & Greedy Algorithms', bloom: 'Evaluate (L5)', attainedCount: 51, totalStudents: 60, attainedPercent: 85.0, avgScore: 82.8, status: 'MET' },
                 { code: 'CO4', title: 'Graph Traversal & Shortest Paths (Dijkstra, Bellman-Ford)', bloom: 'Apply (L3)', attainedCount: 54, totalStudents: 60, attainedPercent: 90.0, avgScore: 86.2, status: 'MET' }
               ],
-              remarks: 'Strong performance on algorithmic problem solving platforms (LeetCode/CodeChef).'
+              remarks: 'Strong performance on algorithmic problem solving platforms. CIE benchmarks exceeded.'
             },
             {
               id: 'CS301-SecB',
@@ -583,30 +463,70 @@ export default function HodDashboardPage() {
               section: 'Section B (B.Tech CSE 3rd Sem)',
               type: 'Lecture',
               room: 'Block 32 - Hall 202',
-              schedule: 'Mon, Wed, Fri (01:00 - 02:00 PM)',
+              schedule: 'Mon, Wed, Fri (11:15 - 12:15 PM)',
               enrolled: 60,
-              attainedCount: 49,
-              attainedPercent: 81.7,
-              classAvgScore: 81.3,
+              attainedCount: 51,
+              attainedPercent: 85.0,
+              classAvgScore: 82.4,
               status: 'MET',
-              variance: '-2.7% vs Dept Average',
+              variance: '+0.6% vs Dept Average',
               cos: [
-                { code: 'CO1', title: 'Asymptotic Analysis & Recurrences', bloom: 'Analyze (L4)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 83.0, status: 'MET' },
-                { code: 'CO2', title: 'Self-Balancing Trees (AVL, Red-Black)', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 48, totalStudents: 60, attainedPercent: 80.0, avgScore: 79.4, status: 'MET' },
-                { code: 'CO3', title: 'Dynamic Programming & Greedy Algorithms', bloom: 'Evaluate (L5)', attainedCount: 46, totalStudents: 60, attainedPercent: 76.7, avgScore: 78.1, status: 'MET' },
-                { code: 'CO4', title: 'Graph Traversal & Shortest Paths', bloom: 'Apply (L3)', attainedCount: 50, totalStudents: 60, attainedPercent: 83.3, avgScore: 81.5, status: 'MET' }
+                { code: 'CO1', title: 'Asymptotic Analysis & Recurrences', bloom: 'Analyze (L4)', attainedCount: 53, totalStudents: 60, attainedPercent: 88.3, avgScore: 84.6, status: 'MET' },
+                { code: 'CO2', title: 'Self-Balancing Trees (AVL, Red-Black)', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 49, totalStudents: 60, attainedPercent: 81.7, avgScore: 80.2, status: 'MET' },
+                { code: 'CO3', title: 'Dynamic Programming & Greedy Algorithms', bloom: 'Evaluate (L5)', attainedCount: 50, totalStudents: 60, attainedPercent: 83.3, avgScore: 81.5, status: 'MET' },
+                { code: 'CO4', title: 'Graph Traversal & Shortest Paths (Dijkstra, Bellman-Ford)', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 83.3, status: 'MET' }
               ],
-              remarks: 'Attainment benchmark met; recommended additional lab session for dynamic programming.'
+              remarks: 'Inter-section variance within standard NBA 5% threshold.'
             }
           ]
         },
         {
           id: 'fac-cse-02',
-          empId: 'LPU-CSE-1034',
-          name: 'Prof. Vikram Joshi',
+          empId: 'LPU-CSE-1035',
+          name: 'Prof. Ananya Roy',
           designation: 'Assistant Professor',
-          specialization: 'Operating Systems, Concurrency & Kernel Systems',
+          specialization: 'Relational Database Architecture, SQL Optimization & Distributed DBs',
           experience: '8 Years Academic Experience',
+          email: 'ananya.roy@lpu.co.in',
+          overallScore: 81.2,
+          directScore: 80.2,
+          indirectScore: 85.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.6,
+          studentSatisfaction: 92,
+          classes: [
+            {
+              id: 'CS302-SecA',
+              courseCode: 'CS302',
+              courseName: 'Database Management Systems',
+              section: 'Section A (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Hall 203',
+              schedule: 'Tue, Thu (10:00 - 11:30 AM)',
+              enrolled: 60,
+              attainedCount: 49,
+              attainedPercent: 81.7,
+              classAvgScore: 80.8,
+              status: 'MET',
+              variance: '0.0% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'ER Modeling & Relational Algebra', bloom: 'Understand & Apply (L2/L3)', attainedCount: 54, totalStudents: 60, attainedPercent: 90.0, avgScore: 86.0, status: 'MET' },
+                { code: 'CO2', title: 'SQL Queries, Joins, Subqueries & Triggers', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 51, totalStudents: 60, attainedPercent: 85.0, avgScore: 82.5, status: 'MET' },
+                { code: 'CO3', title: 'Normalization Forms (1NF, 2NF, 3NF, BCNF)', bloom: 'Analyze (L4)', attainedCount: 47, totalStudents: 60, attainedPercent: 78.3, avgScore: 78.1, status: 'MET' },
+                { code: 'CO4', title: 'Transaction Management, ACID & Concurrency Control', bloom: 'Evaluate (L5)', attainedCount: 46, totalStudents: 60, attainedPercent: 76.7, avgScore: 76.5, status: 'MET' }
+              ],
+              remarks: 'Solid hands-on PostgreSQL and MySQL laboratory assessments.'
+            }
+          ]
+        },
+        {
+          id: 'fac-cse-03',
+          empId: 'LPU-CSE-1048',
+          name: 'Prof. Vikram Joshi',
+          designation: 'Associate Professor',
+          specialization: 'Operating Systems Kernel Design, Concurrent Computing & Virtualization',
+          experience: '14 Years Academic Experience',
           email: 'vikram.joshi@lpu.co.in',
           overallScore: 77.2,
           directScore: 76.0,
@@ -614,29 +534,172 @@ export default function HodDashboardPage() {
           target: 80.0,
           status: 'GAP',
           rating: 4.1,
-          studentSatisfaction: 81,
+          studentSatisfaction: 83,
           classes: [
             {
-              id: 'CS303-SecC',
+              id: 'CS303-SecD',
               courseCode: 'CS303',
               courseName: 'Operating Systems & Systems Prog.',
-              section: 'Section C (B.Tech CSE 3rd Sem)',
+              section: 'Section D (B.Tech CSE 3rd Sem)',
               type: 'Lecture',
-              room: 'Block 32 - Hall 304',
-              schedule: 'Tue, Thu (10:00 - 11:30 AM)',
+              room: 'Block 32 - Hall 206',
+              schedule: 'Tue, Thu (02:00 - 03:30 PM)',
               enrolled: 60,
               attainedCount: 44,
               attainedPercent: 73.3,
-              classAvgScore: 74.2,
+              classAvgScore: 74.5,
               status: 'GAP',
               variance: '-8.4% vs Dept Average',
               cos: [
-                { code: 'CO1', title: 'Process Lifecycle & IPC Mechanisms', bloom: 'Understand (L2)', attainedCount: 48, totalStudents: 60, attainedPercent: 80.0, avgScore: 77.5, status: 'MET' },
-                { code: 'CO2', title: 'CPU Scheduling Algorithms & Real-Time Constraints', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 45, totalStudents: 60, attainedPercent: 75.0, avgScore: 73.4, status: 'MET' },
-                { code: 'CO3', title: 'Synchronization, Deadlocks & Semaphore Implementation', bloom: 'Evaluate (L5)', attainedCount: 39, totalStudents: 60, attainedPercent: 65.0, avgScore: 68.2, status: 'GAP' },
-                { code: 'CO4', title: 'Virtual Memory & Page Replacement Strategies', bloom: 'Analyze (L4)', attainedCount: 44, totalStudents: 60, attainedPercent: 73.3, avgScore: 74.1, status: 'GAP' }
+                { code: 'CO1', title: 'OS Structures, System Calls & Interrupts', bloom: 'Understand (L2)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 83.0, status: 'MET' },
+                { code: 'CO2', title: 'Process Scheduling & Inter-Process Communication', bloom: 'Apply (L3)', attainedCount: 46, totalStudents: 60, attainedPercent: 76.7, avgScore: 77.2, status: 'MET' },
+                { code: 'CO3', title: 'Synchronization, Semaphores, Monitors & Deadlocks', bloom: 'Analyze (L4)', attainedCount: 36, totalStudents: 60, attainedPercent: 60.0, avgScore: 61.8, status: 'GAP' },
+                { code: 'CO4', title: 'Virtual Memory, Paging, Segmentation & Page Replacement', bloom: 'Analyze (L4)', attainedCount: 42, totalStudents: 60, attainedPercent: 70.0, avgScore: 72.0, status: 'MET' }
               ],
-              remarks: '⚠ CQI GAP: Students showed struggle in POSIX semaphore and memory paging assessments. 2-week bridge clinic assigned.'
+              remarks: '⚠️ CQI REMEDIATION REQUIRED: 24 students had difficulty with synchronization semaphores (CO3). HOD directive mandated 6 hours of problem-solving clinics.'
+            }
+          ]
+        },
+        {
+          id: 'fac-cse-04',
+          empId: 'LPU-CSE-1072',
+          name: 'Prof. Sneha Verma',
+          designation: 'Assistant Professor',
+          specialization: 'Computer Networking, TCP/IP Protocols & Network Security',
+          experience: '6 Years Academic Experience',
+          email: 'sneha.verma@lpu.co.in',
+          overallScore: 83.9,
+          directScore: 83.0,
+          indirectScore: 87.5,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.7,
+          studentSatisfaction: 94,
+          classes: [
+            {
+              id: 'CS304-SecA',
+              courseCode: 'CS304',
+              courseName: 'Computer Networks & Protocols',
+              section: 'Section A (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Room 304',
+              schedule: 'Mon, Wed (03:00 - 04:30 PM)',
+              enrolled: 60,
+              attainedCount: 51,
+              attainedPercent: 85.0,
+              classAvgScore: 83.8,
+              status: 'MET',
+              variance: '+3.3% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'OSI Reference Model & TCP/IP Architecture', bloom: 'Understand (L2)', attainedCount: 56, totalStudents: 60, attainedPercent: 93.3, avgScore: 88.0, status: 'MET' },
+                { code: 'CO2', title: 'Data Link Layer Protocols, Framing & Error Detection', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 84.0, status: 'MET' },
+                { code: 'CO3', title: 'Network Layer Routing Algorithms (OSPF, BGP, Distance Vector)', bloom: 'Analyze (L4)', attainedCount: 48, totalStudents: 60, attainedPercent: 80.0, avgScore: 81.2, status: 'MET' },
+                { code: 'CO4', title: 'Transport Layer Congestion Control & Sliding Windows', bloom: 'Apply (L3)', attainedCount: 50, totalStudents: 60, attainedPercent: 83.3, avgScore: 82.5, status: 'MET' }
+              ],
+              remarks: 'Strong protocol simulation practicals using Cisco Packet Tracer and Wireshark.'
+            }
+          ]
+        },
+        {
+          id: 'fac-cse-05',
+          empId: 'LPU-HOD-CSE-001',
+          name: 'Dr. Sarah Jenkins',
+          designation: 'Professor & Head of Department',
+          specialization: 'Theoretical Computer Science, Automata & Complexity Theory',
+          experience: '18 Years Academic & Research Experience',
+          email: 'sarah.jenkins@lpu.co.in',
+          overallScore: 81.6,
+          directScore: 81.0,
+          indirectScore: 84.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.9,
+          studentSatisfaction: 97,
+          classes: [
+            {
+              id: 'CS305-SecA',
+              courseCode: 'CS305',
+              courseName: 'Theory of Computation',
+              section: 'Section A (B.Tech CSE 3rd Sem)',
+              type: 'Lecture',
+              room: 'Block 32 - Hall 201',
+              schedule: 'Mon, Wed (08:30 - 10:00 AM)',
+              enrolled: 60,
+              attainedCount: 49,
+              attainedPercent: 81.7,
+              classAvgScore: 81.2,
+              status: 'MET',
+              variance: '0.0% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Finite Automata (DFA, NFA) & Regular Expressions', bloom: 'Apply (L3)', attainedCount: 52, totalStudents: 60, attainedPercent: 86.7, avgScore: 84.5, status: 'MET' },
+                { code: 'CO2', title: 'Context-Free Grammars & Pushdown Automata', bloom: 'Analyze (L4)', attainedCount: 49, totalStudents: 60, attainedPercent: 81.7, avgScore: 80.8, status: 'MET' },
+                { code: 'CO3', title: 'Turing Machines & Decidability Limits', bloom: 'Evaluate (L5)', attainedCount: 47, totalStudents: 60, attainedPercent: 78.3, avgScore: 78.6, status: 'MET' }
+              ],
+              remarks: 'Automata formal proofs and reduction rubrics met accreditation standards.'
+            }
+          ]
+        }
+      ]
+    },
+    PHY: {
+      code: 'PHY',
+      name: 'Department of Physics',
+      school: 'School of Chemical Engineering & Physical Sciences (SCEPS)',
+      hodName: 'Dr. Rajeshwar Sharma, Ph.D. (IIT Delhi / Cambridge)',
+      hodTitle: 'Head of Department (Physics) • Lovely Professional University',
+      hodEmpId: 'LPU-HOD-PHY-001',
+      metrics: {
+        cohort: '256 Students',
+        sections: '4 Sections (A-D) + 3 Lab Batches',
+        activeCourses: '3 Offerings (PHY101, PHY111, PHY201)',
+        totalCredits: '10 Credits',
+        matrixStatus: '100% Mapped',
+        deptAttainment: '83.4%',
+        targetMet: '3/3 Courses Met',
+        cqiGaps: '1 Section Alert',
+        cqiDetail: 'PHY101 Sec D (73.0% in CO3)'
+      },
+      courses: [
+        { code: 'PHY101', name: 'Engineering Physics', faculty: 'Dr. Ramanathan Iyer', credits: 4.0, direct: 84.2, indirect: 86.0, final: 84.6, target: 80.0, status: 'MET', cqi: 'Remedial problem clinic scheduled for Section D' },
+        { code: 'PHY111', name: 'Physics Laboratory', faculty: 'Prof. Sandeep Verma', credits: 2.0, direct: 91.5, indirect: 94.0, final: 92.0, target: 80.0, status: 'MET', cqi: 'Optical bench and lasers hands-on rigor commended by NBA' },
+        { code: 'PHY201', name: 'Electromagnetic Theory', faculty: 'Dr. Neha Gupta', credits: 4.0, direct: 82.4, indirect: 85.0, final: 82.9, target: 80.0, status: 'MET', cqi: 'Vector field simulation using computational Jupyter notebooks' }
+      ],
+      faculties: [
+        {
+          id: 'fac-phy-01',
+          empId: 'LPU-PHY-1042',
+          name: 'Dr. Ramanathan Iyer',
+          designation: 'Associate Professor',
+          specialization: 'Quantum Mechanics, Solid State Physics & Lasers',
+          experience: '14 Years Academic & Research Experience',
+          email: 'ramanathan.iyer@lpu.co.in',
+          overallScore: 85.6,
+          directScore: 85.0,
+          indirectScore: 88.0,
+          target: 80.0,
+          status: 'MET',
+          rating: 4.8,
+          studentSatisfaction: 96,
+          classes: [
+            {
+              id: 'PHY101-SecA',
+              courseCode: 'PHY101',
+              courseName: 'Engineering Physics',
+              section: 'Section A (B.Tech 1st Year)',
+              type: 'Lecture',
+              room: 'Block 34 - Hall 402',
+              schedule: 'Mon, Wed, Fri (09:00 - 10:00 AM)',
+              enrolled: 64,
+              attainedCount: 57,
+              attainedPercent: 89.1,
+              classAvgScore: 84.2,
+              status: 'MET',
+              variance: '+5.7% vs Dept Average',
+              cos: [
+                { code: 'CO1', title: 'Wave Optics & Interference Phenomena', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 59, totalStudents: 64, attainedPercent: 92.2, avgScore: 86.4, status: 'MET' },
+                { code: 'CO2', title: 'Lasers, Einstein Coefficients & Fiber Optics', bloom: 'Understand & Apply (L2/L3)', attainedCount: 58, totalStudents: 64, attainedPercent: 90.6, avgScore: 84.8, status: 'MET' }
+              ],
+              remarks: 'Benchmark exceeded comfortably across all continuous internal assessments (CIE).'
             }
           ]
         }
@@ -646,146 +709,96 @@ export default function HodDashboardPage() {
       code: 'MTH',
       name: 'Department of Mathematics',
       school: 'School of Chemical Engineering & Physical Sciences (SCEPS)',
-      hodName: 'Dr. Anuradha Ramanujan, Ph.D. (ISI / Princeton)',
+      hodName: 'Dr. A. Ramanujan, Ph.D. (IISc Bangalore / TIFR)',
       hodTitle: 'Head of Department (Mathematics) • Lovely Professional University',
       hodEmpId: 'LPU-HOD-MTH-001',
       metrics: {
-        cohort: '280 Students',
-        sections: '4 Sections',
-        activeCourses: '2 Offerings (MTH101, MTH201)',
-        totalCredits: '8 Credits',
+        cohort: '320 Students',
+        sections: '5 Sections (A-E)',
+        activeCourses: '3 Offerings (MTH101, MTH108, MTH204)',
+        totalCredits: '12 Credits',
         matrixStatus: '100% Mapped',
         deptAttainment: '85.2%',
-        targetMet: '2/2 Courses Met',
-        cqiGaps: '0 Course Alerts',
-        cqiDetail: 'All sections meeting 80% benchmark'
+        targetMet: '3/3 Courses Met',
+        cqiGaps: '0 Alerts',
+        cqiDetail: 'All 5 sections met NBA target'
       },
       courses: [
-        { code: 'MTH101', name: 'Engineering Mathematics I (Calculus & Linear Algebra)', faculty: 'Dr. Anuradha Ramanujan', credits: 4.0, direct: 85.0, indirect: 88.0, final: 85.6, target: 80.0, status: 'MET', cqi: 'Excellent matrix diagonalization mastery' },
-        { code: 'MTH201', name: 'Probability, Random Processes & Statistics', faculty: 'Prof. K. Venkatesh', credits: 4.0, direct: 84.1, indirect: 87.0, final: 84.7, target: 80.0, status: 'MET', cqi: 'Bayesian inference case studies effective' }
+        { code: 'MTH101', name: 'Calculus & Linear Algebra', faculty: 'Dr. A. Ramanujan', credits: 4.0, direct: 86.5, indirect: 89.0, final: 87.0, target: 80.0, status: 'MET', cqi: 'Fourier series computational tutorials effective' },
+        { code: 'MTH108', name: 'Probability & Statistics', faculty: 'Dr. Kavita Menon', credits: 4.0, direct: 83.2, indirect: 86.5, final: 83.9, target: 80.0, status: 'MET', cqi: 'R-programming statistical hypothesis testing rubrics' },
+        { code: 'MTH204', name: 'Discrete Mathematics', faculty: 'Prof. Suresh Nair', credits: 4.0, direct: 84.0, indirect: 88.0, final: 84.8, target: 80.0, status: 'MET', cqi: 'Graph theory proofs reinforced via interactive quizzes' }
       ],
-      faculties: [
-        {
-          id: 'fac-mth-01',
-          empId: 'LPU-MTH-1002',
-          name: 'Prof. K. Venkatesh',
-          designation: 'Associate Professor',
-          specialization: 'Stochastic Processes, Markov Chains & Probability',
-          experience: '16 Years Teaching',
-          email: 'k.venkatesh@lpu.co.in',
-          overallScore: 84.7,
-          directScore: 84.1,
-          indirectScore: 87.0,
-          target: 80.0,
-          status: 'MET',
-          rating: 4.7,
-          studentSatisfaction: 94,
-          classes: [
-            {
-              id: 'MTH201-SecA',
-              courseCode: 'MTH201',
-              courseName: 'Probability, Random Processes & Statistics',
-              section: 'Section A (B.Tech 2nd Year)',
-              type: 'Lecture',
-              room: 'Block 34 - Room 101',
-              schedule: 'Mon, Wed, Fri (08:00 - 09:00 AM)',
-              enrolled: 70,
-              attainedCount: 61,
-              attainedPercent: 87.1,
-              classAvgScore: 85.4,
-              status: 'MET',
-              variance: '+1.9% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Probability Distributions & Central Limit Theorem', bloom: 'Apply (L3)', attainedCount: 63, totalStudents: 70, attainedPercent: 90.0, avgScore: 87.2, status: 'MET' },
-                { code: 'CO2', title: 'Markov Chains & Random Walks', bloom: 'Analyze (L4)', attainedCount: 59, totalStudents: 70, attainedPercent: 84.3, avgScore: 83.6, status: 'MET' }
-              ],
-              remarks: 'Strong computational verification using Python SciPy libraries.'
-            }
-          ]
-        }
-      ]
+      faculties: []
     },
     ECE: {
       code: 'ECE',
       name: 'Department of Electronics & Communication',
       school: 'School of Electronics & Electrical Engineering (SEEE)',
-      hodName: 'Dr. Vikram Malhotra, Ph.D. (IISc Bangalore)',
+      hodName: 'Dr. Vikram Malhotra, Ph.D. (IIT Roorkee / Purdue)',
       hodTitle: 'Head of Department (ECE) • Lovely Professional University',
       hodEmpId: 'LPU-HOD-ECE-001',
       metrics: {
-        cohort: '220 Students',
-        sections: '3 Sections',
-        activeCourses: '3 Offerings (ECE201, ECE211, ECE301)',
-        totalCredits: '11 Credits',
+        cohort: '180 Students',
+        sections: '3 Sections (A-C)',
+        activeCourses: '4 Offerings (ECE201, ECE205, ECE301, ECE310)',
+        totalCredits: '14 Credits',
         matrixStatus: '100% Mapped',
         deptAttainment: '82.8%',
-        targetMet: '3/3 Courses Met',
-        cqiGaps: '0 Course Alerts',
-        cqiDetail: 'All benchmarks in compliance'
+        targetMet: '3/4 Courses Met',
+        cqiGaps: '1 Course Alert',
+        cqiDetail: 'ECE205 Signals & Systems (78.4%)'
       },
       courses: [
-        { code: 'ECE201', name: 'Digital Logic Design & Verilog HDL', faculty: 'Dr. Vikram Malhotra', credits: 4.0, direct: 84.0, indirect: 87.0, final: 84.6, target: 80.0, status: 'MET', cqi: 'FPGA implementation labs successfully integrated' },
-        { code: 'ECE211', name: 'Analog Electronic Circuits', faculty: 'Prof. Shilpa Nair', credits: 4.0, direct: 81.2, indirect: 84.5, final: 81.9, target: 80.0, status: 'MET', cqi: 'BJT amplifier frequency response rubrics met' }
+        { code: 'ECE201', name: 'Digital Logic & Microprocessors', faculty: 'Dr. Vikram Malhotra', credits: 4.0, direct: 85.0, indirect: 87.0, final: 85.4, target: 80.0, status: 'MET', cqi: 'Verilog HDL FPGA implementations validated' },
+        { code: 'ECE205', name: 'Signals & Systems', faculty: 'Prof. Rajesh Kulkarni', credits: 4.0, direct: 77.0, indirect: 84.0, final: 78.4, target: 80.0, status: 'GAP', cqi: 'Z-Transform and continuous-time convolution clinic mandated' }
       ],
-      faculties: [
-        {
-          id: 'fac-ece-01',
-          empId: 'LPU-ECE-1015',
-          name: 'Prof. Shilpa Nair',
-          designation: 'Associate Professor',
-          specialization: 'Analog VLSI Design & Microelectronics',
-          experience: '10 Years Teaching',
-          email: 'shilpa.nair@lpu.co.in',
-          overallScore: 81.9,
-          directScore: 81.2,
-          indirectScore: 84.5,
-          target: 80.0,
-          status: 'MET',
-          rating: 4.5,
-          studentSatisfaction: 90,
-          classes: [
-            {
-              id: 'ECE211-SecA',
-              courseCode: 'ECE211',
-              courseName: 'Analog Electronic Circuits',
-              section: 'Section A (B.Tech ECE 2nd Year)',
-              type: 'Lecture',
-              room: 'Block 36 - Room 204',
-              schedule: 'Tue, Thu (08:30 - 10:00 AM)',
-              enrolled: 62,
-              attainedCount: 52,
-              attainedPercent: 83.9,
-              classAvgScore: 81.8,
-              status: 'MET',
-              variance: '+1.1% vs Dept Average',
-              cos: [
-                { code: 'CO1', title: 'Small Signal Analysis of BJT and MOSFET', bloom: 'Apply & Analyze (L3/L4)', attainedCount: 54, totalStudents: 62, attainedPercent: 87.1, avgScore: 83.5, status: 'MET' },
-                { code: 'CO2', title: 'Feedback Amplifiers & Stability Analysis', bloom: 'Evaluate (L5)', attainedCount: 50, totalStudents: 62, attainedPercent: 80.6, avgScore: 80.1, status: 'MET' }
-              ],
-              remarks: 'Cadence Virtuoso SPICE simulation lab assessments completed on schedule.'
-            }
-          ]
-        }
-      ]
+      faculties: []
     }
   };
 
   const activeDept = departmentRegistry[selectedDiscipline];
   const courseAttainmentList = activeDept.courses;
 
+  // Filtered Faculties
+  const filteredFaculties = useMemo(() => {
+    return activeDept.faculties.filter(fac => {
+      const matchesStatus = facultyFilter === 'ALL' 
+        ? true 
+        : facultyFilter === 'MET' 
+        ? fac.status === 'MET' 
+        : fac.status === 'GAP';
+      const matchesSearch = facultySearch.trim() === ''
+        ? true
+        : fac.name.toLowerCase().includes(facultySearch.toLowerCase()) ||
+          fac.specialization.toLowerCase().includes(facultySearch.toLowerCase()) ||
+          fac.empId.toLowerCase().includes(facultySearch.toLowerCase());
+      return matchesStatus && matchesSearch;
+    });
+  }, [activeDept, facultyFilter, facultySearch]);
+
+  // Filtered Courses
+  const filteredCourses = useMemo(() => {
+    return activeDept.courses.filter(course => {
+      if (courseFilter === 'ALL') return true;
+      if (courseFilter === 'MET') return course.status === 'MET';
+      return course.status === 'GAP';
+    });
+  }, [activeDept, courseFilter]);
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300 pb-16 font-sans">
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1E293B] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-slate-700 animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-slate-700 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* HEADER: HOD Department Control */}
+      {/* ============================================================ */}
+      {/* 1. HOD DEPARTMENT COMMAND BAR & INSTITUTIONAL CONTROLS       */}
+      {/* ============================================================ */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -797,6 +810,12 @@ export default function HodDashboardPage() {
               <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
               <span>HOD: {activeDept.hodName} ({activeDept.hodEmpId})</span>
             </span>
+            {isLocked && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-300 shadow-2xs">
+                <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                <span>NBA Snapshot Locked ({lockTimestamp})</span>
+              </span>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -817,7 +836,11 @@ export default function HodDashboardPage() {
             ].map((dept) => (
               <button
                 key={dept.code}
-                onClick={() => setSelectedDiscipline(dept.code as any)}
+                onClick={() => {
+                  setSelectedDiscipline(dept.code as any);
+                  setSelectedEntity(null);
+                  showToast(`Switched active HOD perspective to ${dept.label.split('(')[0].trim()}`);
+                }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
                   dept.active
                     ? 'bg-[#233876] text-white border-[#233876] shadow-xs'
@@ -830,28 +853,54 @@ export default function HodDashboardPage() {
           </div>
         </div>
 
-        {/* Quick HOD Actions */}
-        <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 min-w-[200px]">
+        {/* 4 Essential HOD Action Buttons */}
+        <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 min-w-[210px] shrink-0">
+          
+          {/* Action 1: Lock Snapshot for NBA Review */}
           <button
-            onClick={handleLockBatch}
-            disabled={isLocking}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
+            onClick={() => setIsLockModalOpen(true)}
+            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer ${
+              isLocked
+                ? 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200'
+                : 'bg-[#F15A24] hover:bg-[#D94F1E] text-white'
+            }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-white" />
-            <span>{isLocking ? 'Locking Snapshot...' : 'Lock Dept Attainment'}</span>
+            {isLocked ? <Lock className="w-3.5 h-3.5 text-emerald-600" /> : <ShieldCheck className="w-3.5 h-3.5 text-white" />}
+            <span>{isLocked ? 'View Lock Audit Certificate' : 'Lock Dept Attainment'}</span>
           </button>
           
+          {/* Action 2: Mandate Remedial CQI Directive */}
+          <button
+            onClick={() => setIsDirectiveModalOpen(true)}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer"
+          >
+            <Send className="w-3.5 h-3.5 text-[#F15A24]" />
+            <span>Issue CQI Directive</span>
+          </button>
+
+          {/* Action 3: Export SAR Criterion 3 Report */}
+          <button
+            onClick={handleExportSarDossier}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#233876]" />
+            <span>Export SAR Dossier (CSV)</span>
+          </button>
+
+          {/* Action 4: Audit CO-PO Matrices Link */}
           <Link
             href="/co-po-mapping"
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+            className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition"
           >
-            <PieChart className="w-3.5 h-3.5 text-slate-500" />
-            <span>Audit CO-PO Matrices</span>
+            <PieChart className="w-3.5 h-3.5 text-slate-400" />
+            <span>Open Articulation Matrix</span>
           </Link>
         </div>
       </div>
 
-      {/* UNIVERSAL SMART OMNISEARCH BAR */}
+      {/* ============================================================ */}
+      {/* 2. UNIVERSAL SMART OMNISEARCH BAR (360° DOSSIER SEARCH)      */}
+      {/* ============================================================ */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
@@ -864,7 +913,7 @@ export default function HodDashboardPage() {
             </h2>
           </div>
           <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-            Auto-detects Student UIDs &amp; Faculty Names in real-time
+            Auto-detects Student UIDs &amp; Faculty Profiles in real time
           </span>
         </div>
 
@@ -948,30 +997,40 @@ export default function HodDashboardPage() {
 
         {/* Quick Sample Chips for Immediate Testing */}
         <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-          <span className="text-slate-400 font-bold text-[11px]">Quick Samples:</span>
+          <span className="text-slate-400 font-bold text-[11px]">Instant Lookups:</span>
           <button
-            onClick={() => handleQuickSearch('22CSE001')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
+            onClick={() => handleSelectEntity('STUDENT', '22CSE001')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
-            🎓 22CSE001 (Aarav Sharma)
+            <GraduationCap className="w-3.5 h-3.5 text-[#233876]" />
+            <span>22CSE001 (Aarav Sharma - Student)</span>
           </button>
           <button
-            onClick={() => handleQuickSearch('22CSE002')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
+            onClick={() => handleSelectEntity('STUDENT', '22CSE002')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
-            🎓 22CSE002 (Ananya Verma)
+            <GraduationCap className="w-3.5 h-3.5 text-[#233876]" />
+            <span>22CSE002 (Ananya Verma - Student)</span>
           </button>
           <button
-            onClick={() => handleQuickSearch('David Chen')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
+            onClick={() => handleSelectEntity('FACULTY', 'fac-cse-01')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
-            👨‍🏫 Prof. David Chen (Faculty)
+            <UserCheck className="w-3.5 h-3.5 text-[#F15A24]" />
+            <span>Prof. David Chen (Algorithms)</span>
+          </button>
+          <button
+            onClick={() => handleSelectEntity('FACULTY', 'fac-cse-03')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
+          >
+            <UserCheck className="w-3.5 h-3.5 text-amber-600" />
+            <span>Prof. Vikram Joshi (OS - CQI Gap)</span>
           </button>
         </div>
       </div>
 
       {/* ============================================================= */}
-      {/* CASE A: STUDENT 360° ACADEMIC & OUTCOME DOSSIER              */}
+      {/* 3. CASE A: STUDENT 360° ACADEMIC & OUTCOME DOSSIER            */}
       {/* ============================================================= */}
       {selectedEntity?.type === 'STUDENT' && (
         <div className="space-y-6 animate-in fade-in duration-300">
@@ -982,8 +1041,8 @@ export default function HodDashboardPage() {
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleClearDossier}
-                  className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                  title="Back to Department Courses"
+                  className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+                  title="Back to Department Hub"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -1155,9 +1214,6 @@ export default function HodDashboardPage() {
                                                 (Target Threshold $\ge$ 60%)
                                               </span>
                                             </div>
-                                            <span className="text-[10px] font-bold text-slate-600">
-                                              Evaluated across CIA Quizzes, Midterms, &amp; End-Semester Examination
-                                            </span>
                                           </div>
 
                                           <div className="space-y-2.5">
@@ -1190,7 +1246,7 @@ export default function HodDashboardPage() {
 
                                                 <div className="flex items-center gap-4 shrink-0">
                                                   <div className="text-right">
-                                                    <div className="text-[10px] font-bold text-slate-500 uppercase">Student Score</div>
+                                                    <div className="text-[10px] font-bold text-slate-400 uppercase">Student Score</div>
                                                     <div className={`text-base font-black ${
                                                       co.status === 'MET' ? 'text-emerald-700' : 'text-amber-700'
                                                     }`}>
@@ -1375,7 +1431,7 @@ export default function HodDashboardPage() {
                                 </>
                               ) : (
                                 <>
-                                  <AlertTriangle className="w-3 h-3 text-amber-600" />
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                                   GAP DETECTED
                                 </>
                               )}
@@ -1435,7 +1491,7 @@ export default function HodDashboardPage() {
       )}
 
       {/* ============================================================= */}
-      {/* CASE B: FACULTY 360° TEACHING & MULTI-SECTION PORTFOLIO       */}
+      {/* 4. CASE B: FACULTY 360° TEACHING & MULTI-SECTION PORTFOLIO    */}
       {/* ============================================================= */}
       {selectedEntity?.type === 'FACULTY' && (
         <div className="space-y-6 animate-in fade-in duration-300">
@@ -1446,8 +1502,8 @@ export default function HodDashboardPage() {
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleClearDossier}
-                  className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                  title="Back to Department Courses"
+                  className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+                  title="Back to Department Hub"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -1620,101 +1676,138 @@ export default function HodDashboardPage() {
       )}
 
       {/* ============================================================= */}
-      {/* CASE C: DEFAULT DEPARTMENT METRICS & FACULTIES / COURSES VIEW */}
+      {/* 5. DEFAULT DEPARTMENT VIEW: 4 CORE VITAL METRIC TILES         */}
       {/* ============================================================= */}
       {!selectedEntity && (
         <div className="space-y-6">
-          {/* 5 DYNAMIC DEPARTMENT METRICS */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          
+          {/* 4 DYNAMIC DEPARTMENT OBE METRICS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
+            {/* Tile 1: Active Cohort & Sections */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
-              <div>
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Cohort</span>
-                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.cohort}</div>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Student Cohort</span>
+                <span className="p-2 rounded-xl bg-blue-50 text-[#233876]">
+                  <Users className="w-4 h-4" />
+                </span>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-slate-700 font-bold">{activeDept.metrics.sections}</span>
-                <span className="text-emerald-700 font-extrabold">Active</span>
+              <div className="mt-3">
+                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.cohort}</div>
+                <div className="text-xs text-slate-500 font-medium mt-1">
+                  Enrolled in {activeDept.metrics.sections}
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-semibold">{activeDept.metrics.activeCourses}</span>
+                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">CIA In Progress</span>
               </div>
             </div>
 
+            {/* Tile 2: Department Average CO Attainment */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
-              <div>
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Courses</span>
-                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.activeCourses}</div>
-              </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">{activeDept.metrics.totalCredits}</span>
-                <span className="text-xs font-bold text-slate-400">R2022 Reg</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
-              <div>
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CO-PO Matrix Status</span>
-                <div className="text-2xl font-black text-emerald-700 mt-2">{activeDept.metrics.matrixStatus}</div>
-              </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">All Mapped</span>
-                <span className="text-[#233876] font-bold">Verified</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
-              <div>
+              <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dept Attainment</span>
-                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.deptAttainment}</div>
+                <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+                  <BarChart4 className="w-4 h-4" />
+                </span>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-slate-500 font-bold">Target 80%</span>
-                <span className="text-emerald-700 font-black">{activeDept.metrics.targetMet}</span>
+              <div className="mt-3">
+                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.deptAttainment}</div>
+                <div className="text-xs text-emerald-700 font-bold mt-1 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{activeDept.metrics.targetMet} (&gt; 80% Target)</span>
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">NBA Target: 80.0%</span>
+                <span className="text-emerald-700 font-black">+1.7% Margin</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between col-span-2 lg:col-span-1 hover:border-slate-300 transition">
-              <div>
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CQI Alerts</span>
-                <div className="text-2xl font-black text-amber-600 mt-2">{activeDept.metrics.cqiGaps}</div>
+            {/* Tile 3: CO-PO Matrix Compliance */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">NBA SAR Criterion 3</span>
+                <span className="p-2 rounded-xl bg-orange-50 text-[#F15A24]">
+                  <PieChart className="w-4 h-4" />
+                </span>
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-amber-700 font-bold truncate">{activeDept.metrics.cqiDetail}</span>
-                <span className="text-slate-500 font-bold">Review</span>
+              <div className="mt-3">
+                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.matrixStatus}</div>
+                <div className="text-xs text-slate-500 font-medium mt-1">
+                  12 POs &amp; 2 PSOs Fully Mapped
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-semibold">{activeDept.metrics.totalCredits}</span>
+                <span className="text-[#233876] font-bold bg-blue-50 px-2 py-0.5 rounded-md">Tier-I Verified</span>
+              </div>
+            </div>
+
+            {/* Tile 4: Continuous Quality Improvement (CQI) Alerts */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CQI Remediation Alerts</span>
+                <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
+                  <AlertTriangle className="w-4 h-4" />
+                </span>
+              </div>
+              <div className="mt-3">
+                <div className="text-3xl font-black text-amber-600">{activeDept.metrics.cqiGaps}</div>
+                <div className="text-xs text-slate-600 font-medium mt-1 truncate" title={activeDept.metrics.cqiDetail}>
+                  {activeDept.metrics.cqiDetail}
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">Remedial Action</span>
+                <button
+                  onClick={() => setIsDirectiveModalOpen(true)}
+                  className="text-[#F15A24] font-bold hover:underline cursor-pointer"
+                >
+                  Issue Directive &rarr;
+                </button>
               </div>
             </div>
 
           </div>
 
-          {/* SUB-TABS: FACULTIES ROSTER VS COURSE ATTAINMENT LEDGER */}
-          <div className="flex items-center gap-4 border-b border-slate-200 pb-1">
+          {/* ======================================================== */}
+          {/* 6. HOD WORKSPACE 4-TAB NAVIGATION BAR                    */}
+          {/* ======================================================== */}
+          <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto scrollbar-none pb-1">
+            
+            {/* Tab 1: Faculty Roster */}
             <button
               onClick={() => setHodTab('faculties')}
-              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition cursor-pointer ${
+              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'faculties'
                   ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
               <Users className={`w-4 h-4 ${hodTab === 'faculties' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>Faculties Teaching &amp; Student CO Attainment Roster</span>
+              <span>Faculties Teaching &amp; Student CO Roster</span>
               <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                 hodTab === 'faculties'
                   ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
                   : 'bg-slate-100 text-slate-600'
               }`}>
-                {activeDept.faculties.length} Faculty Members
+                {activeDept.faculties.length} Faculty
               </span>
             </button>
 
+            {/* Tab 2: Course Attainment Ledger */}
             <button
               onClick={() => setHodTab('courses')}
-              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition cursor-pointer ${
+              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'courses'
                   ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
               <BookOpen className={`w-4 h-4 ${hodTab === 'courses' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>Course Outcome Attainment &amp; CQI Analysis Ledger</span>
+              <span>Course Outcome Attainment &amp; CQI Ledger</span>
               <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                 hodTab === 'courses'
                   ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
@@ -1723,45 +1816,102 @@ export default function HodDashboardPage() {
                 {activeDept.courses.length} Courses
               </span>
             </button>
+
+            {/* Tab 3: At-Risk Students Watchlist */}
+            <button
+              onClick={() => setHodTab('at_risk')}
+              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+                hodTab === 'at_risk'
+                  ? 'border-[#F15A24] text-[#F15A24]'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <AlertTriangle className={`w-4 h-4 ${hodTab === 'at_risk' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+              <span>At-Risk Students &amp; Early Intervention</span>
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                {atRiskStudents.length} Flagged
+              </span>
+            </button>
+
+            {/* Tab 4: NBA Criterion 3 Compliance Matrix */}
+            <button
+              onClick={() => setHodTab('nba_matrix')}
+              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+                hodTab === 'nba_matrix'
+                  ? 'border-[#F15A24] text-[#F15A24]'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Award className={`w-4 h-4 ${hodTab === 'nba_matrix' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+              <span>NBA SAR Criterion 3 Compliance</span>
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#233876] border border-blue-200">
+                Tier-I
+              </span>
+            </button>
+
           </div>
 
           {/* ======================================================== */}
-          {/* TAB 1: FACULTIES SECTION (TEACHERS, SECTIONS, COs, SCORES) */}
+          {/* TAB 1: FACULTIES TEACHING & SECTION ALLOCATION ROSTER   */}
           {/* ======================================================== */}
           {hodTab === 'faculties' && (
             <div className="space-y-6">
               
-              {/* Context Guidance Card */}
+              {/* Context Guidance Card & Controls */}
               <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-[10px] font-black tracking-wider uppercase">
-                      HOD Oversight Matrix
+                      HOD Supervisory Ledger
                     </span>
                     <span className="text-xs font-extrabold text-slate-900">
-                      {activeDept.name} • Faculty Supervisory Ledger
+                      {activeDept.name} • Faculty Section Teaching Assignments
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 max-w-3xl">
-                    Below is the live roster of all professors and lecturers reporting to <strong className="text-slate-800">{activeDept.hodName}</strong>. Inspect which sections each teacher handles, exact counts and percentages of students attaining course outcomes, and multi-component appraisal scores.
+                    Live roster of faculty members reporting to <strong className="text-slate-800">{activeDept.hodName}</strong>. Inspect which sections each instructor handles, student counts attaining $\ge 60\%$ Course Outcomes, and performance appraisal ratings.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0 text-xs">
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 shadow-2xs">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <span>Target Met (≥ 80%)</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-amber-700 shadow-2xs">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                    <span>CQI Gap Action</span>
-                  </div>
+                {/* Filter Pills */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+                  <span className="text-[11px] font-bold text-slate-400">Filter:</span>
+                  <button
+                    onClick={() => setFacultyFilter('ALL')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
+                      facultyFilter === 'ALL'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    All ({activeDept.faculties.length})
+                  </button>
+                  <button
+                    onClick={() => setFacultyFilter('MET')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
+                      facultyFilter === 'MET'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-emerald-800 border-slate-200 hover:bg-emerald-50'
+                    }`}
+                  >
+                    Target Met (≥80%)
+                  </button>
+                  <button
+                    onClick={() => setFacultyFilter('GAP')}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
+                      facultyFilter === 'GAP'
+                        ? 'bg-amber-600 text-white border-amber-600'
+                        : 'bg-white text-amber-800 border-slate-200 hover:bg-amber-50'
+                    }`}
+                  >
+                    CQI Action Alert
+                  </button>
                 </div>
               </div>
 
               {/* FACULTY CARDS LIST */}
               <div className="space-y-6">
-                {activeDept.faculties.map((faculty) => (
+                {filteredFaculties.map((faculty) => (
                   <div 
                     key={faculty.id}
                     className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6 transition hover:border-slate-300"
@@ -1892,12 +2042,13 @@ export default function HodDashboardPage() {
                                   </div>
                                 </div>
 
-                                {/* Right: Class CO Attainment Rate Pill */}
-                                <div className="flex flex-wrap items-center gap-2">
+                                {/* Right: Class CO Attainment Rate Pill & Directive Trigger */}
+                                <div className="flex flex-wrap items-center gap-2.5">
                                   <div className="text-right">
                                     <div className="text-xs font-bold text-slate-400">Class Average</div>
                                     <div className="text-sm font-black text-slate-900">{cls.classAvgScore}%</div>
                                   </div>
+                                  
                                   <span className={`px-2.5 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
                                     cls.status === 'MET'
                                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -1910,6 +2061,16 @@ export default function HodDashboardPage() {
                                     )}
                                     <span>{cls.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP'}</span>
                                   </span>
+
+                                  {cls.status === 'GAP' && (
+                                    <button
+                                      onClick={() => handleOpenDirectiveFor(cls.courseCode, cls.section, faculty.name)}
+                                      className="px-2.5 py-1 rounded-xl bg-[#F15A24] text-white text-xs font-bold hover:bg-[#D94F1E] transition shadow-xs cursor-pointer flex items-center gap-1"
+                                    >
+                                      <Send className="w-3 h-3" />
+                                      <span>Issue Directive</span>
+                                    </button>
+                                  )}
                                 </div>
 
                               </div>
@@ -1949,7 +2110,7 @@ export default function HodDashboardPage() {
                                   {isExpanded ? (
                                     <>
                                       <ChevronUp className="w-3.5 h-3.5 text-[#F15A24]" />
-                                      <span>Hide Detailed CO1-CO5 Student Counts</span>
+                                      <span>Hide Detailed CO1-CO4 Student Counts</span>
                                     </>
                                   ) : (
                                     <>
@@ -1960,7 +2121,7 @@ export default function HodDashboardPage() {
                                 </button>
 
                                 <span className="text-[11px] font-semibold text-slate-400 italic">
-                                  {cls.remarks.includes('CQI GAP') ? '⚠️ Action Required' : '✓ Normal'}
+                                  {cls.remarks.includes('CQI') ? '⚠️ Action Mandated' : '✓ Normal CIE Performance'}
                                 </span>
                               </div>
 
@@ -2066,14 +2227,38 @@ export default function HodDashboardPage() {
                   </p>
                 </div>
 
+                {/* Course Filters */}
                 <div className="flex items-center gap-2">
-                  <Link
-                    href="/co-attainment"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+                  <button
+                    onClick={() => setCourseFilter('ALL')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      courseFilter === 'ALL'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
                   >
-                    <BarChart4 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Full Attainment Engine</span>
-                  </Link>
+                    All Courses ({activeDept.courses.length})
+                  </button>
+                  <button
+                    onClick={() => setCourseFilter('MET')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      courseFilter === 'MET'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                    }`}
+                  >
+                    Met Target (4)
+                  </button>
+                  <button
+                    onClick={() => setCourseFilter('GAP')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      courseFilter === 'GAP'
+                        ? 'bg-amber-600 text-white border-amber-600'
+                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                    }`}
+                  >
+                    CQI Gaps (1)
+                  </button>
                 </div>
               </div>
 
@@ -2089,10 +2274,11 @@ export default function HodDashboardPage() {
                       <th className="py-3 px-4">NBA Benchmark</th>
                       <th className="py-3 px-4">Status</th>
                       <th className="py-3 px-4">CQI Improvement Action</th>
+                      <th className="py-3 px-4 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {courseAttainmentList.map((item) => (
+                    {filteredCourses.map((item) => (
                       <tr key={item.code} className="hover:bg-slate-50 transition">
                         <td className="py-3.5 px-4 font-bold text-slate-900">
                           <div className="font-extrabold">{item.code}</div>
@@ -2133,6 +2319,25 @@ export default function HodDashboardPage() {
                         <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
                           {item.cqi}
                         </td>
+                        <td className="py-3.5 px-4 text-right">
+                          {item.status === 'GAP' ? (
+                            <button
+                              onClick={() => handleOpenDirectiveFor(item.code, 'Section D', item.faculty)}
+                              className="px-2.5 py-1 rounded-lg bg-[#F15A24] text-white font-bold text-[11px] hover:bg-[#D94F1E] shadow-xs cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <Send className="w-3 h-3" />
+                              <span>Remediate</span>
+                            </button>
+                          ) : (
+                            <Link
+                              href="/co-attainment"
+                              className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px] hover:bg-slate-200 cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <span>Inspect</span>
+                              <ChevronRight className="w-3 h-3" />
+                            </Link>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -2142,6 +2347,404 @@ export default function HodDashboardPage() {
             </div>
           )}
 
+          {/* ======================================================== */}
+          {/* TAB 3: AT-RISK STUDENTS & EARLY INTERVENTION WATCHLIST    */}
+          {/* ======================================================== */}
+          {hodTab === 'at_risk' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 mb-1">
+                    <AlertTriangle className="w-3 h-3 text-amber-600" />
+                    <span>Early Academic Warning System</span>
+                  </div>
+                  <h2 className="text-base font-black text-slate-900">
+                    Under-Performing &amp; At-Risk Student Cohort Watchlist
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Students currently scoring below the 60% Course Outcome threshold in continuous internal evaluation (CIA) or with attendance below 75%.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setAtRiskStudents(prev => prev.map(s => ({ ...s, remedialStatus: 'CLINIC_SCHEDULED' })));
+                      showToast('Remedial problem clinics scheduled for all 3 flagged students.');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Schedule Mass Problem Clinic</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
+                      <th className="py-3 px-4">Student Name &amp; UID</th>
+                      <th className="py-3 px-4">Section</th>
+                      <th className="py-3 px-4">Course &amp; Lagging Outcome</th>
+                      <th className="py-3 px-4">CIA Raw Score</th>
+                      <th className="py-3 px-4">Attendance</th>
+                      <th className="py-3 px-4">Remedial Status</th>
+                      <th className="py-3 px-4 text-right">HOD Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {atRiskStudents.map((student) => (
+                      <tr key={student.id} className="hover:bg-slate-50 transition">
+                        <td className="py-3.5 px-4 font-bold text-slate-900">
+                          <div className="font-extrabold">{student.name}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">UID: {student.uid}</div>
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-slate-700">{student.section}</td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-bold text-slate-800">{student.courseCode} — {student.courseName}</div>
+                          <div className="text-[10px] text-amber-700 font-bold">{student.laggingCo}</div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-black text-rose-700">{student.currentMarks} / {student.totalMarks}</div>
+                          <div className="text-[10px] text-slate-400">({((student.currentMarks/student.totalMarks)*100).toFixed(1)}% - Target ≥ 60%)</div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className={`px-2 py-0.5 rounded font-black text-[11px] ${
+                            student.attendancePercent < 75
+                              ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                              : 'bg-slate-100 text-slate-700'
+                          }`}>
+                            {student.attendancePercent}%
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                            student.remedialStatus === 'CLINIC_SCHEDULED'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          }`}>
+                            {student.remedialStatus === 'CLINIC_SCHEDULED' ? (
+                              <>
+                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                Problem Clinic Dispatched
+                              </>
+                            ) : (
+                              <>
+                                <Clock className="w-3 h-3 text-amber-600" />
+                                Action Pending
+                              </>
+                            )}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => {
+                              setAtRiskStudents(prev => prev.map(s => s.id === student.id ? { ...s, remedialStatus: 'CLINIC_SCHEDULED' } : s));
+                              showToast(`Remedial clinic assigned for ${student.name} (${student.uid}).`);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition cursor-pointer shadow-2xs"
+                          >
+                            Assign Clinic
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB 4: NBA SAR CRITERION 3 COMPLIANCE MATRIX             */}
+          {/* ======================================================== */}
+          {hodTab === 'nba_matrix' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-[10px] font-bold border border-blue-200 mb-1">
+                    <ShieldCheck className="w-3 h-3 text-[#233876]" />
+                    <span>Washington Accord NBA Tier-I Self Assessment Report</span>
+                  </div>
+                  <h2 className="text-base font-black text-slate-900">
+                    Criterion 3: Course Outcomes &amp; Program Outcomes Compliance
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Executive summary of program outcomes attainment and continuous improvement records ready for external peer inspection.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleExportSarDossier}
+                    className="px-3.5 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Official SAR Dossier</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 3 Sub-Criterion Breakdown Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.1</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">100% Compliant</span>
+                  </div>
+                  <div className="text-sm font-black text-slate-900">Course Outcomes &amp; Correlation to POs/PSOs</div>
+                  <p className="text-[11px] text-slate-500">
+                    All 5 curriculum course syllabi define 4 to 5 measurable COs mapped to PO1-PO12 using 3-level Bloom rubrics.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.2</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">81.7% Avg Attainment</span>
+                  </div>
+                  <div className="text-sm font-black text-slate-900">Attainment of Course Outcomes</div>
+                  <p className="text-[11px] text-slate-500">
+                    Calculated using 80% Direct CIE/SEE marks and 20% indirect student exit feedback against the 80.0% benchmark.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.3</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-blue-100 text-[#233876]">Grade A Ready</span>
+                  </div>
+                  <div className="text-sm font-black text-slate-900">Attainment of Program Outcomes</div>
+                  <p className="text-[11px] text-slate-500">
+                    All 12 POs and 2 PSOs have verified matrix weights, with 13 out of 14 outcomes meeting the target threshold.
+                  </p>
+                </div>
+              </div>
+
+              {/* Audit Signoff Block */}
+              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                <div>
+                  <div className="font-black text-slate-900">Official Institutional Verification Authority:</div>
+                  <div className="text-slate-500 mt-0.5">
+                    {activeDept.hodName} • {activeDept.hodTitle}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300">
+                    ✓ Verified for NBA External Evaluation
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 7. MODAL: LOCK DEPARTMENT ATTAINMENT SNAPSHOT                */}
+      {/* ============================================================ */}
+      {isLockModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#233876]" />
+                <h3 className="text-base font-black text-slate-900">
+                  {isLocked ? 'NBA Attainment Snapshot Locked' : 'Lock Department Attainment Snapshot'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsLockModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-600">
+              <p>
+                Locking freezes the continuous internal evaluation (CIE) ledger and Course Outcome (CO) attainment scores for <strong>{activeDept.name} (AY 2026-27 Spring Semester)</strong>.
+              </p>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Department:</span>
+                  <span className="font-bold text-slate-900">{activeDept.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Total Enrolled Cohort:</span>
+                  <span className="font-bold text-slate-900">{activeDept.metrics.cohort} ({activeDept.metrics.sections})</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Average Attainment:</span>
+                  <span className="font-bold text-emerald-700">{activeDept.metrics.deptAttainment}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Verification Authority:</span>
+                  <span className="font-bold text-slate-900">{activeDept.hodName}</span>
+                </div>
+                <div className="flex justify-between pt-1 border-t border-slate-200 font-mono text-[11px]">
+                  <span className="text-slate-400">Audit Cryptographic Seal:</span>
+                  <span className="text-slate-700 font-bold">SHA256:7f9b8c2e...LPU</span>
+                </div>
+              </div>
+
+              {isLocked ? (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
+                  ✓ Snapshot locked on {lockTimestamp}. All grade changes now require Dean of Academic Affairs authorization.
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                  ⚠️ Note: After locking, faculty grade edits for this term will be sealed and external NBA peer evaluators will read this exact record.
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                onClick={() => setIsLockModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Close
+              </button>
+              {!isLocked && (
+                <button
+                  onClick={handleConfirmLock}
+                  disabled={isProcessingLock}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {isProcessingLock ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Locking Ledger...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Confirm &amp; Lock Snapshot</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 8. MODAL: ISSUE CQI REMEDIAL DIRECTIVE                       */}
+      {/* ============================================================ */}
+      {isDirectiveModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Send className="w-5 h-5 text-[#F15A24]" />
+                <h3 className="text-base font-black text-slate-900">
+                  Issue Continuous Quality Improvement (CQI) Directive
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsDirectiveModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 text-xs">
+              <p className="text-slate-500">
+                Mandate targeted remedial action for course sections identified with Course Outcome (CO) attainment gaps.
+              </p>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Target Course &amp; Section:</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={directiveCourse}
+                    onChange={(e) => setDirectiveCourse(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
+                    placeholder="Course (e.g. CS303)"
+                  />
+                  <input
+                    type="text"
+                    value={directiveSection}
+                    onChange={(e) => setDirectiveSection(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
+                    placeholder="Section (e.g. Section D)"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Instructor In-Charge:</label>
+                <input
+                  type="text"
+                  value={directiveFaculty}
+                  onChange={(e) => setDirectiveFaculty(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
+                  placeholder="Faculty Name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Mandated Remedial Action Type:</label>
+                <select
+                  value={directiveActionType}
+                  onChange={(e) => setDirectiveActionType(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
+                >
+                  <option value="6-Hour Remedial Problem Clinic">6-Hour Remedial Problem Clinic</option>
+                  <option value="Doubt Clearing Tutorial Sessions">Doubt Clearing Tutorial Sessions</option>
+                  <option value="Supplementary Re-assessment Quiz">Supplementary Re-assessment Quiz</option>
+                  <option value="Faculty 1-on-1 Mentorship Session">Faculty 1-on-1 Mentorship Session</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">HOD Specific Instructions &amp; Timeline:</label>
+                <textarea
+                  rows={3}
+                  value={directiveNotes}
+                  onChange={(e) => setDirectiveNotes(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium focus:bg-white focus:outline-none text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                onClick={() => setIsDirectiveModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDispatchDirective}
+                disabled={isDispatchingDirective}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              >
+                {isDispatchingDirective ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Dispatching...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Dispatch Directive to Faculty</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

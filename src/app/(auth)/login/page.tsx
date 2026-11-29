@@ -33,9 +33,18 @@ const panelPresets = {
   'Auditor Panel': { id: 'auditor', pass: 'Auditor@123', name: 'External Academic Auditor' }
 } as const;
 
+const campusOptions = [
+  'Main Campus (Phagwara)',
+  'HeadOffice',
+  'Camp Office',
+  'Distance Education'
+] as const;
+
 type PanelType = keyof typeof panelPresets;
+type CampusType = typeof campusOptions[number];
 
 export default function LoginPage() {
+  const [selectedCampus, setSelectedCampus] = useState<CampusType>('Main Campus (Phagwara)');
   const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
   const [userId, setUserId] = useState('hod');
   const [password, setPassword] = useState('Hod@123');
@@ -350,31 +359,67 @@ export default function LoginPage() {
           {/* ======================================================== */}
           <div className="bg-white rounded-[32px] p-7 sm:p-9 shadow-[0_20px_50px_rgba(35,56,118,0.06),0_1px_3px_rgba(0,0,0,0.03)] border border-slate-200/80 space-y-5">
             
-            {/* Header: "Log in" + Panel Selector Dropdown */}
-            <div className="flex items-center justify-between pb-1">
+            {/* Header: "Log in" + Exact UMS Campus Selector matching Official Portal */}
+            <div className="flex items-center justify-between pb-1 gap-2">
               <div>
-                <h2 className="text-[26px] font-medium text-slate-800 tracking-tight leading-none">
+                <h2 className="text-[26px] font-bold text-slate-800 tracking-tight leading-none">
                   Log in
                 </h2>
-                <span className="text-[11px] font-bold tracking-wide text-[#F15A24] block mt-1.5">
-                  {panelPresets[selectedPanel].name}
+                <span className="text-[11px] font-medium text-slate-500 block mt-1">
+                  UMS Authentication Gateway
                 </span>
               </div>
 
-              {/* Panel Selector Pill Dropdown (HOD, Faculty, Admin, etc.) */}
+              {/* Exact UMS Campus Selector from Official Portal */}
               <div className="relative">
                 <select
-                  value={selectedPanel}
-                  onChange={(e) => handlePanelChange(e.target.value as PanelType)}
-                  className="appearance-none bg-[#F1F3F5] hover:bg-[#EAECEF] text-slate-800 text-xs font-bold py-2 pl-3.5 pr-8 rounded-xl border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
+                  value={selectedCampus}
+                  onChange={(e) => setSelectedCampus(e.target.value as CampusType)}
+                  className="appearance-none bg-[#EBF0F5] hover:bg-[#E2E8F0] text-slate-700 text-xs font-semibold py-2 pl-3.5 pr-8 rounded-2xl border-2 border-[#FCA5A5]/60 hover:border-[#F97316] focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer shadow-xs"
                 >
-                  <option value="HOD Panel">HOD Panel</option>
-                  <option value="Faculty Panel">Faculty Panel</option>
-                  <option value="Admin Panel">Admin Panel</option>
-                  <option value="Accreditation Panel">Accreditation Panel</option>
-                  <option value="Auditor Panel">Auditor Panel</option>
+                  {campusOptions.map((campus) => (
+                    <option key={campus} value={campus}>
+                      {campus}
+                    </option>
+                  ))}
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Outcome360 Quick Role Presets (HOD, Faculty, Admin, etc.) */}
+            <div className="pt-1 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold uppercase tracking-wider text-slate-500">
+                  Select Portal Role:
+                </span>
+                <span className="font-bold text-[#F15A24]">
+                  {panelPresets[selectedPanel].name}
+                </span>
+              </div>
+              <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
+                {(Object.keys(panelPresets) as PanelType[]).map((panel) => {
+                  const isSelected = selectedPanel === panel;
+                  const shortLabel = 
+                    panel === 'HOD Panel' ? 'HOD' :
+                    panel === 'Faculty Panel' ? 'Faculty' :
+                    panel === 'Admin Panel' ? 'Admin' :
+                    panel === 'Accreditation Panel' ? 'Accred.' : 'Auditor';
+                  return (
+                    <button
+                      key={panel}
+                      type="button"
+                      onClick={() => handlePanelChange(panel)}
+                      className={`py-1.5 text-[11px] font-bold rounded-lg transition text-center cursor-pointer ${
+                        isSelected
+                          ? 'bg-white text-[#F15A24] shadow-xs ring-1 ring-slate-200'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                      }`}
+                    >
+                      {shortLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
