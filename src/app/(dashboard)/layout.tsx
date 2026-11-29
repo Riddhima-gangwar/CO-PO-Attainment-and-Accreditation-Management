@@ -340,7 +340,7 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col font-sans selection:bg-[#FFE3D4] selection:text-[#F15A24]">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col font-sans selection:bg-[#FFE3D4] selection:text-[#F15A24] scroll-pt-28">
       
       {/* ============================================================ */}
       {/* 1. TOP STICKY HEADER & MODERN LPU UMS NAVIGATION BAR         */}

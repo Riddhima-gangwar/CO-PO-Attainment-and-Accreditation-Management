@@ -65,9 +65,9 @@ export default function HodDashboardPage() {
   const [expandedCourseCo, setExpandedCourseCo] = useState<string | null>('CS301');
 
   // Multi-Discipline / Course HOD Perspective State
-  const [selectedDiscipline, setSelectedDiscipline] = useState<'PHY' | 'CSE' | 'MTH' | 'ECE'>('PHY');
+  const [selectedDiscipline, setSelectedDiscipline] = useState<'PHY' | 'CSE' | 'MTH' | 'ECE'>('CSE');
   const [hodTab, setHodTab] = useState<'faculties' | 'courses'>('faculties');
-  const [expandedClassCo, setExpandedClassCo] = useState<string | null>('PHY101-SecA');
+  const [expandedClassCo, setExpandedClassCo] = useState<string | null>('CS301-SecA');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -775,22 +775,22 @@ export default function HodDashboardPage() {
 
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300 pb-16 font-sans">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300 pb-16 font-sans">
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0E382F] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#C5E4D4]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1E293B] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-slate-700 animate-in fade-in slide-in-from-bottom-2 duration-150">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* HEADER: HOD Department Control */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-extrabold border border-[#0E382F]/20">
-              <FolderTree className="w-3.5 h-3.5 text-[#0E382F]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#233876]/10 text-[#233876] text-xs font-extrabold border border-[#233876]/20">
+              <FolderTree className="w-3.5 h-3.5 text-[#233876]" />
               <span>{activeDept.name} • {activeDept.school}</span>
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
@@ -799,29 +799,29 @@ export default function HodDashboardPage() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
-            {activeDept.name} • Academic & Outcome Oversight
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            {activeDept.name} • Academic &amp; Outcome Oversight
           </h1>
-          <p className="text-xs sm:text-sm text-[#52665C] max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
             Head of Department portal for Lovely Professional University. Review assigned faculty teaching schedules, multi-section student Course Outcome (CO) attainment counts, continuous internal evaluation rubrics, and automated CQI remediation alerts.
           </p>
 
           {/* Quick Department / Discipline Switcher */}
           <div className="pt-2 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-black uppercase text-[#52665C] mr-1">Switch HOD Portal:</span>
+            <span className="text-[11px] font-black uppercase text-slate-400 mr-1">Switch Department:</span>
             {[
-              { code: 'PHY', label: '⚛️ Department of Physics (Dr. Rajeshwar Sharma)', active: selectedDiscipline === 'PHY' },
               { code: 'CSE', label: '💻 School of CSE (Dr. Sarah Jenkins)', active: selectedDiscipline === 'CSE' },
+              { code: 'PHY', label: '⚛️ Dept. of Physics (Dr. Rajeshwar Sharma)', active: selectedDiscipline === 'PHY' },
               { code: 'MTH', label: '📐 Dept. of Mathematics (Dr. A. Ramanujan)', active: selectedDiscipline === 'MTH' },
               { code: 'ECE', label: '⚡ Dept. of ECE (Dr. Vikram Malhotra)', active: selectedDiscipline === 'ECE' },
             ].map((dept) => (
               <button
                 key={dept.code}
                 onClick={() => setSelectedDiscipline(dept.code as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
                   dept.active
-                    ? 'bg-[#0E382F] text-white border-[#0E382F] shadow-sm'
-                    : 'bg-[#F8F9F5] hover:bg-[#E8F5EF] text-[#52665C] border-[#DCE6E0]'
+                    ? 'bg-[#233876] text-white border-[#233876] shadow-xs'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
                 {dept.label}
@@ -835,36 +835,36 @@ export default function HodDashboardPage() {
           <button
             onClick={handleLockBatch}
             disabled={isLocking}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs disabled:opacity-50 cursor-pointer"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#E5A93C]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-white" />
             <span>{isLocking ? 'Locking Snapshot...' : 'Lock Dept Attainment'}</span>
           </button>
           
           <Link
             href="/co-po-mapping"
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
           >
-            <PieChart className="w-3.5 h-3.5 text-[#0E382F]" />
+            <PieChart className="w-3.5 h-3.5 text-slate-500" />
             <span>Audit CO-PO Matrices</span>
           </Link>
         </div>
       </div>
 
       {/* UNIVERSAL SMART OMNISEARCH BAR */}
-      <div className="bg-gradient-to-r from-[#0E382F] via-[#124238] to-[#164E41] rounded-3xl p-6 sm:p-7 text-white shadow-xl space-y-4 border border-[#0A2922]">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-black text-[#E8F5EF] border border-white/15">
-              <Sparkles className="w-3 h-3 text-[#E5A93C]" />
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#F15A24]/10 text-[11px] font-bold text-[#F15A24] border border-[#F15A24]/20">
+              <Sparkles className="w-3 h-3 text-[#F15A24]" />
               <span>Universal Entity Intelligence</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-white">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900">
               Instant 360° Dossier Search
             </h2>
           </div>
-          <span className="text-xs text-[#C5E4D4] font-medium hidden sm:inline">
-            Auto-detects Student UIDs &amp; Faculty Names
+          <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+            Auto-detects Student UIDs &amp; Faculty Names in real-time
           </span>
         </div>
 
@@ -880,7 +880,7 @@ export default function HodDashboardPage() {
               onFocus={() => {
                 if (suggestions.length > 0) setShowDropdown(true);
               }}
-              className="w-full pl-11 pr-24 py-3.5 bg-white text-slate-900 placeholder-slate-400 rounded-2xl text-xs sm:text-sm font-semibold shadow-inner focus:outline-none focus:ring-2 focus:ring-[#E5A93C]"
+              className="w-full pl-11 pr-24 py-3 bg-slate-50/70 text-slate-900 placeholder-slate-400 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F15A24]/20 focus:border-[#F15A24] transition"
             />
             {isSearching ? (
               <RefreshCw className="w-4 h-4 absolute right-4 text-slate-400 animate-spin" />
@@ -891,7 +891,7 @@ export default function HodDashboardPage() {
                   setSuggestions([]);
                   setShowDropdown(false);
                 }}
-                className="absolute right-4 text-slate-400 hover:text-slate-600"
+                className="absolute right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -900,7 +900,7 @@ export default function HodDashboardPage() {
 
           {/* Typeahead Suggestions Dropdown */}
           {showDropdown && suggestions.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 text-slate-900 divide-y divide-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 text-slate-900 divide-y divide-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
               <div className="p-2.5 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>Matching Institutional Records</span>
                 <span>Select to open 360° Dossier</span>
@@ -909,11 +909,11 @@ export default function HodDashboardPage() {
                 <button
                   key={`${item.type}-${item.id}`}
                   onClick={() => handleSelectEntity(item.type, item.id)}
-                  className="w-full px-4 py-3 text-left hover:bg-[#F2F7F4] flex items-center justify-between transition cursor-pointer group"
+                  className="w-full px-4 py-3 text-left hover:bg-slate-50 flex items-center justify-between transition cursor-pointer group"
                 >
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-xl text-white ${
-                      item.type === 'STUDENT' ? 'bg-[#0E382F]' : 'bg-[#E5A93C]'
+                      item.type === 'STUDENT' ? 'bg-[#233876]' : 'bg-[#F15A24]'
                     }`}>
                       {item.type === 'STUDENT' ? (
                         <GraduationCap className="w-4 h-4" />
@@ -923,13 +923,13 @@ export default function HodDashboardPage() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-xs text-[#0E382F] group-hover:text-emerald-800">
+                        <span className="font-extrabold text-xs text-slate-900 group-hover:text-[#F15A24] transition">
                           {item.name}
                         </span>
                         <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
                           item.type === 'STUDENT'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                            : 'bg-amber-100 text-amber-900 border border-amber-200'
+                            ? 'bg-blue-50 text-[#233876] border border-blue-200'
+                            : 'bg-orange-50 text-[#F15A24] border border-orange-200'
                         }`}>
                           {item.type === 'STUDENT' ? 'STUDENT' : 'FACULTY'}
                         </span>
@@ -939,7 +939,7 @@ export default function HodDashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0E382F] transition" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#F15A24] transition" />
                 </button>
               ))}
             </div>
@@ -948,22 +948,22 @@ export default function HodDashboardPage() {
 
         {/* Quick Sample Chips for Immediate Testing */}
         <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-          <span className="text-[#C5E4D4] font-semibold text-[11px]">Quick Samples:</span>
+          <span className="text-slate-400 font-bold text-[11px]">Quick Samples:</span>
           <button
             onClick={() => handleQuickSearch('22CSE001')}
-            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
           >
             🎓 22CSE001 (Aarav Sharma)
           </button>
           <button
             onClick={() => handleQuickSearch('22CSE002')}
-            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
           >
             🎓 22CSE002 (Ananya Verma)
           </button>
           <button
             onClick={() => handleQuickSearch('David Chen')}
-            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#E8F5EF] text-[11px] font-bold border border-white/10 transition cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 transition cursor-pointer"
           >
             👨‍🏫 Prof. David Chen (Faculty)
           </button>
@@ -977,46 +977,46 @@ export default function HodDashboardPage() {
         <div className="space-y-6 animate-in fade-in duration-300">
           
           {/* Back button & Dossier header */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-5">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleClearDossier}
-                  className="p-2 rounded-xl bg-[#F8F9F5] border border-slate-200 text-[#0E382F] hover:bg-[#E8F5EF] transition cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                   title="Back to Department Courses"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-200">
-                    <GraduationCap className="w-3 h-3 text-emerald-700" />
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-[10px] font-black border border-blue-200">
+                    <GraduationCap className="w-3 h-3 text-[#233876]" />
                     <span>Active Undergraduate Student • B.Tech CSE</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#0E382F] tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     {selectedEntity.data.student.fullName}
                   </h2>
-                  <p className="text-xs text-[#52665C]">
-                    UID: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.uid}</span> • Reg No: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.registerNumber}</span> • Batch: <span className="font-bold text-[#0E382F]">{selectedEntity.data.student.batch}</span>
+                  <p className="text-xs text-slate-500">
+                    UID: <span className="font-bold text-slate-800">{selectedEntity.data.student.uid}</span> • Reg No: <span className="font-bold text-slate-800">{selectedEntity.data.student.registerNumber}</span> • Batch: <span className="font-bold text-slate-800">{selectedEntity.data.student.batch}</span>
                   </p>
                 </div>
               </div>
 
               {/* Student Highlights */}
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <div className="px-3.5 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Current CGPA</div>
-                  <div className="text-lg font-black text-[#0E382F]">
+                <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase">Current CGPA</div>
+                  <div className="text-lg font-black text-slate-900">
                     {selectedEntity.data.student.cgpa} <span className="text-xs font-semibold text-slate-400">/ 10</span>
                   </div>
                 </div>
-                <div className="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right">
                   <div className="text-[10px] font-bold text-emerald-800 uppercase">CO Attainment</div>
                   <div className="text-lg font-black text-emerald-800">
                     {selectedEntity.data.student.overallCoAttainment}
                   </div>
                 </div>
-                <div className="px-3.5 py-2 rounded-2xl bg-[#0E382F] text-white border border-[#0E382F] text-right shadow-xs">
-                  <div className="text-[10px] font-black text-[#E5A93C] uppercase tracking-wide">PO Attainment %</div>
+                <div className="px-3.5 py-2 rounded-xl bg-[#233876] text-white border border-[#233876] text-right shadow-xs">
+                  <div className="text-[10px] font-black text-orange-200 uppercase tracking-wide">PO Attainment %</div>
                   <div className="text-lg font-black text-white flex items-center justify-end gap-1.5">
                     <span>{selectedEntity.data.student.poAttainmentPercentage || '92.9%'}</span>
                     <span className="text-[10px] font-semibold text-emerald-300">
@@ -1028,13 +1028,13 @@ export default function HodDashboardPage() {
             </div>
 
             {/* STUDENT VIEW MODE SUB-TABS */}
-            <div className="flex items-center gap-3 border-b border-[#EEF3F0] pb-3">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <button
                 onClick={() => setStudentViewTab('courses')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   studentViewTab === 'courses'
-                    ? 'bg-[#0E382F] text-white shadow-xs'
-                    : 'text-[#52665C] hover:bg-[#F8F9F5] hover:text-[#0E382F]'
+                    ? 'bg-[#F15A24] text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -1044,8 +1044,8 @@ export default function HodDashboardPage() {
                 onClick={() => setStudentViewTab('pos')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   studentViewTab === 'pos'
-                    ? 'bg-[#0E382F] text-white shadow-xs'
-                    : 'text-[#52665C] hover:bg-[#F8F9F5] hover:text-[#0E382F]'
+                    ? 'bg-[#F15A24] text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 <Award className="w-3.5 h-3.5" />
@@ -1064,12 +1064,12 @@ export default function HodDashboardPage() {
                       onClick={() => setActiveStudentSem(semGroup.semester)}
                       className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer flex items-center gap-2 ${
                         activeStudentSem === semGroup.semester
-                          ? 'bg-[#0E382F] text-white shadow-xs'
-                          : 'bg-[#F8F9F5] text-slate-600 hover:bg-[#E8F5EF] hover:text-[#0E382F]'
+                          ? 'bg-[#233876] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       <span>Semester {semGroup.semester}</span>
-                      <span className="text-[10px] font-normal opacity-80">({semGroup.academicYear || 'AY 2024-25'})</span>
+                      <span className="text-[10px] font-normal opacity-80">({semGroup.academicYear || 'AY 2026-27'})</span>
                       {semGroup.sgpa && (
                         <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-white/20">
                           SGPA: {semGroup.sgpa}
@@ -1087,7 +1087,7 @@ export default function HodDashboardPage() {
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                           <thead>
-                            <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                            <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
                               <th className="py-3 px-4">Course &amp; Title</th>
                               <th className="py-3 px-4">Instructor &amp; Sec</th>
                               <th className="py-3 px-4">IA-1 (30)</th>
@@ -1099,16 +1099,16 @@ export default function HodDashboardPage() {
                               <th className="py-3 px-4 text-right">Details</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#EEF3F0]">
+                          <tbody className="divide-y divide-slate-100">
                             {semGroup.courses.map((course: any) => {
                               const isExpanded = expandedCourseCo === course.courseCode;
 
                               return (
                                 <React.Fragment key={course.courseCode}>
-                                  <tr className="hover:bg-[#FAFBF9] transition">
-                                    <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                                  <tr className="hover:bg-slate-50 transition">
+                                    <td className="py-3.5 px-4 font-bold text-slate-900">
                                       <div className="font-extrabold">{course.courseCode}</div>
-                                      <div className="text-[10px] text-[#52665C] font-semibold">{course.courseName}</div>
+                                      <div className="text-[10px] text-slate-500 font-semibold">{course.courseName}</div>
                                     </td>
                                     <td className="py-3.5 px-4">
                                       <div className="font-semibold text-slate-800">{course.instructor}</div>
@@ -1119,13 +1119,13 @@ export default function HodDashboardPage() {
                                     <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.cas}</td>
                                     <td className="py-3.5 px-4 font-semibold text-slate-700">{course.marks.see}</td>
                                     <td className="py-3.5 px-4">
-                                      <div className="font-black text-[#0E382F]">{course.marks.percentage}%</div>
+                                      <div className="font-black text-slate-900">{course.marks.percentage}%</div>
                                       <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
                                         Grade {course.marks.grade}
                                       </span>
                                     </td>
                                     <td className="py-3.5 px-4">
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15">
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                         {course.coSummary}
                                       </span>
@@ -1133,7 +1133,7 @@ export default function HodDashboardPage() {
                                     <td className="py-3.5 px-4 text-right">
                                       <button
                                         onClick={() => setExpandedCourseCo(isExpanded ? null : course.courseCode)}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#0E382F] hover:bg-[#E8F5EF] rounded-lg transition cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#F15A24] hover:bg-orange-50 rounded-lg transition cursor-pointer"
                                       >
                                         <span>{isExpanded ? 'Hide COs' : 'View Full COs'}</span>
                                         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
@@ -1143,12 +1143,12 @@ export default function HodDashboardPage() {
 
                                   {/* EXPANDABLE FULL COURSE OUTCOMES DESCRIPTIONS LEDGER */}
                                   {isExpanded && (
-                                    <tr className="bg-[#F8F9F5]">
-                                      <td colSpan={9} className="p-4 sm:p-5 border-t border-[#EEF3F0]">
+                                    <tr className="bg-slate-50/70">
+                                      <td colSpan={9} className="p-4 sm:p-5 border-t border-slate-100">
                                         <div className="space-y-3">
                                           <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                              <span className="font-black text-xs text-[#0E382F] uppercase tracking-wider">
+                                              <span className="font-black text-xs text-slate-900 uppercase tracking-wider">
                                                 {course.courseCode} Course Outcomes Mastery &amp; Bloom's Taxonomy Breakdown
                                               </span>
                                               <span className="text-[10px] text-slate-500 font-semibold">
@@ -1240,15 +1240,15 @@ export default function HodDashboardPage() {
                 {/* PO Overall Attainment KPI Cards */}
                 {selectedEntity.data.programOutcomes?.summary && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-2xl bg-[#F8F9F5] border border-slate-200">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase">Outcomes Evaluated</span>
-                      <div className="text-xl font-black text-[#0E382F] mt-1">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase">Outcomes Evaluated</span>
+                      <div className="text-xl font-black text-slate-900 mt-1">
                         {selectedEntity.data.programOutcomes.summary.total} (12 POs + 2 PSOs)
                       </div>
                       <span className="text-[10px] text-slate-500">NBA Washington Accord Standard</span>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
                       <span className="text-[10px] font-bold text-emerald-800 uppercase">PO Attainment Rate</span>
                       <div className="text-2xl font-black text-emerald-800 mt-1 flex items-baseline gap-1.5">
                         <span>{selectedEntity.data.programOutcomes.summary.percentageAttained}%</span>
@@ -1264,9 +1264,9 @@ export default function HodDashboardPage() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#F8F9F5] border border-slate-200">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase">Average Outcome Score</span>
-                      <div className="text-2xl font-black text-[#0E382F] mt-1 flex items-baseline gap-1.5">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase">Average Outcome Score</span>
+                      <div className="text-2xl font-black text-slate-900 mt-1 flex items-baseline gap-1.5">
                         <span>{((selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100).toFixed(1)}%</span>
                         <span className="text-xs font-semibold text-slate-400">
                           ({selectedEntity.data.programOutcomes.summary.averageScore} / 3.0)
@@ -1274,13 +1274,13 @@ export default function HodDashboardPage() {
                       </div>
                       <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2.5 overflow-hidden">
                         <div 
-                          className="bg-[#0E382F] h-full rounded-full transition-all" 
+                          className="bg-[#233876] h-full rounded-full transition-all" 
                           style={{ width: `${(selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
                       <span className="text-[10px] font-bold text-amber-800 uppercase">Pending Gaps / CQI</span>
                       <div className="text-xl font-black text-amber-800 mt-1">
                         {selectedEntity.data.programOutcomes.summary.gaps} Outcome
@@ -1291,10 +1291,10 @@ export default function HodDashboardPage() {
                 )}
 
                 {/* Visual Color Legend for Course Benchmark Attainment */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F9F5] border border-[#E4ECE7]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-[#E5A93C]" />
-                    <span className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
+                    <Award className="w-4 h-4 text-[#F15A24]" />
+                    <span className="text-xs font-black text-slate-900 uppercase tracking-wider">
                       Curriculum Course Mapping &amp; Student Attainment Status
                     </span>
                   </div>
@@ -1315,7 +1315,7 @@ export default function HodDashboardPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                      <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
                         <th className="py-3 px-4">Program Outcome &amp; Title</th>
                         <th className="py-3 px-4">Sem 1 Contrib</th>
                         <th className="py-3 px-4">Sem 2 Contrib</th>
@@ -1325,17 +1325,17 @@ export default function HodDashboardPage() {
                         <th className="py-3 px-4">Contributing Curriculum Courses</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF3F0]">
+                    <tbody className="divide-y divide-slate-100">
                       {selectedEntity.data.programOutcomes?.outcomes?.map((po: any) => (
-                        <tr key={po.code} className="hover:bg-[#FAFBF9] transition">
+                        <tr key={po.code} className="hover:bg-slate-50 transition">
                           <td className="py-3.5 px-4 max-w-sm">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded font-black text-[11px] bg-[#0E382F] text-white">
+                              <span className="px-2 py-0.5 rounded font-black text-[11px] bg-[#233876] text-white">
                                 {po.code}
                               </span>
-                              <span className="font-extrabold text-[#0E382F]">{po.title}</span>
+                              <span className="font-extrabold text-slate-900">{po.title}</span>
                             </div>
-                            <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                               {po.description}
                             </p>
                           </td>
@@ -1441,39 +1441,39 @@ export default function HodDashboardPage() {
         <div className="space-y-6 animate-in fade-in duration-300">
           
           {/* Back button & Faculty Header */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-5">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-4">
                 <button
                   onClick={handleClearDossier}
-                  className="p-2 rounded-xl bg-[#F8F9F5] border border-slate-200 text-[#0E382F] hover:bg-[#E8F5EF] transition cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                   title="Back to Department Courses"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black border border-amber-200">
-                    <UserCheck className="w-3 h-3 text-amber-800" />
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-orange-50 text-[#F15A24] text-[10px] font-black border border-orange-200">
+                    <UserCheck className="w-3 h-3 text-[#F15A24]" />
                     <span>{selectedEntity.data.faculty.designation}</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#0E382F] tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     {selectedEntity.data.faculty.fullName}
                   </h2>
-                  <p className="text-xs text-[#52665C]">
-                    Email: <span className="font-bold text-[#0E382F]">{selectedEntity.data.faculty.email}</span> • Dept: <span className="font-bold text-[#0E382F]">{selectedEntity.data.faculty.department}</span>
+                  <p className="text-xs text-slate-500">
+                    Email: <span className="font-bold text-slate-800">{selectedEntity.data.faculty.email}</span> • Dept: <span className="font-bold text-slate-800">{selectedEntity.data.faculty.department}</span>
                   </p>
                 </div>
               </div>
 
               {/* Faculty Key Metrics */}
               <div className="flex items-center gap-3">
-                <div className="px-4 py-2 rounded-2xl bg-[#F8F9F5] border border-slate-200 text-right">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Active Sections</div>
-                  <div className="text-lg font-black text-[#0E382F]">
+                <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase">Active Sections</div>
+                  <div className="text-lg font-black text-slate-900">
                     {selectedEntity.data.faculty.activeCoursesCount} Sections
                   </div>
                 </div>
-                <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-right">
+                <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right">
                   <div className="text-[10px] font-bold text-emerald-800 uppercase">Course Attainment</div>
                   <div className="text-lg font-black text-emerald-800">
                     {selectedEntity.data.faculty.combinedCourseAttainment}
@@ -1484,33 +1484,33 @@ export default function HodDashboardPage() {
 
             {/* MULTI-SECTION COMBINED PERFORMANCE HIGHLIGHT CARD */}
             {selectedEntity.data.multiSectionSummary && (
-              <div className="p-5 rounded-2xl bg-[#E8F5EF]/60 border border-[#C5E4D4] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-black text-[#0E382F] uppercase tracking-wider">
+                    <span className="text-[11px] font-black text-[#233876] uppercase tracking-wider">
                       Multi-Section Aggregated Teaching Load
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-700 text-white">
                       Benchmark Met
                     </span>
                   </div>
-                  <div className="text-sm font-extrabold text-[#0E382F]">
+                  <div className="text-sm font-extrabold text-slate-900">
                     {selectedEntity.data.multiSectionSummary.courseCode} — {selectedEntity.data.multiSectionSummary.courseName}
                   </div>
-                  <div className="text-xs text-[#52665C]">
-                    Sections Taught: <span className="font-bold text-[#0E382F]">{selectedEntity.data.multiSectionSummary.sectionsTaught.join(' & ')}</span> • Total Cohort: <span className="font-bold text-[#0E382F]">{selectedEntity.data.multiSectionSummary.totalStudents} Students</span>
+                  <div className="text-xs text-slate-600">
+                    Sections Taught: <span className="font-bold text-slate-900">{selectedEntity.data.multiSectionSummary.sectionsTaught.join(' & ')}</span> • Total Cohort: <span className="font-bold text-slate-900">{selectedEntity.data.multiSectionSummary.totalStudents} Students</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Combined Score</div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase">Combined Score</div>
                     <div className="text-2xl font-black text-emerald-800">
                       {selectedEntity.data.multiSectionSummary.combinedAttainmentScore}%
                     </div>
                   </div>
-                  <div className="text-right border-l border-emerald-200 pl-4">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Target</div>
+                  <div className="text-right border-l border-blue-200 pl-4">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase">Target</div>
                     <div className="text-2xl font-black text-slate-600">
                       {selectedEntity.data.multiSectionSummary.nbaBenchmark}%
                     </div>
@@ -1521,17 +1521,17 @@ export default function HodDashboardPage() {
 
             {/* SECTION-BY-SECTION CURRENT OFFERINGS */}
             <div className="space-y-3 pt-2">
-              <h3 className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
-                Current Term Offerings (AY 2024–2025 • Odd Semester)
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                Current Term Offerings (AY 2026–2027 • Spring Semester)
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {selectedEntity.data.currentOfferings?.map((offering: any) => (
                   <div
                     key={offering.offeringId}
-                    className="p-4 rounded-2xl bg-[#F8F9F5] border border-slate-200 space-y-3"
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="font-black text-xs text-[#0E382F]">
+                      <div className="font-black text-xs text-slate-900">
                         {offering.courseCode} • {offering.section}
                       </div>
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1561,20 +1561,20 @@ export default function HodDashboardPage() {
             </div>
 
             {/* HISTORICAL TEACHING PORTFOLIO TABLE */}
-            <div className="space-y-3 pt-4 border-t border-[#EEF3F0]">
+            <div className="space-y-3 pt-4 border-t border-slate-100">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black text-[#0E382F] uppercase tracking-wider">
+                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
                   Previous Semesters Teaching History &amp; CO Attainments
                 </h3>
-                <span className="text-[11px] text-slate-500 font-medium">Longitudinal Accreditation Record</span>
+                <span className="text-[11px] text-slate-400 font-medium">Longitudinal Accreditation Record</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                    <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
                       <th className="py-3 px-4">Academic Term</th>
-                      <th className="py-3 px-4">Course & Title</th>
+                      <th className="py-3 px-4">Course &amp; Title</th>
                       <th className="py-3 px-4">Section</th>
                       <th className="py-3 px-4">Students</th>
                       <th className="py-3 px-4">Direct (80%)</th>
@@ -1583,10 +1583,10 @@ export default function HodDashboardPage() {
                       <th className="py-3 px-4">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF3F0]">
+                  <tbody className="divide-y divide-slate-100">
                     {selectedEntity.data.historicalOfferings?.map((hist: any, idx: number) => (
-                      <tr key={idx} className="hover:bg-[#FAFBF9] transition">
-                        <td className="py-3 px-4 font-bold text-[#0E382F]">{hist.academicYear}</td>
+                      <tr key={idx} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-4 font-bold text-slate-900">{hist.academicYear}</td>
                         <td className="py-3 px-4">
                           <div className="font-bold text-slate-800">{hist.courseCode}</div>
                           <div className="text-[10px] text-slate-500">{hist.courseName}</div>
@@ -1595,7 +1595,7 @@ export default function HodDashboardPage() {
                         <td className="py-3 px-4 font-semibold text-slate-700">{hist.studentCount}</td>
                         <td className="py-3 px-4 font-semibold text-slate-700">{hist.directScore}%</td>
                         <td className="py-3 px-4 font-semibold text-slate-700">{hist.indirectScore}%</td>
-                        <td className="py-3 px-4 font-black text-[#0E382F]">
+                        <td className="py-3 px-4 font-black text-slate-900">
                           {hist.overallScore} / 3.0
                         </td>
                         <td className="py-3 px-4">
@@ -1627,56 +1627,56 @@ export default function HodDashboardPage() {
           {/* 5 DYNAMIC DEPARTMENT METRICS */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             
-            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Cohort</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.cohort}</div>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Cohort</span>
+                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.cohort}</div>
               </div>
-              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-[#0E382F] font-bold">{activeDept.metrics.sections}</span>
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <span className="text-slate-700 font-bold">{activeDept.metrics.sections}</span>
                 <span className="text-emerald-700 font-extrabold">Active</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Active Courses</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.activeCourses}</div>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Courses</span>
+                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.activeCourses}</div>
               </div>
-              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 <span className="text-emerald-700 font-bold">{activeDept.metrics.totalCredits}</span>
-                <span className="text-xs font-bold text-slate-500">R2022 Reg</span>
+                <span className="text-xs font-bold text-slate-400">R2022 Reg</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CO-PO Matrix Status</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CO-PO Matrix Status</span>
                 <div className="text-2xl font-black text-emerald-700 mt-2">{activeDept.metrics.matrixStatus}</div>
               </div>
-              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 <span className="text-emerald-700 font-bold">All Mapped</span>
-                <span className="text-[#0E382F] font-bold">Verified</span>
+                <span className="text-[#233876] font-bold">Verified</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Dept Attainment</span>
-                <div className="text-2xl font-black text-[#0E382F] mt-2">{activeDept.metrics.deptAttainment}</div>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dept Attainment</span>
+                <div className="text-2xl font-black text-slate-900 mt-2">{activeDept.metrics.deptAttainment}</div>
               </div>
-              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-                <span className="text-emerald-700 font-bold">Target 80%</span>
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-bold">Target 80%</span>
                 <span className="text-emerald-700 font-black">{activeDept.metrics.targetMet}</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between col-span-2 lg:col-span-1 hover:border-slate-300 transition">
               <div>
-                <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">CQI Alerts</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CQI Alerts</span>
                 <div className="text-2xl font-black text-amber-600 mt-2">{activeDept.metrics.cqiGaps}</div>
               </div>
-              <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+              <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
                 <span className="text-amber-700 font-bold truncate">{activeDept.metrics.cqiDetail}</span>
                 <span className="text-slate-500 font-bold">Review</span>
               </div>
@@ -1685,33 +1685,41 @@ export default function HodDashboardPage() {
           </div>
 
           {/* SUB-TABS: FACULTIES ROSTER VS COURSE ATTAINMENT LEDGER */}
-          <div className="flex items-center gap-4 border-b border-[#E4ECE7] pb-1">
+          <div className="flex items-center gap-4 border-b border-slate-200 pb-1">
             <button
               onClick={() => setHodTab('faculties')}
-              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition ${
+              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition cursor-pointer ${
                 hodTab === 'faculties'
-                  ? 'border-[#0E382F] text-[#0E382F]'
-                  : 'border-transparent text-[#52665C] hover:text-[#0E382F]'
+                  ? 'border-[#F15A24] text-[#F15A24]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Users className="w-4 h-4 text-[#0E382F]" />
-              <span>Faculties Teaching & Student CO Attainment Roster</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-xs font-black">
+              <Users className={`w-4 h-4 ${hodTab === 'faculties' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+              <span>Faculties Teaching &amp; Student CO Attainment Roster</span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                hodTab === 'faculties'
+                  ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
+                  : 'bg-slate-100 text-slate-600'
+              }`}>
                 {activeDept.faculties.length} Faculty Members
               </span>
             </button>
 
             <button
               onClick={() => setHodTab('courses')}
-              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition ${
+              className={`pb-3 px-3 text-sm font-black flex items-center gap-2 border-b-2 transition cursor-pointer ${
                 hodTab === 'courses'
-                  ? 'border-[#0E382F] text-[#0E382F]'
-                  : 'border-transparent text-[#52665C] hover:text-[#0E382F]'
+                  ? 'border-[#F15A24] text-[#F15A24]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-[#0E382F]" />
-              <span>Course Outcome Attainment & CQI Analysis Ledger</span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+              <BookOpen className={`w-4 h-4 ${hodTab === 'courses' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+              <span>Course Outcome Attainment &amp; CQI Analysis Ledger</span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                hodTab === 'courses'
+                  ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
+                  : 'bg-slate-100 text-slate-600'
+              }`}>
                 {activeDept.courses.length} Courses
               </span>
             </button>
@@ -1724,27 +1732,27 @@ export default function HodDashboardPage() {
             <div className="space-y-6">
               
               {/* Context Guidance Card */}
-              <div className="bg-gradient-to-r from-[#E8F5EF] to-white border border-[#C5E4D4] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F] text-white text-[10px] font-black tracking-wider uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-[10px] font-black tracking-wider uppercase">
                       HOD Oversight Matrix
                     </span>
-                    <span className="text-xs font-extrabold text-[#0E382F]">
+                    <span className="text-xs font-extrabold text-slate-900">
                       {activeDept.name} • Faculty Supervisory Ledger
                     </span>
                   </div>
-                  <p className="text-xs text-[#52665C] max-w-3xl">
-                    Below is the live roster of all professors and lecturers reporting to <strong className="text-[#0E382F]">{activeDept.hodName}</strong>. Inspect which sections each teacher handles, exact counts and percentages of students attaining course outcomes, and multi-component appraisal scores.
+                  <p className="text-xs text-slate-500 max-w-3xl">
+                    Below is the live roster of all professors and lecturers reporting to <strong className="text-slate-800">{activeDept.hodName}</strong>. Inspect which sections each teacher handles, exact counts and percentages of students attaining course outcomes, and multi-component appraisal scores.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 text-xs">
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D0E2D8] font-bold text-slate-700 shadow-2xs">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 shadow-2xs">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     <span>Target Met (≥ 80%)</span>
                   </div>
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D0E2D8] font-bold text-amber-700 shadow-2xs">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-amber-700 shadow-2xs">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                     <span>CQI Gap Action</span>
                   </div>
@@ -1756,31 +1764,31 @@ export default function HodDashboardPage() {
                 {activeDept.faculties.map((faculty) => (
                   <div 
                     key={faculty.id}
-                    className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-7 shadow-[0_2px_12px_rgba(14,56,47,0.03)] space-y-6 transition hover:border-[#C5E4D4]"
+                    className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6 transition hover:border-slate-300"
                   >
                     {/* Top Row: Faculty Profile & Holistic Scores */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#EEF3F0]">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
                       
                       {/* Left: Faculty Identity */}
                       <div className="flex items-start gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0E382F] to-[#1E5D50] text-white flex items-center justify-center font-black text-xl shadow-md shrink-0">
+                        <div className="w-14 h-14 rounded-2xl bg-[#233876] text-white flex items-center justify-center font-black text-xl shadow-xs shrink-0">
                           {faculty.name.split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('')}
                         </div>
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-lg font-black text-[#0E382F]">{faculty.name}</h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F]/10 text-[#0E382F] text-[11px] font-extrabold border border-[#0E382F]/20">
+                            <h3 className="text-lg font-black text-slate-900">{faculty.name}</h3>
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#233876]/10 text-[#233876] text-[11px] font-bold border border-[#233876]/20">
                               {faculty.designation}
                             </span>
                             <span className="text-xs text-slate-500 font-mono font-bold">
                               {faculty.empId}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-[#52665C]">
+                          <p className="text-xs font-semibold text-slate-500">
                             {faculty.specialization} • <span className="text-slate-600">{faculty.experience}</span>
                           </p>
                           <div className="text-[11px] text-slate-500 font-medium">
-                            Official Email: <span className="font-mono text-[#0E382F] font-bold">{faculty.email}</span>
+                            Official Email: <span className="font-mono text-slate-800 font-bold">{faculty.email}</span>
                           </div>
                         </div>
                       </div>
@@ -1789,20 +1797,20 @@ export default function HodDashboardPage() {
                       <div className="flex flex-wrap items-center gap-3">
                         
                         {/* Direct CIE/SEE Score */}
-                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[90px]">
-                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Direct (80%)</span>
-                          <span className="text-sm font-black text-[#0E382F]">{faculty.directScore}%</span>
+                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[90px]">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Direct (80%)</span>
+                          <span className="text-sm font-black text-slate-900">{faculty.directScore}%</span>
                         </div>
 
                         {/* Indirect Student Exit Feedback */}
-                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[90px]">
-                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Indirect (20%)</span>
-                          <span className="text-sm font-black text-[#0E382F]">{faculty.indirectScore}%</span>
+                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[90px]">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Indirect (20%)</span>
+                          <span className="text-sm font-black text-slate-900">{faculty.indirectScore}%</span>
                         </div>
 
                         {/* Student Exit Rating */}
-                        <div className="bg-[#F8F9F5] border border-[#E4ECE7] rounded-2xl px-3.5 py-2 text-center min-w-[95px]">
-                          <span className="text-[10px] font-bold uppercase text-[#52665C] block">Student Rating</span>
+                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[95px]">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Student Rating</span>
                           <span className="text-sm font-black text-amber-700 flex items-center justify-center gap-1">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                             {faculty.rating} / 5.0
@@ -1810,7 +1818,7 @@ export default function HodDashboardPage() {
                         </div>
 
                         {/* Final Attainment Score Badge */}
-                        <div className={`rounded-2xl px-4 py-2 border text-center min-w-[130px] ${
+                        <div className={`rounded-xl px-4 py-2 border text-center min-w-[130px] ${
                           faculty.status === 'MET'
                             ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
                             : 'bg-amber-50 text-amber-900 border-amber-200'
@@ -1830,13 +1838,13 @@ export default function HodDashboardPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-[#0E382F]" />
-                          <h4 className="text-xs font-black uppercase tracking-wider text-[#0E382F]">
-                            Assigned Classes, Sections & Student Outcome Attainment ({faculty.classes.length} Offerings)
+                          <BookOpen className="w-4 h-4 text-[#F15A24]" />
+                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                            Assigned Classes, Sections &amp; Student Outcome Attainment ({faculty.classes.length} Offerings)
                           </h4>
                         </div>
-                        <span className="text-[11px] font-bold text-slate-500">
-                          NBA Washington Accord Criteria 3 & 4 Audit
+                        <span className="text-[11px] font-bold text-slate-400">
+                          NBA Washington Accord Criteria 3 &amp; 4 Audit
                         </span>
                       </div>
 
@@ -1846,17 +1854,17 @@ export default function HodDashboardPage() {
                           return (
                             <div 
                               key={cls.id}
-                              className="bg-[#FAFBF9] rounded-2xl border border-[#E4ECE7] p-4 sm:p-5 space-y-4 hover:border-[#C5E4D4] transition"
+                              className="bg-slate-50/70 rounded-xl border border-slate-200/90 p-4 sm:p-5 space-y-4 hover:border-slate-300 transition"
                             >
                               {/* Class Row Header */}
                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 
                                 <div className="space-y-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-black text-[#0E382F] text-sm">
+                                    <span className="font-black text-slate-900 text-sm">
                                       {cls.courseCode} — {cls.courseName}
                                     </span>
-                                    <span className="px-2.5 py-0.5 rounded-full bg-[#0E382F] text-white text-[11px] font-black">
+                                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-[11px] font-bold">
                                       {cls.section}
                                     </span>
                                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
@@ -1867,14 +1875,14 @@ export default function HodDashboardPage() {
                                       {cls.type}
                                     </span>
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#52665C]">
+                                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                                     <span className="flex items-center gap-1">
-                                      <Building className="w-3.5 h-3.5 text-slate-500" />
+                                      <Building className="w-3.5 h-3.5 text-slate-400" />
                                       {cls.room}
                                     </span>
                                     <span>•</span>
                                     <span className="flex items-center gap-1">
-                                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                      <Clock className="w-3.5 h-3.5 text-slate-400" />
                                       {cls.schedule}
                                     </span>
                                     <span>•</span>
@@ -1887,8 +1895,8 @@ export default function HodDashboardPage() {
                                 {/* Right: Class CO Attainment Rate Pill */}
                                 <div className="flex flex-wrap items-center gap-2">
                                   <div className="text-right">
-                                    <div className="text-xs font-bold text-slate-500">Class Average</div>
-                                    <div className="text-sm font-black text-[#0E382F]">{cls.classAvgScore}%</div>
+                                    <div className="text-xs font-bold text-slate-400">Class Average</div>
+                                    <div className="text-sm font-black text-slate-900">{cls.classAvgScore}%</div>
                                   </div>
                                   <span className={`px-2.5 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
                                     cls.status === 'MET'
@@ -1907,16 +1915,16 @@ export default function HodDashboardPage() {
                               </div>
 
                               {/* Student CO Attainment Progress Bar & Key Numbers */}
-                              <div className="bg-white rounded-xl border border-[#E9EFEA] p-3.5 space-y-2">
+                              <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                                  <div className="font-extrabold text-[#0E382F] flex items-center gap-1.5">
-                                    <Target className="w-3.5 h-3.5 text-[#0E382F]" />
+                                  <div className="font-extrabold text-slate-900 flex items-center gap-1.5">
+                                    <Target className="w-3.5 h-3.5 text-[#F15A24]" />
                                     <span>Students Attained CO Benchmark (≥ 60% Score):</span>
-                                    <span className="text-sm font-black underline decoration-emerald-500 underline-offset-2">
+                                    <span className="text-sm font-black text-slate-900 underline decoration-[#F15A24] underline-offset-2">
                                       {cls.attainedCount} / {cls.enrolled} Students ({cls.attainedPercent}%)
                                     </span>
                                   </div>
-                                  <div className="text-[11px] font-bold text-[#52665C]">
+                                  <div className="text-[11px] font-bold text-slate-500">
                                     Variance: <span className="font-mono text-slate-800">{cls.variance}</span>
                                   </div>
                                 </div>
@@ -1925,7 +1933,7 @@ export default function HodDashboardPage() {
                                 <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
                                   <div 
                                     className={`h-full transition-all duration-500 rounded-full ${
-                                      cls.status === 'MET' ? 'bg-[#0E382F]' : 'bg-amber-500'
+                                      cls.status === 'MET' ? 'bg-[#233876]' : 'bg-amber-500'
                                     }`}
                                     style={{ width: `${Math.min(100, cls.attainedPercent)}%` }}
                                   />
@@ -1936,38 +1944,38 @@ export default function HodDashboardPage() {
                               <div className="flex items-center justify-between pt-1">
                                 <button
                                   onClick={() => setExpandedClassCo(isExpanded ? null : cls.id)}
-                                  className="inline-flex items-center gap-1.5 text-xs font-black text-[#0E382F] hover:underline"
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F15A24] hover:underline cursor-pointer"
                                 >
                                   {isExpanded ? (
                                     <>
-                                      <ChevronUp className="w-3.5 h-3.5 text-[#0E382F]" />
+                                      <ChevronUp className="w-3.5 h-3.5 text-[#F15A24]" />
                                       <span>Hide Detailed CO1-CO5 Student Counts</span>
                                     </>
                                   ) : (
                                     <>
-                                      <ChevronDown className="w-3.5 h-3.5 text-[#0E382F]" />
+                                      <ChevronDown className="w-3.5 h-3.5 text-[#F15A24]" />
                                       <span>Inspect Detailed Student Counts for Each Course Outcome ({cls.cos.length} COs)</span>
                                     </>
                                   )}
                                 </button>
 
-                                <span className="text-[11px] font-semibold text-slate-500 italic">
+                                <span className="text-[11px] font-semibold text-slate-400 italic">
                                   {cls.remarks.includes('CQI GAP') ? '⚠️ Action Required' : '✓ Normal'}
                                 </span>
                               </div>
 
                               {/* Detailed CO Breakdown Table (Expanded) */}
                               {isExpanded && (
-                                <div className="bg-white rounded-xl border border-[#D8E6DE] p-4 space-y-3 animate-in fade-in duration-200">
-                                  <div className="text-[11px] font-black uppercase text-[#0E382F] tracking-wider flex items-center justify-between">
-                                    <span>Course Outcomes Competency & Exact Student Attainment Ledger</span>
-                                    <span className="text-slate-500">Benchmark Criterion: ≥ 60% Raw Score</span>
+                                <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 animate-in fade-in duration-200">
+                                  <div className="text-[11px] font-black uppercase text-slate-800 tracking-wider flex items-center justify-between">
+                                    <span>Course Outcomes Competency &amp; Exact Student Attainment Ledger</span>
+                                    <span className="text-slate-400">Benchmark Criterion: ≥ 60% Raw Score</span>
                                   </div>
 
                                   <div className="overflow-x-auto">
                                     <table className="w-full min-w-[700px] text-left text-xs">
                                       <thead>
-                                        <tr className="border-b border-[#EEF3F0] text-[10px] font-black uppercase text-slate-500 tracking-wider">
+                                        <tr className="border-b border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
                                           <th className="py-2 px-3">CO Code</th>
                                           <th className="py-2 px-3">Bloom&apos;s Level</th>
                                           <th className="py-2 px-3">Course Outcome Description</th>
@@ -1977,10 +1985,10 @@ export default function HodDashboardPage() {
                                           <th className="py-2 px-3">Status</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-[#EEF3F0]">
+                                      <tbody className="divide-y divide-slate-100">
                                         {cls.cos.map((co) => (
-                                          <tr key={co.code} className="hover:bg-[#F9FCFA] transition">
-                                            <td className="py-2.5 px-3 font-mono font-black text-[#0E382F]">
+                                          <tr key={co.code} className="hover:bg-slate-50 transition">
+                                            <td className="py-2.5 px-3 font-mono font-black text-[#233876]">
                                               {co.code}
                                             </td>
                                             <td className="py-2.5 px-3 font-medium text-slate-600">
@@ -1991,7 +1999,7 @@ export default function HodDashboardPage() {
                                             <td className="py-2.5 px-3 font-medium text-slate-800 max-w-xs">
                                               {co.title}
                                             </td>
-                                            <td className="py-2.5 px-3 font-extrabold text-[#0E382F]">
+                                            <td className="py-2.5 px-3 font-extrabold text-slate-900">
                                               {co.attainedCount} / {co.totalStudents} Students
                                             </td>
                                             <td className="py-2.5 px-3 font-black">
@@ -2022,9 +2030,9 @@ export default function HodDashboardPage() {
                                   </div>
 
                                   {/* HOD Continuous Quality Improvement (CQI) Remark */}
-                                  <div className="pt-2 border-t border-[#EEF3F0] text-xs">
-                                    <span className="font-extrabold text-[#0E382F] mr-1">HOD Observation & CQI Mandate:</span>
-                                    <span className="text-slate-700 font-medium">{cls.remarks}</span>
+                                  <div className="pt-2 border-t border-slate-100 text-xs">
+                                    <span className="font-extrabold text-slate-900 mr-1">HOD Observation &amp; CQI Mandate:</span>
+                                    <span className="text-slate-600 font-medium">{cls.remarks}</span>
                                   </div>
                                 </div>
                               )}
@@ -2046,14 +2054,14 @@ export default function HodDashboardPage() {
           {/* TAB 2: COURSE OUTCOME ATTAINMENT & CQI ANALYSIS LEDGER  */}
           {/* ======================================================== */}
           {hodTab === 'courses' && (
-            <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <h2 className="text-base font-black text-[#0E382F]">
-                    {activeDept.name} • Course Outcome Attainment & CQI Analysis Ledger
+                  <h2 className="text-base font-black text-slate-900">
+                    {activeDept.name} • Course Outcome Attainment &amp; CQI Analysis Ledger
                   </h2>
-                  <p className="text-xs text-[#52665C]">
+                  <p className="text-xs text-slate-500">
                     Computed direct continuous evaluation (40% CIE + 60% SEE) combined with 20% indirect student survey input.
                   </p>
                 </div>
@@ -2061,9 +2069,9 @@ export default function HodDashboardPage() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/co-attainment"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
                   >
-                    <BarChart4 className="w-3.5 h-3.5 text-[#0E382F]" />
+                    <BarChart4 className="w-3.5 h-3.5 text-slate-500" />
                     <span>Full Attainment Engine</span>
                   </Link>
                 </div>
@@ -2072,8 +2080,8 @@ export default function HodDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[950px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
-                      <th className="py-3 px-4">Course & Code</th>
+                    <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
+                      <th className="py-3 px-4">Course &amp; Code</th>
                       <th className="py-3 px-4">Instructor</th>
                       <th className="py-3 px-4">Direct (80%)</th>
                       <th className="py-3 px-4">Indirect (20%)</th>
@@ -2083,17 +2091,17 @@ export default function HodDashboardPage() {
                       <th className="py-3 px-4">CQI Improvement Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF3F0]">
+                  <tbody className="divide-y divide-slate-100">
                     {courseAttainmentList.map((item) => (
-                      <tr key={item.code} className="hover:bg-[#FAFBF9] transition">
-                        <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                      <tr key={item.code} className="hover:bg-slate-50 transition">
+                        <td className="py-3.5 px-4 font-bold text-slate-900">
                           <div className="font-extrabold">{item.code}</div>
-                          <div className="text-[10px] text-[#52665C] font-semibold">{item.name}</div>
+                          <div className="text-[10px] text-slate-500 font-semibold">{item.name}</div>
                         </td>
                         <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
                         <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
                         <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
-                        <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                        <td className="py-3.5 px-4 font-black text-slate-900">
                           <span className={`px-2 py-0.5 rounded-md ${
                             item.status === 'MET'
                               ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
@@ -2111,12 +2119,12 @@ export default function HodDashboardPage() {
                           }`}>
                             {item.status === 'MET' ? (
                               <>
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                 BENCHMARK MET
                               </>
                             ) : (
                               <>
-                                <AlertTriangle className="w-3 h-3 text-amber-600" />
+                                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                                 GAP DETECTED
                               </>
                             )}
