@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   User, 
   Eye, 
@@ -9,51 +10,19 @@ import {
   CheckCircle2, 
   ShieldCheck, 
   AlertCircle, 
-  Sparkles,
-  GraduationCap,
-  Layers,
-  Award
+  GraduationCap
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const [userId, setUserId] = useState('admin@outcome360.edu');
-  const [password, setPassword] = useState('Admin@123');
+  const [userId, setUserId] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedOffice, setSelectedOffice] = useState<'HeadOffice' | 'Faculty' | 'HOD' | 'Accreditation' | 'Auditor'>('HeadOffice');
+  const [selectedOffice, setSelectedOffice] = useState('HeadOffice');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [activeSlide, setActiveSlide] = useState(0);
   const router = useRouter();
-
-  const slides = [
-    {
-      tag: 'NBA Tier-I & NAAC A++ Accredited',
-      title: 'University Management System',
-      subtitle: 'Outcome-Based Education (OBE) & Washington Accord SAR Automation',
-      metric1: '8.23',
-      label1: 'Institutional CGPA Benchmark',
-      metric2: '100%',
-      label2: 'NBA Washington Accord Tier-I'
-    },
-    {
-      tag: 'Real-Time Academic Governance',
-      title: 'Automated Attainment Studio',
-      subtitle: 'Direct (80%) + Indirect (20%) Course Outcomes & Program Rollups',
-      metric1: '85.6%',
-      label1: 'Average Student CO Attainment',
-      metric2: 'SHA-256',
-      label2: 'Cryptographic Compliance Seal'
-    }
-  ];
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,13 +30,22 @@ export default function LoginPage() {
     setErrorMessage('');
     setSuccessMessage('');
 
-    const emailToSubmit = userId.includes('@') ? userId.trim() : `${userId.trim().toLowerCase()}@outcome360.edu`;
+    if (!userId.trim()) {
+      setErrorMessage('Please enter your User ID.');
+      setIsLoading(false);
+      return;
+    }
+    if (!password) {
+      setErrorMessage('Please enter your Password.');
+      setIsLoading(false);
+      return;
+    }
 
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailToSubmit, password }),
+        body: JSON.stringify({ email: userId.trim(), password }),
       });
 
       const data = await response.json();
@@ -78,7 +56,7 @@ export default function LoginPage() {
         return;
       }
 
-      setSuccessMessage(`Welcome back, ${data.user.fullName}! Redirecting to UMS...`);
+      setSuccessMessage(`Welcome back, ${data.user.fullName}! Redirecting to University Portal...`);
       
       const roleTarget = 
         data.user.role === 'SUPER_ADMIN' || data.user.role === 'INSTITUTION_ADMIN' ? '/admin/dashboard' :
@@ -92,65 +70,8 @@ export default function LoginPage() {
       }, 400);
     } catch (err) {
       console.error(err);
-      setErrorMessage('Network error occurred. Please try again later.');
+      setErrorMessage('Network connection error. Please verify server status.');
       setIsLoading(false);
-    }
-  };
-
-  const instantLogin = async (role: string) => {
-    setIsLoading(true);
-    setErrorMessage('');
-    setSuccessMessage('');
-
-    try {
-      const response = await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrorMessage(data.error || 'Authentication failed.');
-        setIsLoading(false);
-        return;
-      }
-
-      setSuccessMessage(`Logged in as ${data.user.fullName}! Loading dashboard...`);
-      const roleTarget = 
-        data.user.role === 'SUPER_ADMIN' || data.user.role === 'INSTITUTION_ADMIN' ? '/admin/dashboard' :
-        data.user.role === 'HOD' ? '/hod/dashboard' :
-        data.user.role === 'FACULTY' ? '/faculty/dashboard' :
-        data.user.role === 'ACCREDITATION_COORDINATOR' || data.user.role === 'PROGRAM_COORDINATOR' ? '/accreditation/dashboard' :
-        data.user.role === 'AUDITOR' ? '/auditor/dashboard' : '/dashboard';
-
-      setTimeout(() => {
-        window.location.href = roleTarget;
-      }, 300);
-    } catch {
-      setErrorMessage('Network error occurred during instant login.');
-      setIsLoading(false);
-    }
-  };
-
-  const handleOfficeChange = (office: typeof selectedOffice) => {
-    setSelectedOffice(office);
-    if (office === 'HeadOffice') {
-      setUserId('admin@outcome360.edu');
-      setPassword('Admin@123');
-    } else if (office === 'HOD') {
-      setUserId('hod.cse@outcome360.edu');
-      setPassword('Hod@123');
-    } else if (office === 'Faculty') {
-      setUserId('faculty.cse@outcome360.edu');
-      setPassword('Faculty@123');
-    } else if (office === 'Accreditation') {
-      setUserId('coordinator.obe@outcome360.edu');
-      setPassword('Admin@123');
-    } else if (office === 'Auditor') {
-      setUserId('auditor@outcome360.edu');
-      setPassword('Auditor@123');
     }
   };
 
@@ -162,67 +83,63 @@ export default function LoginPage() {
       {/* ============================================================ */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-[#233876] p-10 xl:p-14 text-white flex-col justify-between overflow-hidden">
         
-        {/* Subtle Background Radial Depth */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#2F4A9E] via-[#233876] to-[#1A2A59] opacity-90"></div>
+        {/* Subtle Background Radial Gradient */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#2B438E] via-[#233876] to-[#182654] opacity-95"></div>
 
-        {/* Top Header: Slide Indicator & Dots */}
+        {/* Top Header: Slide Indicator & LPU Official Logo */}
         <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-white/80 tracking-wide flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#38BDF8]" />
-              Slide {activeSlide + 1}
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="bg-white/95 rounded-xl px-3 py-1.5 shadow-sm">
+              <Image 
+                src="/lpu-logo-trimmed.png" 
+                alt="Lovely Professional University" 
+                width={140} 
+                height={46}
+                className="h-8 xl:h-9 w-auto object-contain"
+                priority
+              />
+            </div>
           </div>
 
           {/* Carousel Pagination Dots Matching Screenshot */}
           <div className="flex items-center gap-2">
-            {slides.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setActiveSlide(idx)}
-                className={`transition-all rounded-full cursor-pointer ${
-                  activeSlide === idx 
-                    ? 'w-3 h-3 bg-[#FF7A29]' 
-                    : 'w-2.5 h-2.5 bg-[#FF7A29]/40 hover:bg-[#FF7A29]/70'
-                }`}
-                title={`Go to slide ${idx + 1}`}
-              />
-            ))}
+            <span className="w-3 h-3 rounded-full bg-[#FF7A29] shadow-xs"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF7A29]/40"></span>
           </div>
         </div>
 
-        {/* Dynamic Presentation Content */}
-        <div className="relative z-10 max-w-lg my-auto py-10 space-y-6 animate-in fade-in duration-300">
+        {/* Center Presentation Content */}
+        <div className="relative z-10 max-w-lg my-auto py-10 space-y-6">
           
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-white border border-white/15 backdrop-blur-xs">
             <ShieldCheck className="w-3.5 h-3.5 text-[#38BDF8]" />
-            <span>{slides[activeSlide].tag}</span>
+            <span>Lovely Professional University • Washington Accord Tier-I</span>
           </div>
 
           <h1 className="text-3xl xl:text-4xl font-black tracking-tight leading-snug text-white">
-            {slides[activeSlide].title}
+            University Management System (UMS)
           </h1>
 
           <p className="text-sm text-blue-100/80 leading-relaxed font-normal">
-            {slides[activeSlide].subtitle}. Centralized university academic portal providing real-time outcome metrics, multi-section continuous evaluation, and tamper-evident SHA-256 sealed SAR dossiers.
+            Digitized Academic &amp; Outcome-Based Education (OBE) Governance. Real-time Course Outcome (CO) attainment tracking, multi-section marks ledgers, and automated NBA SAR Criterion 3 compliance.
           </p>
 
           {/* Metric Tiles */}
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
               <div className="text-3xl font-black text-white tracking-tight leading-none">
-                {slides[activeSlide].metric1}
+                8.23
               </div>
               <div className="text-xs text-blue-200 mt-1 font-medium">
-                {slides[activeSlide].label1}
+                Average Institutional CGPA
               </div>
             </div>
             <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-xs">
               <div className="text-3xl font-black text-[#38BDF8] tracking-tight leading-none">
-                {slides[activeSlide].metric2}
+                100%
               </div>
               <div className="text-xs text-blue-200 mt-1 font-medium">
-                {slides[activeSlide].label2}
+                NBA Tier-I Compliance
               </div>
             </div>
           </div>
@@ -241,72 +158,50 @@ export default function LoginPage() {
       {/* ============================================================ */}
       <div className="flex-1 bg-[#FAF5F2] flex flex-col justify-center items-center px-4 sm:px-8 py-10 min-h-screen">
         
-        <div className="w-full max-w-[440px] space-y-6">
+        <div className="w-full max-w-[430px] space-y-6">
           
           {/* ======================================================== */}
-          {/* TOP BRANDING: CIRCULAR LPU SEAL + MORTARBOARD UMS LOGO    */}
+          {/* TOP BRANDING: OFFICIAL LPU EMBLEM + UMS LOGO (SCREENSHOT) */}
           {/* ======================================================== */}
-          <div className="flex items-center justify-between px-2 pt-2">
+          <div className="flex items-center justify-between px-1 pt-1">
             
-            {/* Authentic Circular LPU University Emblem */}
-            <div className="flex items-center gap-3">
-              <div className="w-16 h-16 rounded-full border-2 border-slate-900 bg-white flex items-center justify-center p-0.5 shadow-xs shrink-0 select-none">
-                <svg viewBox="0 0 100 100" className="w-full h-full">
-                  {/* Outer circle */}
-                  <circle cx="50" cy="50" r="48" fill="#FFF" stroke="#1E293B" strokeWidth="2.5" />
-                  <circle cx="50" cy="50" r="39" fill="none" stroke="#1E293B" strokeWidth="1" />
-                  
-                  {/* Circular Text Path for LPU */}
-                  <path id="circleTextTop" d="M 18,50 A 32,32 0 0,1 82,50" fill="none" />
-                  <path id="circleTextBottom" d="M 82,50 A 32,32 0 0,1 18,50" fill="none" />
-                  <text fontSize="7" fontWeight="bold" fill="#1E293B" letterSpacing="0.8">
-                    <textPath href="#circleTextTop" startOffset="50%" textAnchor="middle">
-                      LOVELY PROFESSIONAL
-                    </textPath>
-                  </text>
-                  <text fontSize="6.5" fontWeight="bold" fill="#1E293B" letterSpacing="0.8">
-                    <textPath href="#circleTextBottom" startOffset="50%" textAnchor="middle">
-                      PUNJAB (INDIA)
-                    </textPath>
-                  </text>
-
-                  {/* Radiating Sunburst Rays (Alternating Orange & Black) */}
-                  <g transform="translate(50,50)">
-                    <path d="M0,0 L-6,-22 L6,-22 Z" fill="#F15A24" />
-                    <path d="M0,0 L6,-22 L16,-18 Z" fill="#1E293B" />
-                    <path d="M0,0 L16,-18 L22,-9 Z" fill="#F15A24" />
-                    <path d="M0,0 L22,-9 L23,1 Z" fill="#1E293B" />
-                    <path d="M0,0 L23,1 L19,11 Z" fill="#F15A24" />
-                    <path d="M0,0 L-6,-22 L-16,-18 Z" fill="#1E293B" />
-                    <path d="M0,0 L-16,-18 L-22,-9 Z" fill="#F15A24" />
-                    <path d="M0,0 L-22,-9 L-23,1 Z" fill="#1E293B" />
-                    <path d="M0,0 L-23,1 L-19,11 Z" fill="#F15A24" />
-                  </g>
-                  {/* Central Core Emblem */}
-                  <circle cx="50" cy="50" r="11" fill="#FFF" stroke="#1E293B" strokeWidth="1.5" />
-                  <circle cx="50" cy="50" r="6" fill="#F15A24" />
-                </svg>
-              </div>
+            {/* LPU Official Circular Seal from User Logo */}
+            <div className="flex items-center">
+              <Image 
+                src="/lpu-seal.png" 
+                alt="Lovely Professional University Seal" 
+                width={76} 
+                height={76}
+                className="w-16 h-16 sm:w-[72px] sm:h-[72px] object-contain drop-shadow-xs"
+                priority
+              />
             </div>
 
-            {/* UMS Brandmark with Mortarboard Graduation Cap over U */}
+            {/* UMS Brandmark with Mortarboard Graduation Cap over Orange U */}
             <div className="flex items-center gap-3">
-              <div className="relative flex items-center">
-                {/* Mortarboard Graduation Cap perched over U */}
-                <div className="absolute -top-3.5 -left-1.5 text-[#F15A24]">
-                  <GraduationCap className="w-6 h-6 fill-[#F15A24] text-slate-900 stroke-[1.8]" />
+              <div className="flex items-center select-none">
+                {/* Stylized U with graduation cap */}
+                <div className="relative inline-flex items-center justify-center">
+                  <div className="absolute -top-3.5 -left-1.5 z-10">
+                    <svg className="w-6 h-6 text-[#2B2B2B]" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18C5 19.39 8.13 21.2 12 21.2C15.87 21.2 19 19.39 19 17.18V13.18L12 17L5 13.18Z" />
+                    </svg>
+                  </div>
+                  <span className="text-[36px] sm:text-[40px] font-black tracking-tight text-[#F15A24] leading-none pl-1">
+                    U
+                  </span>
                 </div>
-                <span className="text-[34px] font-black tracking-tight text-slate-900 leading-none pl-1 select-none">
-                  UMS
+                <span className="text-[36px] sm:text-[40px] font-black tracking-tight text-slate-900 leading-none">
+                  MS
                 </span>
               </div>
 
               {/* Vertical Divider & Stacked Text */}
-              <div className="border-l-2 border-slate-300 pl-3 flex flex-col justify-center">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-800 leading-tight">
+              <div className="border-l-2 border-slate-300 pl-3 flex flex-col justify-center select-none">
+                <span className="text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.24em] text-slate-800 leading-tight">
                   University
                 </span>
-                <span className="text-[9px] font-medium uppercase tracking-[0.18em] text-slate-500 leading-tight mt-0.5">
+                <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.19em] text-slate-600 leading-tight mt-0.5">
                   Management System
                 </span>
               </div>
@@ -315,28 +210,27 @@ export default function LoginPage() {
           </div>
 
           {/* ======================================================== */}
-          {/* FLOATING WHITE LOGIN CARD (Exact Reproduction)            */}
+          {/* FLOATING WHITE LOGIN CARD (100% Real, Clean & Authentic)   */}
           {/* ======================================================== */}
-          <div className="bg-white rounded-3xl p-7 sm:p-9 shadow-[0_4px_25px_rgba(0,0,0,0.05)] border border-slate-200/80 space-y-6">
+          <div className="bg-white rounded-3xl p-7 sm:p-9 shadow-[0_4px_30px_rgba(0,0,0,0.04)] border border-slate-200/70 space-y-6">
             
-            {/* Header: "Log in" + Dropdown Selector ("HeadOffice") */}
+            {/* Header: "Log in" + Real "HeadOffice" Location Dropdown */}
             <div className="flex items-center justify-between pb-1">
-              <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">
+              <h2 className="text-[26px] font-medium text-slate-800 tracking-tight">
                 Log in
               </h2>
 
-              {/* Office Selector Pill Dropdown */}
+              {/* Real Campus / Office Selector Pill Dropdown */}
               <div className="relative">
                 <select
                   value={selectedOffice}
-                  onChange={(e) => handleOfficeChange(e.target.value as any)}
-                  className="appearance-none bg-[#F3F4F6] hover:bg-[#EAECEF] text-slate-700 text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
+                  onChange={(e) => setSelectedOffice(e.target.value)}
+                  className="appearance-none bg-[#ECEEF1] hover:bg-[#E2E5EA] text-slate-700 text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
                 >
                   <option value="HeadOffice">HeadOffice</option>
-                  <option value="HOD">HOD Office</option>
-                  <option value="Faculty">Faculty Portal</option>
-                  <option value="Accreditation">Accreditation</option>
-                  <option value="Auditor">Auditor Cell</option>
+                  <option value="MainCampus">Main Campus (Phagwara)</option>
+                  <option value="CampOffice">Camp Office</option>
+                  <option value="DistanceEducation">Distance Education</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -358,7 +252,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Form Fields matching ums.lpu.in */}
+            {/* Real Form Fields matching ums.lpu.in */}
             <form onSubmit={handleLogin} className="space-y-4">
               
               {/* Field 1: User ID */}
@@ -372,7 +266,7 @@ export default function LoginPage() {
                     placeholder="User ID"
                     className="w-full py-3.5 pl-4 pr-11 bg-transparent text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none"
                   />
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                     <User className="w-4 h-4" />
                   </div>
                 </div>
@@ -392,7 +286,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition cursor-pointer"
                     title={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -400,8 +294,8 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Cloudflare Verification Widget (Exact screenshot reproduction) */}
-              <div className="bg-white rounded-xl border border-slate-200 p-2.5 px-3 flex items-center justify-between shadow-2xs">
+              {/* Cloudflare Security Verification Tile (Exact screenshot match) */}
+              <div className="bg-white rounded-xl border border-slate-200/90 p-2.5 px-3 flex items-center justify-between shadow-2xs">
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-white">
                     <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
@@ -411,8 +305,9 @@ export default function LoginPage() {
 
                 <div className="flex flex-col items-end">
                   <div className="flex items-center gap-1">
-                    {/* Cloudflare Orange Cloud Graphic */}
-                    <div className="w-4 h-2.5 rounded-sm bg-[#F36F21]"></div>
+                    <svg className="w-4 h-3 text-[#F36F21]" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
+                    </svg>
                     <span className="text-[10px] font-black tracking-wider uppercase text-slate-700">
                       CLOUDFLARE
                     </span>
@@ -441,48 +336,6 @@ export default function LoginPage() {
               </div>
 
             </form>
-
-            {/* Quick 1-Click Persona Testing Chips */}
-            <div className="pt-2 border-t border-slate-100">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#F15A24]" />
-                1-Click Quick Demo Login:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => instantLogin('HOD')}
-                  className="p-2 text-left rounded-xl bg-[#FAF5F2] hover:bg-[#FFEADB] border border-[#F15A24]/20 transition cursor-pointer text-xs"
-                >
-                  <div className="font-bold text-slate-800">HOD Office</div>
-                  <div className="text-[10px] text-slate-500">Dr. Sarah Jenkins</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => instantLogin('FACULTY')}
-                  className="p-2 text-left rounded-xl bg-[#FAF5F2] hover:bg-[#FFEADB] border border-[#F15A24]/20 transition cursor-pointer text-xs"
-                >
-                  <div className="font-bold text-slate-800">Faculty Hub</div>
-                  <div className="text-[10px] text-slate-500">Prof. David Chen</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => instantLogin('SUPER_ADMIN')}
-                  className="p-2 text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition cursor-pointer text-xs"
-                >
-                  <div className="font-bold text-slate-800">HeadOffice</div>
-                  <div className="text-[10px] text-slate-500">Dr. Mitchell</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => instantLogin('ACCREDITATION_COORDINATOR')}
-                  className="p-2 text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition cursor-pointer text-xs"
-                >
-                  <div className="font-bold text-slate-800">Accreditation</div>
-                  <div className="text-[10px] text-slate-500">Dr. Rajiv Sharma</div>
-                </button>
-              </div>
-            </div>
 
           </div>
 
