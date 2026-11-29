@@ -342,7 +342,7 @@ export default function LoginPage() {
                 </span>
               </div>
 
-              {/* Real Campus / Office Selector Pill Dropdown */}
+              {/* Real Campus / Office Selector Pill Dropdown (ums.lpu.in exact options) */}
               <div className="relative">
                 <select
                   value={selectedOffice}
@@ -350,8 +350,8 @@ export default function LoginPage() {
                   className="appearance-none bg-[#F1F3F5] hover:bg-[#EAECEF] text-slate-700 text-xs font-semibold py-2 pl-3.5 pr-8 rounded-xl border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/30 transition cursor-pointer"
                 >
                   <option value="HeadOffice">HeadOffice</option>
-                  <option value="MainCampus">Main Campus (Phagwara)</option>
-                  <option value="CampOffice">Camp Office</option>
+                  <option value="AmbedkarChowk">Ambedkar Chowk</option>
+                  <option value="DelhiCO">Delhi CO</option>
                   <option value="DistanceEducation">Distance Education</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
