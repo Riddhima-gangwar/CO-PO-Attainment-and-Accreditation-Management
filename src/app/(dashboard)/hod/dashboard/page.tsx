@@ -1679,93 +1679,162 @@ export default function HodDashboardPage() {
       {/* 5. DEFAULT DEPARTMENT VIEW: 4 CORE VITAL METRIC TILES         */}
       {/* ============================================================= */}
       {!selectedEntity && (
-        <div className="space-y-6">
+        <div className="space-y-8">
           
-          {/* 4 DYNAMIC DEPARTMENT OBE METRICS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* ======================================================== */}
+          {/* 4 DYNAMIC DEPARTMENT OBE VITAL METRIC CARDS              */}
+          {/* ======================================================== */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             
             {/* Tile 1: Active Cohort & Sections */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+            <div className="bg-white rounded-2xl border-t-4 border-t-[#233876] border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Student Cohort</span>
-                <span className="p-2 rounded-xl bg-blue-50 text-[#233876]">
-                  <Users className="w-4 h-4" />
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Student Cohort</span>
+                <span className="p-2.5 rounded-xl bg-blue-50 text-[#233876]">
+                  <Users className="w-5 h-5" />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.cohort}</div>
-                <div className="text-xs text-slate-500 font-medium mt-1">
-                  Enrolled in {activeDept.metrics.sections}
+                <div className="text-3xl font-black text-slate-900 tracking-tight">
+                  {activeDept.metrics.cohort.split(' ')[0]} <span className="text-lg font-bold text-slate-500">Students</span>
+                </div>
+                <div className="text-xs text-slate-600 font-medium mt-1">
+                  Enrolled across {activeDept.metrics.sections}
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-semibold">{activeDept.metrics.activeCourses}</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">CIA In Progress</span>
+                <span className="text-slate-700 font-semibold">{activeDept.metrics.activeCourses}</span>
+                <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                  CIA Active
+                </span>
               </div>
             </div>
 
             {/* Tile 2: Department Average CO Attainment */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+            <div className="bg-white rounded-2xl border-t-4 border-t-emerald-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dept Attainment</span>
-                <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-                  <BarChart4 className="w-4 h-4" />
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Dept Attainment</span>
+                <span className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
+                  <BarChart4 className="w-5 h-5" />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.deptAttainment}</div>
-                <div className="text-xs text-emerald-700 font-bold mt-1 flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{activeDept.metrics.targetMet} (&gt; 80% Target)</span>
+                <div className="text-3xl font-black text-slate-900 tracking-tight flex items-baseline gap-2">
+                  <span>{activeDept.metrics.deptAttainment}</span>
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    +1.7% Above Target
+                  </span>
+                </div>
+                <div className="text-xs text-slate-600 font-medium mt-1">
+                  NBA Benchmark Target: 80.0%
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">NBA Target: 80.0%</span>
-                <span className="text-emerald-700 font-black">+1.7% Margin</span>
+
+              {/* Visual Benchmark Gauge Bar */}
+              <div className="mt-3 space-y-1">
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                  <div 
+                    className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                    style={{ width: `${Math.min(100, parseFloat(activeDept.metrics.deptAttainment))}%` }}
+                  />
+                  {/* Target line at 80% */}
+                  <div 
+                    className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10"
+                    style={{ left: '80%' }}
+                    title="NBA Target Threshold: 80.0%"
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-400 font-semibold pt-0.5">
+                  <span>0%</span>
+                  <span className="text-slate-700 font-bold">Target: 80%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-medium">{activeDept.metrics.targetMet}</span>
+                <span className="text-emerald-700 font-bold flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Criterion Met</span>
+                </span>
               </div>
             </div>
 
             {/* Tile 3: CO-PO Matrix Compliance */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+            <div className="bg-white rounded-2xl border-t-4 border-t-blue-600 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">NBA SAR Criterion 3</span>
-                <span className="p-2 rounded-xl bg-orange-50 text-[#F15A24]">
-                  <PieChart className="w-4 h-4" />
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">NBA SAR Criterion 3</span>
+                <span className="p-2.5 rounded-xl bg-blue-50 text-blue-700">
+                  <ShieldCheck className="w-5 h-5" />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900">{activeDept.metrics.matrixStatus}</div>
-                <div className="text-xs text-slate-500 font-medium mt-1">
-                  12 POs &amp; 2 PSOs Fully Mapped
+                <div className="text-3xl font-black text-slate-900 tracking-tight">
+                  {activeDept.metrics.matrixStatus}
+                </div>
+                <div className="text-xs text-slate-600 font-medium mt-1">
+                  12 POs &amp; 2 PSOs Fully Articulated
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-semibold">{activeDept.metrics.totalCredits}</span>
-                <span className="text-[#233876] font-bold bg-blue-50 px-2 py-0.5 rounded-md">Tier-I Verified</span>
+
+              {/* 100% Full Bar */}
+              <div className="mt-3 space-y-1">
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                  <div className="bg-blue-600 h-full rounded-full w-full" />
+                </div>
+                <div className="flex justify-between text-[11px] text-blue-700 font-bold pt-0.5">
+                  <span>Tier-I Washington Accord Validated</span>
+                </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-medium">{activeDept.metrics.totalCredits}</span>
+                <span className="text-blue-800 font-bold bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+                  Audit Ready
+                </span>
               </div>
             </div>
 
             {/* Tile 4: Continuous Quality Improvement (CQI) Alerts */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 transition">
+            <div className="bg-white rounded-2xl border-t-4 border-t-amber-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CQI Remediation Alerts</span>
-                <span className="p-2 rounded-xl bg-amber-50 text-amber-600">
-                  <AlertTriangle className="w-4 h-4" />
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">CQI Remediation Alerts</span>
+                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                  <AlertTriangle className="w-5 h-5" />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="text-3xl font-black text-amber-600">{activeDept.metrics.cqiGaps}</div>
-                <div className="text-xs text-slate-600 font-medium mt-1 truncate" title={activeDept.metrics.cqiDetail}>
+                <div className="text-3xl font-black text-amber-700 tracking-tight flex items-baseline gap-2">
+                  <span>{activeDept.metrics.cqiGaps}</span>
+                  <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                    Action Required
+                  </span>
+                </div>
+                <div className="text-xs text-slate-700 font-semibold mt-1 truncate" title={activeDept.metrics.cqiDetail}>
                   {activeDept.metrics.cqiDetail}
                 </div>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Remedial Action</span>
+
+              {/* Progress Bar for Remedial Gaps */}
+              <div className="mt-3 space-y-1">
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                  <div className="bg-amber-500 h-full rounded-full w-[77.2%]" />
+                  <div className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10" style={{ left: '80%' }} />
+                </div>
+                <div className="flex justify-between text-[11px] text-amber-700 font-bold pt-0.5">
+                  <span>Attainment: 77.2%</span>
+                  <span>Target: 80%</span>
+                </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">Continuous Quality</span>
                 <button
-                  onClick={() => setIsDirectiveModalOpen(true)}
-                  className="text-[#F15A24] font-bold hover:underline cursor-pointer"
+                  onClick={() => handleOpenDirectiveFor('CS303', 'Section D', 'Prof. Vikram Joshi')}
+                  className="text-[#F15A24] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
                 >
-                  Issue Directive &rarr;
+                  <span>Issue Directive</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -1775,60 +1844,60 @@ export default function HodDashboardPage() {
           {/* ======================================================== */}
           {/* 6. HOD WORKSPACE 4-TAB NAVIGATION BAR                    */}
           {/* ======================================================== */}
-          <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto scrollbar-none pb-1">
+          <div className="flex items-center gap-2 border-b-2 border-slate-200 overflow-x-auto scrollbar-none">
             
             {/* Tab 1: Faculty Roster */}
             <button
               onClick={() => setHodTab('faculties')}
-              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'faculties'
-                  ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
               }`}
             >
               <Users className={`w-4 h-4 ${hodTab === 'faculties' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>Faculties Teaching &amp; Student CO Roster</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+              <span>Faculty Teaching &amp; Student CO Roster</span>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                 hodTab === 'faculties'
-                  ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
-                  : 'bg-slate-100 text-slate-600'
+                  ? 'bg-[#F15A24] text-white'
+                  : 'bg-slate-200 text-slate-700'
               }`}>
-                {activeDept.faculties.length} Faculty
+                {activeDept.faculties.length}
               </span>
             </button>
 
             {/* Tab 2: Course Attainment Ledger */}
             <button
               onClick={() => setHodTab('courses')}
-              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'courses'
-                  ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
               }`}
             >
               <BookOpen className={`w-4 h-4 ${hodTab === 'courses' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
               <span>Course Outcome Attainment &amp; CQI Ledger</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                 hodTab === 'courses'
-                  ? 'bg-orange-50 text-[#F15A24] border border-orange-200'
-                  : 'bg-slate-100 text-slate-600'
+                  ? 'bg-[#F15A24] text-white'
+                  : 'bg-slate-200 text-slate-700'
               }`}>
-                {activeDept.courses.length} Courses
+                {activeDept.courses.length}
               </span>
             </button>
 
             {/* Tab 3: At-Risk Students Watchlist */}
             <button
               onClick={() => setHodTab('at_risk')}
-              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'at_risk'
-                  ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
               }`}
             >
               <AlertTriangle className={`w-4 h-4 ${hodTab === 'at_risk' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
               <span>At-Risk Students &amp; Early Intervention</span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">
                 {atRiskStudents.length} Flagged
               </span>
             </button>
@@ -1836,15 +1905,15 @@ export default function HodDashboardPage() {
             {/* Tab 4: NBA Criterion 3 Compliance Matrix */}
             <button
               onClick={() => setHodTab('nba_matrix')}
-              className={`pb-3 px-3.5 text-xs sm:text-sm font-black flex items-center gap-2 border-b-2 transition whitespace-nowrap cursor-pointer ${
+              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
                 hodTab === 'nba_matrix'
-                  ? 'border-[#F15A24] text-[#F15A24]'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
               }`}
             >
               <Award className={`w-4 h-4 ${hodTab === 'nba_matrix' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>NBA SAR Criterion 3 Compliance</span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#233876] border border-blue-200">
+              <span>NBA SAR Criterion 3 Compliance Matrix</span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#233876] text-white">
                 Tier-I
               </span>
             </button>
@@ -1857,25 +1926,25 @@ export default function HodDashboardPage() {
           {hodTab === 'faculties' && (
             <div className="space-y-6">
               
-              {/* Context Guidance Card & Controls */}
-              <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              {/* Header Guidance & Filter Controls */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-[10px] font-black tracking-wider uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-xs font-bold tracking-wider uppercase">
                       HOD Supervisory Ledger
                     </span>
-                    <span className="text-xs font-extrabold text-slate-900">
+                    <span className="text-sm font-extrabold text-slate-900">
                       {activeDept.name} • Faculty Section Teaching Assignments
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 max-w-3xl">
-                    Live roster of faculty members reporting to <strong className="text-slate-800">{activeDept.hodName}</strong>. Inspect which sections each instructor handles, student counts attaining $\ge 60\%$ Course Outcomes, and performance appraisal ratings.
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+                    Live roster of faculty members reporting to <strong className="text-slate-900">{activeDept.hodName}</strong>. Inspect assigned sections, student counts attaining $\ge 60\%$ Course Outcomes, and continuous internal evaluation scores.
                   </p>
                 </div>
 
                 {/* Filter Pills */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-                  <span className="text-[11px] font-bold text-slate-400">Filter:</span>
+                  <span className="text-xs font-bold text-slate-500">Filter:</span>
                   <button
                     onClick={() => setFacultyFilter('ALL')}
                     className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
@@ -1884,7 +1953,7 @@ export default function HodDashboardPage() {
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    All ({activeDept.faculties.length})
+                    All Faculty ({activeDept.faculties.length})
                   </button>
                   <button
                     onClick={() => setFacultyFilter('MET')}
@@ -1909,17 +1978,17 @@ export default function HodDashboardPage() {
                 </div>
               </div>
 
-              {/* FACULTY CARDS LIST */}
+              {/* FACULTY CARDS WITH HIGH READABILITY */}
               <div className="space-y-6">
                 {filteredFaculties.map((faculty) => (
                   <div 
                     key={faculty.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6 transition hover:border-slate-300"
+                    className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:border-slate-300"
                   >
-                    {/* Top Row: Faculty Profile & Holistic Scores */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+                    {/* Faculty Profile Banner */}
+                    <div className="p-6 bg-slate-50/70 border-b border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                       
-                      {/* Left: Faculty Identity */}
+                      {/* Left: Identity */}
                       <div className="flex items-start gap-4">
                         <div className="w-14 h-14 rounded-2xl bg-[#233876] text-white flex items-center justify-center font-black text-xl shadow-xs shrink-0">
                           {faculty.name.split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('')}
@@ -1927,137 +1996,132 @@ export default function HodDashboardPage() {
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-lg font-black text-slate-900">{faculty.name}</h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#233876]/10 text-[#233876] text-[11px] font-bold border border-[#233876]/20">
+                            <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#233876] text-xs font-bold border border-blue-200">
                               {faculty.designation}
                             </span>
-                            <span className="text-xs text-slate-500 font-mono font-bold">
+                            <span className="text-xs font-mono font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
                               {faculty.empId}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-slate-500">
-                            {faculty.specialization} • <span className="text-slate-600">{faculty.experience}</span>
+                          <p className="text-xs sm:text-sm font-medium text-slate-600">
+                            {faculty.specialization} • <span className="font-semibold text-slate-700">{faculty.experience}</span>
                           </p>
-                          <div className="text-[11px] text-slate-500 font-medium">
-                            Official Email: <span className="font-mono text-slate-800 font-bold">{faculty.email}</span>
+                          <div className="text-xs text-slate-500">
+                            Official Email: <span className="font-mono text-slate-900 font-bold">{faculty.email}</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Right: Teacher Performance Appraisal Scores */}
-                      <div className="flex flex-wrap items-center gap-3">
+                      {/* Right: Key Performance Summary Cards */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
                         
-                        {/* Direct CIE/SEE Score */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[90px]">
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Direct (80%)</span>
-                          <span className="text-sm font-black text-slate-900">{faculty.directScore}%</span>
+                        {/* Direct CIE/SEE */}
+                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
+                          <span className="text-xs font-bold uppercase text-slate-500 block">Direct (80%)</span>
+                          <span className="text-base font-black text-slate-900">{faculty.directScore}%</span>
                         </div>
 
                         {/* Indirect Student Exit Feedback */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[90px]">
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Indirect (20%)</span>
-                          <span className="text-sm font-black text-slate-900">{faculty.indirectScore}%</span>
+                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
+                          <span className="text-xs font-bold uppercase text-slate-500 block">Indirect (20%)</span>
+                          <span className="text-base font-black text-slate-900">{faculty.indirectScore}%</span>
                         </div>
 
-                        {/* Student Exit Rating */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-center min-w-[95px]">
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Student Rating</span>
-                          <span className="text-sm font-black text-amber-700 flex items-center justify-center gap-1">
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                            {faculty.rating} / 5.0
+                        {/* Student Rating */}
+                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
+                          <span className="text-xs font-bold uppercase text-slate-500 block">Rating</span>
+                          <span className="text-base font-black text-amber-700 flex items-center justify-center gap-1">
+                            <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
+                            {faculty.rating}
                           </span>
                         </div>
 
-                        {/* Final Attainment Score Badge */}
-                        <div className={`rounded-xl px-4 py-2 border text-center min-w-[130px] ${
+                        {/* Final Status */}
+                        <div className={`rounded-xl px-4 py-2.5 border text-center min-w-[120px] shadow-2xs ${
                           faculty.status === 'MET'
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
-                            : 'bg-amber-50 text-amber-900 border-amber-200'
+                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                            : 'bg-amber-50 text-amber-900 border-amber-300'
                         }`}>
-                          <span className="text-[10px] font-extrabold uppercase block tracking-wider">
-                            {faculty.status === 'MET' ? 'Final Score (MET)' : 'Final Score (GAP)'}
+                          <span className="text-xs font-extrabold uppercase block tracking-wider">
+                            {faculty.status === 'MET' ? 'Final: MET' : 'Final: GAP'}
                           </span>
-                          <span className="text-lg font-black">{faculty.overallScore}%</span>
-                          <span className="text-[10px] font-bold block opacity-80">Target: {faculty.target}%</span>
+                          <span className="text-base font-black">{faculty.overallScore}%</span>
                         </div>
 
                       </div>
 
                     </div>
 
-                    {/* Classes & Sections Roster */}
-                    <div className="space-y-4">
+                    {/* Classes & Assigned Sections List */}
+                    <div className="p-6 space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <BookOpen className="w-4 h-4 text-[#F15A24]" />
-                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
-                            Assigned Classes, Sections &amp; Student Outcome Attainment ({faculty.classes.length} Offerings)
+                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                            Assigned Courses, Sections &amp; Outcome Attainment ({faculty.classes.length} Offerings)
                           </h4>
                         </div>
-                        <span className="text-[11px] font-bold text-slate-400">
+                        <span className="text-xs font-semibold text-slate-500">
                           NBA Washington Accord Criteria 3 &amp; 4 Audit
                         </span>
                       </div>
 
-                      <div className="space-y-3">
+                      <div className="space-y-4">
                         {faculty.classes.map((cls) => {
                           const isExpanded = expandedClassCo === cls.id;
                           return (
                             <div 
                               key={cls.id}
-                              className="bg-slate-50/70 rounded-xl border border-slate-200/90 p-4 sm:p-5 space-y-4 hover:border-slate-300 transition"
+                              className="rounded-xl border border-slate-200 p-5 space-y-4 hover:border-slate-300 transition bg-white"
                             >
                               {/* Class Row Header */}
                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 
                                 <div className="space-y-1">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-black text-slate-900 text-sm">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <span className="font-black text-slate-900 text-base">
                                       {cls.courseCode} — {cls.courseName}
                                     </span>
-                                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-[11px] font-bold">
+                                    <span className="px-3 py-1 rounded-full bg-[#233876] text-white text-xs font-bold">
                                       {cls.section}
                                     </span>
-                                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                                      cls.type === 'Lecture' 
-                                        ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                        : 'bg-purple-50 text-purple-800 border border-purple-200'
-                                    }`}>
+                                    <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
                                       {cls.type}
                                     </span>
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                    <span className="flex items-center gap-1">
+                                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-0.5">
+                                    <span className="flex items-center gap-1 font-medium">
                                       <Building className="w-3.5 h-3.5 text-slate-400" />
                                       {cls.room}
                                     </span>
                                     <span>•</span>
-                                    <span className="flex items-center gap-1">
+                                    <span className="flex items-center gap-1 font-medium">
                                       <Clock className="w-3.5 h-3.5 text-slate-400" />
                                       {cls.schedule}
                                     </span>
                                     <span>•</span>
-                                    <span className="font-bold text-slate-700">
+                                    <span className="font-bold text-slate-800">
                                       Cohort: {cls.enrolled} Students Enrolled
                                     </span>
                                   </div>
                                 </div>
 
-                                {/* Right: Class CO Attainment Rate Pill & Directive Trigger */}
-                                <div className="flex flex-wrap items-center gap-2.5">
+                                {/* Status & Directive Action */}
+                                <div className="flex flex-wrap items-center gap-3">
                                   <div className="text-right">
-                                    <div className="text-xs font-bold text-slate-400">Class Average</div>
-                                    <div className="text-sm font-black text-slate-900">{cls.classAvgScore}%</div>
+                                    <div className="text-xs font-semibold text-slate-500">Class Average</div>
+                                    <div className="text-base font-black text-slate-900">{cls.classAvgScore}%</div>
                                   </div>
                                   
-                                  <span className={`px-2.5 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
+                                  <span className={`px-3 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
                                     cls.status === 'MET'
-                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                      : 'bg-amber-50 text-amber-800 border-amber-300'
                                   }`}>
                                     {cls.status === 'MET' ? (
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                                     ) : (
-                                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                                      <AlertTriangle className="w-4 h-4 text-amber-600" />
                                     )}
                                     <span>{cls.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP'}</span>
                                   </span>
@@ -2065,9 +2129,9 @@ export default function HodDashboardPage() {
                                   {cls.status === 'GAP' && (
                                     <button
                                       onClick={() => handleOpenDirectiveFor(cls.courseCode, cls.section, faculty.name)}
-                                      className="px-2.5 py-1 rounded-xl bg-[#F15A24] text-white text-xs font-bold hover:bg-[#D94F1E] transition shadow-xs cursor-pointer flex items-center gap-1"
+                                      className="px-3 py-1.5 rounded-xl bg-[#F15A24] text-white text-xs font-bold hover:bg-[#D94F1E] transition shadow-xs cursor-pointer flex items-center gap-1.5"
                                     >
-                                      <Send className="w-3 h-3" />
+                                      <Send className="w-3.5 h-3.5" />
                                       <span>Issue Directive</span>
                                     </button>
                                   )}
@@ -2075,23 +2139,23 @@ export default function HodDashboardPage() {
 
                               </div>
 
-                              {/* Student CO Attainment Progress Bar & Key Numbers */}
-                              <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                                  <div className="font-extrabold text-slate-900 flex items-center gap-1.5">
-                                    <Target className="w-3.5 h-3.5 text-[#F15A24]" />
-                                    <span>Students Attained CO Benchmark (≥ 60% Score):</span>
-                                    <span className="text-sm font-black text-slate-900 underline decoration-[#F15A24] underline-offset-2">
+                              {/* Student Attainment Progress Bar */}
+                              <div className="bg-slate-50 rounded-xl border border-slate-200/80 p-4 space-y-2">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
+                                  <div className="font-extrabold text-slate-900 flex items-center gap-2">
+                                    <Target className="w-4 h-4 text-[#F15A24]" />
+                                    <span>Students Attained CO Benchmark (≥ 60% Raw Score):</span>
+                                    <span className="font-black text-slate-950 underline decoration-[#F15A24] underline-offset-4">
                                       {cls.attainedCount} / {cls.enrolled} Students ({cls.attainedPercent}%)
                                     </span>
                                   </div>
-                                  <div className="text-[11px] font-bold text-slate-500">
-                                    Variance: <span className="font-mono text-slate-800">{cls.variance}</span>
+                                  <div className="text-xs font-bold text-slate-600">
+                                    Variance: <span className="font-mono text-slate-900">{cls.variance}</span>
                                   </div>
                                 </div>
 
-                                {/* Visual Progress Bar */}
-                                <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                                {/* Visual Progress Bar with Threshold Marker */}
+                                <div className="h-3 w-full bg-slate-200/80 rounded-full overflow-hidden relative">
                                   <div 
                                     className={`h-full transition-all duration-500 rounded-full ${
                                       cls.status === 'MET' ? 'bg-[#233876]' : 'bg-amber-500'
@@ -2105,95 +2169,79 @@ export default function HodDashboardPage() {
                               <div className="flex items-center justify-between pt-1">
                                 <button
                                   onClick={() => setExpandedClassCo(isExpanded ? null : cls.id)}
-                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F15A24] hover:underline cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#F15A24] hover:underline cursor-pointer"
                                 >
                                   {isExpanded ? (
                                     <>
-                                      <ChevronUp className="w-3.5 h-3.5 text-[#F15A24]" />
-                                      <span>Hide Detailed CO1-CO4 Student Counts</span>
+                                      <ChevronUp className="w-4 h-4 text-[#F15A24]" />
+                                      <span>Hide Detailed CO1–CO5 Student Attainment</span>
                                     </>
                                   ) : (
                                     <>
-                                      <ChevronDown className="w-3.5 h-3.5 text-[#F15A24]" />
+                                      <ChevronDown className="w-4 h-4 text-[#F15A24]" />
                                       <span>Inspect Detailed Student Counts for Each Course Outcome ({cls.cos.length} COs)</span>
                                     </>
                                   )}
                                 </button>
 
-                                <span className="text-[11px] font-semibold text-slate-400 italic">
-                                  {cls.remarks.includes('CQI') ? '⚠️ Action Mandated' : '✓ Normal CIE Performance'}
+                                <span className="text-xs font-semibold text-slate-500">
+                                  {cls.remarks.includes('CQI') ? '⚠️ Remediation Directive Recommended' : '✓ Standard Continuous Evaluation'}
                                 </span>
                               </div>
 
-                              {/* Detailed CO Breakdown Table (Expanded) */}
+                              {/* Detailed CO Breakdown Table (Expanded with High Readability) */}
                               {isExpanded && (
-                                <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 animate-in fade-in duration-200">
-                                  <div className="text-[11px] font-black uppercase text-slate-800 tracking-wider flex items-center justify-between">
-                                    <span>Course Outcomes Competency &amp; Exact Student Attainment Ledger</span>
-                                    <span className="text-slate-400">Benchmark Criterion: ≥ 60% Raw Score</span>
+                                <div className="bg-slate-50/90 rounded-xl border border-slate-200 p-5 space-y-4 animate-in fade-in duration-200">
+                                  <div className="text-xs font-black uppercase text-slate-800 tracking-wider flex items-center justify-between border-b border-slate-200 pb-2">
+                                    <span>Course Outcomes Competency &amp; Student Attainment Breakdown</span>
+                                    <span className="text-slate-500 font-semibold">Passing Threshold: $\ge$ 60%</span>
                                   </div>
 
-                                  <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[700px] text-left text-xs">
-                                      <thead>
-                                        <tr className="border-b border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                                          <th className="py-2 px-3">CO Code</th>
-                                          <th className="py-2 px-3">Bloom&apos;s Level</th>
-                                          <th className="py-2 px-3">Course Outcome Description</th>
-                                          <th className="py-2 px-3">Students Attained (≥ 60%)</th>
-                                          <th className="py-2 px-3">Attainment %</th>
-                                          <th className="py-2 px-3">Class Avg Score</th>
-                                          <th className="py-2 px-3">Status</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-slate-100">
-                                        {cls.cos.map((co) => (
-                                          <tr key={co.code} className="hover:bg-slate-50 transition">
-                                            <td className="py-2.5 px-3 font-mono font-black text-[#233876]">
-                                              {co.code}
-                                            </td>
-                                            <td className="py-2.5 px-3 font-medium text-slate-600">
-                                              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
-                                                {co.bloom}
-                                              </span>
-                                            </td>
-                                            <td className="py-2.5 px-3 font-medium text-slate-800 max-w-xs">
-                                              {co.title}
-                                            </td>
-                                            <td className="py-2.5 px-3 font-extrabold text-slate-900">
-                                              {co.attainedCount} / {co.totalStudents} Students
-                                            </td>
-                                            <td className="py-2.5 px-3 font-black">
-                                              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                                                co.status === 'MET'
-                                                  ? 'bg-emerald-50 text-emerald-800'
-                                                  : 'bg-rose-50 text-rose-800'
-                                              }`}>
-                                                {co.attainedPercent}%
-                                              </span>
-                                            </td>
-                                            <td className="py-2.5 px-3 font-bold text-slate-700">
-                                              {co.avgScore}%
-                                            </td>
-                                            <td className="py-2.5 px-3">
-                                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
-                                                co.status === 'MET'
-                                                  ? 'bg-emerald-100 text-emerald-800'
-                                                  : 'bg-rose-100 text-rose-800'
-                                              }`}>
-                                                {co.status === 'MET' ? 'MET' : 'GAP'}
-                                              </span>
-                                            </td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                                    {cls.cos.map((co) => (
+                                      <div 
+                                        key={co.code}
+                                        className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-2xs hover:border-slate-300 transition"
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <span className="font-black text-[#233876] text-sm">{co.code}</span>
+                                          <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">
+                                            {co.bloom}
+                                          </span>
+                                        </div>
+                                        <p className="text-xs font-medium text-slate-700 line-clamp-2" title={co.title}>
+                                          {co.title}
+                                        </p>
+                                        <div className="pt-2 border-t border-slate-100 space-y-1">
+                                          <div className="flex justify-between text-xs">
+                                            <span className="text-slate-500 font-medium">Attained:</span>
+                                            <span className="font-bold text-slate-900">{co.attainedCount} / {co.totalStudents}</span>
+                                          </div>
+                                          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                            <div 
+                                              className={`h-full rounded-full ${co.status === 'MET' ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                                              style={{ width: `${co.attainedPercent}%` }}
+                                            />
+                                          </div>
+                                          <div className="flex justify-between items-center pt-1 text-xs">
+                                            <span className="font-extrabold text-slate-800">{co.attainedPercent}%</span>
+                                            <span className={`px-2 py-0.5 rounded text-[11px] font-black ${
+                                              co.status === 'MET'
+                                                ? 'bg-emerald-100 text-emerald-800'
+                                                : 'bg-rose-100 text-rose-800'
+                                            }`}>
+                                              {co.status === 'MET' ? 'MET' : 'GAP'}
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ))}
                                   </div>
 
                                   {/* HOD Continuous Quality Improvement (CQI) Remark */}
-                                  <div className="pt-2 border-t border-slate-100 text-xs">
-                                    <span className="font-extrabold text-slate-900 mr-1">HOD Observation &amp; CQI Mandate:</span>
-                                    <span className="text-slate-600 font-medium">{cls.remarks}</span>
+                                  <div className="pt-2 border-t border-slate-200 text-xs">
+                                    <span className="font-black text-slate-900 mr-1.5">HOD Observation &amp; CQI Mandate:</span>
+                                    <span className="text-slate-700 font-medium">{cls.remarks}</span>
                                   </div>
                                 </div>
                               )}
@@ -2219,11 +2267,11 @@ export default function HodDashboardPage() {
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <h2 className="text-base font-black text-slate-900">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
                     {activeDept.name} • Course Outcome Attainment &amp; CQI Analysis Ledger
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Computed direct continuous evaluation (40% CIE + 60% SEE) combined with 20% indirect student survey input.
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Continuous internal evaluation (80% Direct CIE/SEE) combined with 20% indirect student survey feedback.
                   </p>
                 </div>
 
@@ -2231,7 +2279,7 @@ export default function HodDashboardPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setCourseFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       courseFilter === 'ALL'
                         ? 'bg-slate-900 text-white border-slate-900'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
@@ -2241,17 +2289,17 @@ export default function HodDashboardPage() {
                   </button>
                   <button
                     onClick={() => setCourseFilter('MET')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       courseFilter === 'MET'
                         ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
                     }`}
                   >
-                    Met Target (4)
+                    Target Met (4)
                   </button>
                   <button
                     onClick={() => setCourseFilter('GAP')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                       courseFilter === 'GAP'
                         ? 'bg-amber-600 text-white border-amber-600'
                         : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
@@ -2262,79 +2310,116 @@ export default function HodDashboardPage() {
                 </div>
               </div>
 
+              {/* High-Readability Data Table */}
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-left text-xs">
+                <table className="w-full min-w-[1000px] text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Course &amp; Code</th>
-                      <th className="py-3 px-4">Instructor</th>
-                      <th className="py-3 px-4">Direct (80%)</th>
-                      <th className="py-3 px-4">Indirect (20%)</th>
-                      <th className="py-3 px-4">Final Attain %</th>
-                      <th className="py-3 px-4">NBA Benchmark</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">CQI Improvement Action</th>
-                      <th className="py-3 px-4 text-right">Action</th>
+                    <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                      <th className="py-3.5 px-4">Course &amp; Code</th>
+                      <th className="py-3.5 px-4">Course Lead / Faculty</th>
+                      <th className="py-3.5 px-4">Direct (80%)</th>
+                      <th className="py-3.5 px-4">Indirect (20%)</th>
+                      <th className="py-3.5 px-4 min-w-[170px]">Final vs Target (80%)</th>
+                      <th className="py-3.5 px-4">NBA Status</th>
+                      <th className="py-3.5 px-4">CQI Improvement Action</th>
+                      <th className="py-3.5 px-4 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredCourses.map((item) => (
-                      <tr key={item.code} className="hover:bg-slate-50 transition">
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
-                          <div className="font-extrabold">{item.code}</div>
-                          <div className="text-[10px] text-slate-500 font-semibold">{item.name}</div>
+                      <tr key={item.code} className="hover:bg-slate-50/80 transition">
+                        <td className="py-4 px-4 font-bold text-slate-900">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-black text-[#233876]">{item.code}</span>
+                            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600">
+                              {item.credits} Cr
+                            </span>
+                          </div>
+                          <div className="text-xs font-medium text-slate-600 mt-0.5">{item.name}</div>
                         </td>
-                        <td className="py-3.5 px-4 font-medium text-slate-700">{item.faculty}</td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800">{item.direct}%</td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800">{item.indirect}%</td>
-                        <td className="py-3.5 px-4 font-black text-slate-900">
-                          <span className={`px-2 py-0.5 rounded-md ${
-                            item.status === 'MET'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-800 border border-amber-200'
-                          }`}>
-                            {item.final}%
-                          </span>
+                        <td className="py-4 px-4 font-bold text-slate-800 text-xs sm:text-sm">
+                          {item.faculty}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-500">{item.target}%</td>
-                        <td className="py-3.5 px-4">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        <td className="py-4 px-4 font-bold text-slate-700">{item.direct}%</td>
+                        <td className="py-4 px-4 font-bold text-slate-700">{item.indirect}%</td>
+                        
+                        {/* Final Attainment Visual Gauge */}
+                        <td className="py-4 px-4">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs font-extrabold">
+                              <span className={item.status === 'MET' ? 'text-emerald-700 font-black' : 'text-amber-700 font-black'}>
+                                {item.final}%
+                              </span>
+                              <span className="text-slate-400 font-semibold text-[11px]">
+                                Target: {item.target}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                              <div 
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                  item.status === 'MET' ? 'bg-emerald-500' : 'bg-amber-500'
+                                }`}
+                                style={{ width: `${Math.min(item.final, 100)}%` }}
+                              />
+                              <div 
+                                className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10" 
+                                style={{ left: `${item.target}%` }}
+                                title="Target: 80%" 
+                              />
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-500">
+                              {item.status === 'MET' ? (
+                                <span className="text-emerald-700">+{((item.final - item.target)).toFixed(1)}% Margin</span>
+                              ) : (
+                                <span className="text-amber-700">-{((item.target - item.final)).toFixed(1)}% Gap</span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Status Badge */}
+                        <td className="py-4 px-4">
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
                             item.status === 'MET'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                              : 'bg-amber-50 text-amber-900 border border-amber-300'
                           }`}>
                             {item.status === 'MET' ? (
                               <>
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                BENCHMARK MET
+                                <span>BENCHMARK MET</span>
                               </>
                             ) : (
                               <>
                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                                GAP DETECTED
+                                <span>GAP DETECTED</span>
                               </>
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-medium text-slate-600 max-w-xs">
+
+                        {/* CQI Action Plan */}
+                        <td className="py-4 px-4 text-xs font-medium text-slate-700 max-w-sm">
                           {item.cqi}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+
+                        {/* Action Trigger */}
+                        <td className="py-4 px-4 text-right">
                           {item.status === 'GAP' ? (
                             <button
                               onClick={() => handleOpenDirectiveFor(item.code, 'Section D', item.faculty)}
-                              className="px-2.5 py-1 rounded-lg bg-[#F15A24] text-white font-bold text-[11px] hover:bg-[#D94F1E] shadow-xs cursor-pointer inline-flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-xl bg-[#F15A24] text-white font-bold text-xs hover:bg-[#D94F1E] shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              <Send className="w-3 h-3" />
+                              <Send className="w-3.5 h-3.5" />
                               <span>Remediate</span>
                             </button>
                           ) : (
                             <Link
                               href="/co-attainment"
-                              className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px] hover:bg-slate-200 cursor-pointer inline-flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer inline-flex items-center gap-1"
                             >
                               <span>Inspect</span>
-                              <ChevronRight className="w-3 h-3" />
+                              <ChevronRight className="w-3.5 h-3.5" />
                             </Link>
                           )}
                         </td>
@@ -2355,14 +2440,14 @@ export default function HodDashboardPage() {
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 mb-1">
-                    <AlertTriangle className="w-3 h-3 text-amber-600" />
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 mb-1">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                     <span>Early Academic Warning System</span>
                   </div>
-                  <h2 className="text-base font-black text-slate-900">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
                     Under-Performing &amp; At-Risk Student Cohort Watchlist
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                     Students currently scoring below the 60% Course Outcome threshold in continuous internal evaluation (CIA) or with attendance below 75%.
                   </p>
                 </div>
@@ -2371,9 +2456,9 @@ export default function HodDashboardPage() {
                   <button
                     onClick={() => {
                       setAtRiskStudents(prev => prev.map(s => ({ ...s, remedialStatus: 'CLINIC_SCHEDULED' })));
-                      showToast('Remedial problem clinics scheduled for all 3 flagged students.');
+                      showToast('Remedial problem clinics scheduled for all flagged students.');
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Schedule Mass Problem Clinic</span>
@@ -2381,70 +2466,105 @@ export default function HodDashboardPage() {
                 </div>
               </div>
 
+              {/* 3 Summary Badges */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 flex items-center gap-3">
+                  <AlertOctagon className="w-6 h-6 text-amber-600 shrink-0" />
+                  <div>
+                    <div className="text-sm font-black">{atRiskStudents.length} Students Flagged</div>
+                    <div className="text-xs text-amber-700">Identified with Course Outcome gaps</div>
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 flex items-center gap-3">
+                  <Target className="w-6 h-6 text-slate-500 shrink-0" />
+                  <div>
+                    <div className="text-sm font-black">Passing Threshold: ≥ 60%</div>
+                    <div className="text-xs text-slate-500">Continuous Internal Assessment</div>
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-center gap-3">
+                  <Calendar className="w-6 h-6 text-blue-600 shrink-0" />
+                  <div>
+                    <div className="text-sm font-black">Remedial Action Available</div>
+                    <div className="text-xs text-blue-700">6-Hour Problem Clinics Mandated</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* At-Risk Students Table */}
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-left text-xs">
+                <table className="w-full min-w-[950px] text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Student Name &amp; UID</th>
-                      <th className="py-3 px-4">Section</th>
-                      <th className="py-3 px-4">Course &amp; Lagging Outcome</th>
-                      <th className="py-3 px-4">CIA Raw Score</th>
-                      <th className="py-3 px-4">Attendance</th>
-                      <th className="py-3 px-4">Remedial Status</th>
-                      <th className="py-3 px-4 text-right">HOD Action</th>
+                    <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                      <th className="py-3.5 px-4">Student Name &amp; UID</th>
+                      <th className="py-3.5 px-4">Section</th>
+                      <th className="py-3.5 px-4">Course &amp; Lagging Outcome</th>
+                      <th className="py-3.5 px-4">CIA Raw Score (Pass: 60%)</th>
+                      <th className="py-3.5 px-4">Attendance</th>
+                      <th className="py-3.5 px-4">Remedial Status</th>
+                      <th className="py-3.5 px-4 text-right">HOD Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {atRiskStudents.map((student) => (
-                      <tr key={student.id} className="hover:bg-slate-50 transition">
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
-                          <div className="font-extrabold">{student.name}</div>
-                          <div className="text-[10px] text-slate-500 font-mono">UID: {student.uid}</div>
+                      <tr key={student.id} className="hover:bg-slate-50/80 transition">
+                        <td className="py-4 px-4 font-bold text-slate-900">
+                          <div className="font-black text-sm">{student.name}</div>
+                          <div className="text-xs text-slate-500 font-mono font-semibold">UID: {student.uid}</div>
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-700">{student.section}</td>
-                        <td className="py-3.5 px-4">
-                          <div className="font-bold text-slate-800">{student.courseCode} — {student.courseName}</div>
-                          <div className="text-[10px] text-amber-700 font-bold">{student.laggingCo}</div>
+                        <td className="py-4 px-4 font-bold text-slate-700">{student.section}</td>
+                        <td className="py-4 px-4">
+                          <div className="font-bold text-slate-900 text-xs sm:text-sm">{student.courseCode} — {student.courseName}</div>
+                          <div className="inline-block mt-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                            {student.laggingCo}
+                          </div>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <div className="font-black text-rose-700">{student.currentMarks} / {student.totalMarks}</div>
-                          <div className="text-[10px] text-slate-400">({((student.currentMarks/student.totalMarks)*100).toFixed(1)}% - Target ≥ 60%)</div>
+                        <td className="py-4 px-4">
+                          <div className="font-black text-rose-700 text-sm">
+                            {student.currentMarks} / {student.totalMarks} <span className="text-xs text-slate-500">({((student.currentMarks/student.totalMarks)*100).toFixed(1)}%)</span>
+                          </div>
+                          <div className="w-28 bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5">
+                            <div 
+                              className="bg-rose-500 h-full rounded-full" 
+                              style={{ width: `${(student.currentMarks/student.totalMarks)*100}%` }}
+                            />
+                          </div>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <span className={`px-2 py-0.5 rounded font-black text-[11px] ${
+                        <td className="py-4 px-4">
+                          <span className={`px-2.5 py-1 rounded-lg font-black text-xs ${
                             student.attendancePercent < 75
                               ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                              : 'bg-slate-100 text-slate-700'
+                              : 'bg-slate-100 text-slate-800'
                           }`}>
-                            {student.attendancePercent}%
+                            {student.attendancePercent}% {student.attendancePercent < 75 && '(<75% Min)'}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        <td className="py-4 px-4">
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
                             student.remedialStatus === 'CLINIC_SCHEDULED'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-800 border border-amber-200'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                              : 'bg-amber-50 text-amber-800 border border-amber-300'
                           }`}>
                             {student.remedialStatus === 'CLINIC_SCHEDULED' ? (
                               <>
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                Problem Clinic Dispatched
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Clinic Dispatched</span>
                               </>
                             ) : (
                               <>
-                                <Clock className="w-3 h-3 text-amber-600" />
-                                Action Pending
+                                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                                <span>Action Pending</span>
                               </>
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-4 px-4 text-right">
                           <button
                             onClick={() => {
                               setAtRiskStudents(prev => prev.map(s => s.id === student.id ? { ...s, remedialStatus: 'CLINIC_SCHEDULED' } : s));
                               showToast(`Remedial clinic assigned for ${student.name} (${student.uid}).`);
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px] transition cursor-pointer shadow-2xs"
+                            className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 font-bold text-xs transition cursor-pointer shadow-2xs"
                           >
                             Assign Clinic
                           </button>
@@ -2466,14 +2586,14 @@ export default function HodDashboardPage() {
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-[10px] font-bold border border-blue-200 mb-1">
-                    <ShieldCheck className="w-3 h-3 text-[#233876]" />
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-xs font-bold border border-blue-200 mb-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#233876]" />
                     <span>Washington Accord NBA Tier-I Self Assessment Report</span>
                   </div>
-                  <h2 className="text-base font-black text-slate-900">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">
                     Criterion 3: Course Outcomes &amp; Program Outcomes Compliance
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                     Executive summary of program outcomes attainment and continuous improvement records ready for external peer inspection.
                   </p>
                 </div>
@@ -2481,9 +2601,9 @@ export default function HodDashboardPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleExportSarDossier}
-                    className="px-3.5 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-2"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Download Official SAR Dossier</span>
                   </button>
                 </div>
@@ -2491,51 +2611,123 @@ export default function HodDashboardPage() {
 
               {/* 3 Sub-Criterion Breakdown Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.1</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">100% Compliant</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.1</span>
+                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-emerald-100 text-emerald-800">100% Compliant</span>
                   </div>
                   <div className="text-sm font-black text-slate-900">Course Outcomes &amp; Correlation to POs/PSOs</div>
-                  <p className="text-[11px] text-slate-500">
-                    All 5 curriculum course syllabi define 4 to 5 measurable COs mapped to PO1-PO12 using 3-level Bloom rubrics.
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    All curriculum course syllabi define 4 to 5 measurable COs mapped to PO1-PO12 using 3-level Bloom rubrics.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.2</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">81.7% Avg Attainment</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.2</span>
+                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-emerald-100 text-emerald-800">81.7% Avg Attainment</span>
                   </div>
                   <div className="text-sm font-black text-slate-900">Attainment of Course Outcomes</div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     Calculated using 80% Direct CIE/SEE marks and 20% indirect student exit feedback against the 80.0% benchmark.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Criterion 3.3</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-blue-100 text-[#233876]">Grade A Ready</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.3</span>
+                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-blue-100 text-[#233876]">Grade A Ready</span>
                   </div>
                   <div className="text-sm font-black text-slate-900">Attainment of Program Outcomes</div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     All 12 POs and 2 PSOs have verified matrix weights, with 13 out of 14 outcomes meeting the target threshold.
                   </p>
                 </div>
               </div>
 
-              {/* Audit Signoff Block */}
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+              {/* Complete Program Outcomes Rollup Table */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase text-slate-700 tracking-wider">
+                    Program Outcomes (PO1–PO12 &amp; PSO1–PSO2) Department Attainment Rollup
+                  </h3>
+                  <span className="text-xs font-semibold text-slate-500">Benchmark Target: 80.0% (Level 3 Attainment)</span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                        <th className="py-3 px-3.5">Outcome Code</th>
+                        <th className="py-3 px-3.5">Graduate Attribute Title</th>
+                        <th className="py-3 px-3.5">Target</th>
+                        <th className="py-3 px-3.5 min-w-[150px]">Attained %</th>
+                        <th className="py-3 px-3.5">Attainment Level</th>
+                        <th className="py-3 px-3.5 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {[
+                        { code: 'PO1', title: 'Engineering Knowledge', target: 80.0, attained: 84.5, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO2', title: 'Problem Analysis', target: 80.0, attained: 82.1, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO3', title: 'Design & Development of Solutions', target: 80.0, attained: 81.3, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO4', title: 'Conduct Investigations of Complex Problems', target: 80.0, attained: 80.8, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO5', title: 'Modern Tool Usage', target: 80.0, attained: 86.2, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO6', title: 'The Engineer and Society', target: 80.0, attained: 81.0, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO7', title: 'Environment and Sustainability', target: 80.0, attained: 83.4, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO8', title: 'Ethics', target: 80.0, attained: 88.0, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO9', title: 'Individual and Team Work', target: 80.0, attained: 85.5, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO10', title: 'Communication', target: 80.0, attained: 82.0, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PO11', title: 'Project Management & Finance', target: 80.0, attained: 76.5, level: 'Level 2 (Medium)', status: 'GAP' },
+                        { code: 'PO12', title: 'Life-long Learning', target: 80.0, attained: 81.8, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PSO1', title: 'Software Architecture & System Design', target: 80.0, attained: 83.0, level: 'Level 3 (High)', status: 'MET' },
+                        { code: 'PSO2', title: 'Algorithmic Efficiency & Data Intelligence', target: 80.0, attained: 82.4, level: 'Level 3 (High)', status: 'MET' },
+                      ].map((po) => (
+                        <tr key={po.code} className="hover:bg-slate-50/80 transition">
+                          <td className="py-3 px-3.5 font-black text-[#233876]">{po.code}</td>
+                          <td className="py-3 px-3.5 font-bold text-slate-800">{po.title}</td>
+                          <td className="py-3 px-3.5 font-bold text-slate-500">{po.target}%</td>
+                          <td className="py-3 px-3.5">
+                            <div className="space-y-1">
+                              <span className={`font-black ${po.status === 'MET' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                                {po.attained}%
+                              </span>
+                              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div 
+                                  className={`h-full rounded-full ${po.status === 'MET' ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                                  style={{ width: `${po.attained}%` }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3.5 font-semibold text-slate-700">{po.level}</td>
+                          <td className="py-3.5 px-3.5 text-right">
+                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
+                              po.status === 'MET'
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                                : 'bg-amber-50 text-amber-800 border border-amber-300'
+                            }`}>
+                              {po.status === 'MET' ? 'MET' : 'GAP'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Official Signoff Block */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
                 <div>
                   <div className="font-black text-slate-900">Official Institutional Verification Authority:</div>
-                  <div className="text-slate-500 mt-0.5">
+                  <div className="text-slate-600 mt-0.5">
                     {activeDept.hodName} • {activeDept.hodTitle}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300">
-                    ✓ Verified for NBA External Evaluation
+                  <span className="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300">
+                    ✓ Verified for NBA External Evaluation AY 2026-27
                   </span>
                 </div>
               </div>
