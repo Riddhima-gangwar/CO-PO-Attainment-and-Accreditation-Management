@@ -10,7 +10,7 @@ export function Card({
   hover?: boolean;
 }) {
   return (
-    <div className={`bg-white rounded-2xl border border-[#E4ECE7] shadow-[0_2px_10px_rgba(14,56,47,0.03)] overflow-hidden transition-all duration-200 ${
+    <div className={`bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(14,56,47,0.03)] overflow-hidden transition-all duration-200 ${
       hover ? 'hover:shadow-[0_8px_24px_rgba(14,56,47,0.08)] hover:-translate-y-0.5' : ''
     } ${className}`}>
       {children}
@@ -30,13 +30,13 @@ export function CardHeader({
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="px-6 py-5 border-b border-[#EEF3F0] flex flex-col sm:flex-row gap-4 sm:justify-between sm:items-center bg-white">
+    <div className="px-6 py-5 border-b border-[#E2E8F0] flex flex-col sm:flex-row gap-4 sm:justify-between sm:items-center bg-white">
       <div>
         <div className="flex items-center gap-2.5">
-          <h3 className="text-lg font-bold text-[#0E382F] tracking-tight">{title}</h3>
+          <h3 className="text-lg font-bold text-[#233876] tracking-tight">{title}</h3>
           {badge}
         </div>
-        {description && <p className="text-xs text-[#52605B] mt-1">{description}</p>}
+        {description && <p className="text-xs text-[#64748B] mt-1">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>

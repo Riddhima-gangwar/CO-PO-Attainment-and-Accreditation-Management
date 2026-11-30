@@ -396,7 +396,7 @@ export default function EvidenceVaultHub() {
       
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0E382F] text-white px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center justify-between gap-3 border border-[#C5E4D4]/30 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#233876] text-white px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center justify-between gap-3 border border-[#CBD5E1]/30 animate-in fade-in slide-in-from-bottom-3 duration-200">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{successMsg}</span>
@@ -422,7 +422,7 @@ export default function EvidenceVaultHub() {
       {/* ========================================================= */}
       {/* 1. HERO HUB HEADER: LPU FUTURESELECTOR STYLED             */}
       {/* ========================================================= */}
-      <div className="bg-gradient-to-br from-[#06201A] via-[#0E382F] to-[#164E41] rounded-3xl p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden border border-[#0A2E26]">
+      <div className="bg-gradient-to-br from-[#06201A] via-[#233876] to-[#1A2B5C] rounded-3xl p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden border border-[#0A2E26]">
         {/* Ambient background decoration */}
         <div className="absolute right-0 top-0 bottom-0 w-2/5 bg-radial from-[#1E5D50]/30 to-transparent pointer-events-none" />
         <div className="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
@@ -431,10 +431,10 @@ export default function EvidenceVaultHub() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-bold border border-white/15 backdrop-blur-sm">
-                <Building className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <Building className="w-3.5 h-3.5 text-[#F15A24]" />
                 <span>Lovely Professional University • Accreditation Governance</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5A93C]/15 text-[#E5A93C] text-xs font-black border border-[#E5A93C]/30">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F15A24]/15 text-[#F15A24] text-xs font-black border border-[#F15A24]/30">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>NBA Tier-I Washington Accord Compliant</span>
               </span>
@@ -448,9 +448,9 @@ export default function EvidenceVaultHub() {
               Cryptographically timestamped evidence repository housing course master dossiers, evaluated answer scripts, question paper rubrics, and CQI gap action records certified for NBA and NAAC on-site peer audit teams.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#E8F5EF]/80">
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-[#F1F5F9]/80">
               <span className="flex items-center gap-1.5">
-                <Hash className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <Hash className="w-3.5 h-3.5 text-[#F15A24]" />
                 <span>SHA-256 Tamper-Proof Cryptographic Hash</span>
               </span>
               <span>•</span>
@@ -466,7 +466,7 @@ export default function EvidenceVaultHub() {
             {canUpload && (
               <button
                 onClick={() => setShowUploadModal(true)}
-                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#E5A93C] hover:bg-[#d89b2c] text-[#0E382F] font-black rounded-2xl text-xs shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                className="flex items-center justify-center gap-2 px-5 py-3 bg-[#F15A24] hover:bg-[#d89b2c] text-[#233876] font-black rounded-2xl text-xs shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>Deposit Evidence Artifact</span>
@@ -477,13 +477,13 @@ export default function EvidenceVaultHub() {
               onClick={handleBatchExport}
               className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold border border-white/20 transition-all backdrop-blur-xs cursor-pointer"
             >
-              <FolderArchive className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <FolderArchive className="w-3.5 h-3.5 text-[#F15A24]" />
               <span>Export NBA Audit Bundle</span>
             </button>
 
             <Link
               href="/accreditation"
-              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-[#C5E4D4] rounded-2xl text-xs font-semibold border border-white/10 transition-all"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-[#CBD5E1] rounded-2xl text-xs font-semibold border border-white/10 transition-all"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Criteria Compliance Matrix</span>
@@ -499,28 +499,28 @@ export default function EvidenceVaultHub() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1: Total Artifacts */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#52665C]">
+              <div className="flex items-center justify-between text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B]">
                 <span>Total Vault Artifacts</span>
-                <span className="p-1.5 rounded-xl bg-[#E8F5EF] text-[#0E382F]">
+                <span className="p-1.5 rounded-xl bg-[#F1F5F9] text-[#233876]">
                   <HardDrive className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0E382F] mt-2">
+              <div className="text-2xl sm:text-3xl font-black text-[#233876] mt-2">
                 {stats.totalFiles} <span className="text-xs font-bold text-slate-500">Documents</span>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#EEF3F0] flex items-center justify-between text-xs">
-              <span className="text-[#52665C]">Criteria Coverage</span>
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">Criteria Coverage</span>
               <span className="text-emerald-700 font-extrabold">10 / 10 Criteria Active</span>
             </div>
           </div>
 
           {/* Card 2: Verified Proofs */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#52665C]">
+              <div className="flex items-center justify-between text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B]">
                 <span>Peer Certified Proofs</span>
                 <span className="p-1.5 rounded-xl bg-emerald-50 text-emerald-700">
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -533,8 +533,8 @@ export default function EvidenceVaultHub() {
                 </span>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#EEF3F0] flex items-center justify-between text-xs">
-              <span className="text-[#52665C]">Auditor Verified</span>
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">Auditor Verified</span>
               <span className="text-emerald-700 font-extrabold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Washington Accord Seal</span>
@@ -543,41 +543,41 @@ export default function EvidenceVaultHub() {
           </div>
 
           {/* Card 3: Encrypted Storage Footprint */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#52665C]">
+              <div className="flex items-center justify-between text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B]">
                 <span>Storage Footprint</span>
                 <span className="p-1.5 rounded-xl bg-amber-50 text-amber-700">
                   <Sparkles className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0E382F] mt-2">
+              <div className="text-2xl sm:text-3xl font-black text-[#233876] mt-2">
                 {stats.totalStorageMB} <span className="text-xs font-bold text-slate-500">MB</span>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#EEF3F0] flex items-center justify-between text-xs">
-              <span className="text-[#52665C]">Encrypted Repository</span>
-              <span className="text-amber-700 font-extrabold font-mono text-[11px]">SHA-256 Ledger</span>
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">Encrypted Repository</span>
+              <span className="text-amber-700 font-extrabold font-mono text-xs font-semibold">SHA-256 Ledger</span>
             </div>
           </div>
 
           {/* Card 4: Criterion 3 CO/PO OBE Focus */}
-          <div className="bg-white rounded-3xl border border-[#E4ECE7] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
+          <div className="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#52665C]">
+              <div className="flex items-center justify-between text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B]">
                 <span>Criterion 3 (CO/PO OBE)</span>
-                <span className="p-1.5 rounded-xl bg-[#E8F5EF] text-[#0E382F]">
+                <span className="p-1.5 rounded-xl bg-[#F1F5F9] text-[#233876]">
                   <BookOpen className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-[#0E382F] mt-2">
+              <div className="text-2xl sm:text-3xl font-black text-[#233876] mt-2">
                 {files.filter((f) => f.criteriaCode === 'CRITERION_3').length}{' '}
                 <span className="text-xs font-bold text-slate-500">Course Files</span>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-[#EEF3F0] flex items-center justify-between text-xs">
-              <span className="text-[#52665C]">Attainment Engine</span>
-              <span className="text-[#0E382F] font-extrabold">Complete Dossiers</span>
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+              <span className="text-[#64748B]">Attainment Engine</span>
+              <span className="text-[#233876] font-extrabold">Complete Dossiers</span>
             </div>
           </div>
 
@@ -587,7 +587,7 @@ export default function EvidenceVaultHub() {
       {/* ========================================================= */}
       {/* 3. SMART SEARCH, VIEW CONTROLS & STATUS FILTER TOOLBAR   */}
       {/* ========================================================= */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] space-y-5">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] space-y-5">
         
         {/* Top Control Bar: Search Input, Status Filter, View Toggle */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -600,7 +600,7 @@ export default function EvidenceVaultHub() {
               placeholder="Search evidence by title, file name, course code, or tags (e.g. CS301, Rubrics, Question Paper)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 text-xs font-medium border border-[#D7E3DC] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] bg-[#FAFBF9] placeholder:text-slate-400"
+              className="w-full pl-11 pr-4 py-3 text-xs font-medium border border-[#D7E3DC] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] bg-[#F8FAFC] placeholder:text-slate-400"
             />
             {searchQuery && (
               <button
@@ -621,8 +621,8 @@ export default function EvidenceVaultHub() {
                 onClick={() => setStatusFilter('ALL')}
                 className={`px-3 py-1.5 rounded-xl transition ${
                   statusFilter === 'ALL'
-                    ? 'bg-[#0E382F] text-white shadow-xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-[#233876] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#233876]'
                 }`}
               >
                 All ({files.length})
@@ -631,8 +631,8 @@ export default function EvidenceVaultHub() {
                 onClick={() => setStatusFilter('VERIFIED')}
                 className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1 ${
                   statusFilter === 'VERIFIED'
-                    ? 'bg-[#0E382F] text-white shadow-xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-[#233876] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#233876]'
                 }`}
               >
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -642,8 +642,8 @@ export default function EvidenceVaultHub() {
                 onClick={() => setStatusFilter('PENDING')}
                 className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1 ${
                   statusFilter === 'PENDING'
-                    ? 'bg-[#0E382F] text-white shadow-xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-[#233876] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#233876]'
                 }`}
               >
                 <Clock className="w-3 h-3 text-amber-500" />
@@ -657,8 +657,8 @@ export default function EvidenceVaultHub() {
                 onClick={() => setViewMode('grid')}
                 className={`p-2 rounded-xl transition ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#0E382F] shadow-xs'
-                    : 'text-slate-400 hover:text-[#0E382F]'
+                    ? 'bg-white text-[#233876] shadow-xs'
+                    : 'text-slate-400 hover:text-[#233876]'
                 }`}
                 title="Grid Card View"
               >
@@ -668,8 +668,8 @@ export default function EvidenceVaultHub() {
                 onClick={() => setViewMode('table')}
                 className={`p-2 rounded-xl transition ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#0E382F] shadow-xs'
-                    : 'text-slate-400 hover:text-[#0E382F]'
+                    ? 'bg-white text-[#233876] shadow-xs'
+                    : 'text-slate-400 hover:text-[#233876]'
                 }`}
                 title="Dense Audit Table View"
               >
@@ -681,10 +681,10 @@ export default function EvidenceVaultHub() {
             <button
               onClick={fetchEvidenceFiles}
               disabled={loading}
-              className="p-2.5 text-[#0E382F] border border-[#D7E3DC] rounded-2xl hover:bg-[#E8F5EF] transition shadow-xs cursor-pointer disabled:opacity-50"
+              className="p-2.5 text-[#233876] border border-[#D7E3DC] rounded-2xl hover:bg-[#F1F5F9] transition shadow-xs cursor-pointer disabled:opacity-50"
               title="Refresh Vault Ledger"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#0E382F]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#233876]' : ''}`} />
             </button>
 
           </div>
@@ -702,13 +702,13 @@ export default function EvidenceVaultHub() {
                 onClick={() => setSelectedCriteria(opt.code)}
                 className={`px-3.5 py-2 rounded-2xl font-extrabold text-xs whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
                   isSelected
-                    ? 'bg-[#0E382F] text-white border-[#0E382F] shadow-sm'
-                    : 'bg-[#F9FAF7] hover:bg-[#E8F5EF] text-[#52665C] border-[#E2ECE5]'
+                    ? 'bg-[#233876] text-white border-[#233876] shadow-sm'
+                    : 'bg-[#F9FAF7] hover:bg-[#F1F5F9] text-[#64748B] border-[#E2ECE5]'
                 }`}
               >
                 <span>{opt.shortLabel}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-[#E5ECE7] text-[#0E382F]'
+                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-black ${
+                  isSelected ? 'bg-white/20 text-white' : 'bg-[#E5ECE7] text-[#233876]'
                 }`}>
                   {count}
                 </span>
@@ -723,26 +723,26 @@ export default function EvidenceVaultHub() {
       {/* 4. MAIN ARTIFACTS VIEW: GRID OR AUDIT TABLE               */}
       {/* ========================================================= */}
       {loading ? (
-        <div className="py-28 text-center bg-white rounded-3xl border border-[#E4ECE7] shadow-xs">
-          <RefreshCw className="w-10 h-10 text-[#0E382F] animate-spin mx-auto mb-3" />
-          <p className="text-base font-extrabold text-[#0E382F]">Querying Institutional Evidence Vault...</p>
-          <p className="text-xs text-[#52665C] mt-1">Authenticating digital signatures against Lovely Professional University accreditation ledger</p>
+        <div className="py-28 text-center bg-white rounded-3xl border border-[#E2E8F0] shadow-xs">
+          <RefreshCw className="w-10 h-10 text-[#233876] animate-spin mx-auto mb-3" />
+          <p className="text-base font-extrabold text-[#233876]">Querying Institutional Evidence Vault...</p>
+          <p className="text-xs text-[#64748B] mt-1">Authenticating digital signatures against Lovely Professional University accreditation ledger</p>
         </div>
       ) : displayedFiles.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-[#E4ECE7] p-16 text-center shadow-xs space-y-4">
-          <div className="w-16 h-16 rounded-3xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto">
-            <FileText className="w-8 h-8 text-[#0E382F]" />
+        <div className="bg-white rounded-3xl border border-[#E2E8F0] p-16 text-center shadow-xs space-y-4">
+          <div className="w-16 h-16 rounded-3xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto">
+            <FileText className="w-8 h-8 text-[#233876]" />
           </div>
           <div>
-            <h3 className="text-lg font-black text-[#0E382F]">No Evidence Artifacts Found</h3>
-            <p className="text-xs text-[#52665C] max-w-md mx-auto mt-1 leading-relaxed">
-              No documents matched criteria <strong className="text-[#0E382F]">{selectedCriteria}</strong> with the current filter settings. Click the button below to deposit an accreditation proof.
+            <h3 className="text-lg font-black text-[#233876]">No Evidence Artifacts Found</h3>
+            <p className="text-xs text-[#64748B] max-w-md mx-auto mt-1 leading-relaxed">
+              No documents matched criteria <strong className="text-[#233876]">{selectedCriteria}</strong> with the current filter settings. Click the button below to deposit an accreditation proof.
             </p>
           </div>
           {canUpload && (
             <button
               onClick={() => setShowUploadModal(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E382F] text-white text-xs font-bold hover:bg-[#164E41] transition shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#233876] text-white text-xs font-bold hover:bg-[#1A2B5C] transition shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Deposit First Artifact</span>
@@ -761,7 +761,7 @@ export default function EvidenceVaultHub() {
             return (
               <div
                 key={file.id}
-                className="bg-white rounded-3xl border border-[#E4ECE7] p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] hover:shadow-md hover:border-[#C5E4D4] transition-all flex flex-col justify-between group"
+                className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-[0_2px_12px_rgba(14,56,47,0.03)] hover:shadow-md hover:border-[#CBD5E1] transition-all flex flex-col justify-between group"
               >
                 <div className="space-y-4">
                   
@@ -772,10 +772,10 @@ export default function EvidenceVaultHub() {
                         <BadgeIcon className="w-4 h-4" />
                       </span>
                       <div>
-                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase font-mono tracking-wider bg-[#F4F7F5] text-[#0E382F] border border-[#DDE7E1]">
+                        <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold font-black uppercase font-mono tracking-wider bg-[#F4F7F5] text-[#233876] border border-[#DDE7E1]">
                           {file.criteriaCode.replace('_', ' ')}
                         </span>
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div className="text-xs font-semibold text-slate-400 font-mono mt-0.5">
                           {formatBytes(file.fileSize)}
                         </div>
                       </div>
@@ -810,7 +810,7 @@ export default function EvidenceVaultHub() {
                   <div>
                     <h3 
                       onClick={() => setInspectFile(file)}
-                      className="text-sm font-black text-[#0E382F] leading-snug group-hover:text-emerald-800 cursor-pointer transition"
+                      className="text-sm font-black text-[#233876] leading-snug group-hover:text-emerald-800 cursor-pointer transition"
                     >
                       {file.title}
                     </h3>
@@ -821,8 +821,8 @@ export default function EvidenceVaultHub() {
 
                   {/* Linked Course Badge */}
                   {file.courseOffering && (
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#0E382F] bg-[#E8F5EF]/80 px-3 py-2 rounded-2xl border border-[#0E382F]/10">
-                      <BookOpen className="w-3.5 h-3.5 text-[#0E382F] shrink-0" />
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#233876] bg-[#F1F5F9]/80 px-3 py-2 rounded-2xl border border-[#233876]/10">
+                      <BookOpen className="w-3.5 h-3.5 text-[#233876] shrink-0" />
                       <span>
                         {file.courseOffering.course.code}: {file.courseOffering.course.name} (Sem {file.courseOffering.course.semester})
                       </span>
@@ -830,14 +830,14 @@ export default function EvidenceVaultHub() {
                   )}
 
                   {/* Cryptographic SHA-256 Fingerprint */}
-                  <div className="bg-[#FAFBF9] rounded-xl border border-[#E9EFEA] p-2.5 flex items-center justify-between text-[11px] font-mono text-slate-600">
+                  <div className="bg-[#F8FAFC] rounded-xl border border-[#E9EFEA] p-2.5 flex items-center justify-between text-xs font-semibold font-mono text-slate-600">
                     <span className="truncate mr-2">
-                      <span className="text-[#0E382F] font-bold">Hash: </span>
+                      <span className="text-[#233876] font-bold">Hash: </span>
                       {hash}
                     </span>
                     <button
                       onClick={() => handleCopyHash(hash)}
-                      className="text-[#0E382F] hover:text-emerald-700 p-1 shrink-0"
+                      className="text-[#233876] hover:text-emerald-700 p-1 shrink-0"
                       title="Copy SHA-256 Checksum"
                     >
                       {copiedHash === hash ? (
@@ -854,7 +854,7 @@ export default function EvidenceVaultHub() {
                       {file.tags.split(',').map((tag, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F4F7F5] text-[#52665C] border border-[#E4ECE7]"
+                          className="px-2 py-0.5 rounded-md text-xs font-semibold font-semibold bg-[#F4F7F5] text-[#64748B] border border-[#E2E8F0]"
                         >
                           #{tag.trim()}
                         </span>
@@ -865,15 +865,15 @@ export default function EvidenceVaultHub() {
                 </div>
 
                 {/* Card Footer: Metadata & Actions */}
-                <div className="pt-4 mt-4 border-t border-[#EEF3F0] flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-[#52665C]">
-                    Deposited by: <strong className="text-[#0E382F] font-bold">{file.uploadedBy || 'Faculty'}</strong>
+                <div className="pt-4 mt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                  <span className="text-xs font-semibold text-[#64748B]">
+                    Deposited by: <strong className="text-[#233876] font-bold">{file.uploadedBy || 'Faculty'}</strong>
                   </span>
 
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setInspectFile(file)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#52665C] hover:text-[#0E382F] hover:bg-[#E8F5EF] rounded-xl transition cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#64748B] hover:text-[#233876] hover:bg-[#F1F5F9] rounded-xl transition cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Inspect</span>
@@ -881,7 +881,7 @@ export default function EvidenceVaultHub() {
 
                     <button
                       onClick={() => handleDownloadFile(file)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#0E382F] bg-[#E8F5EF] hover:bg-[#D5EADB] rounded-xl transition cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#233876] bg-[#F1F5F9] hover:bg-[#D5EADB] rounded-xl transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
@@ -906,11 +906,11 @@ export default function EvidenceVaultHub() {
       ) : (
 
         /* ---------------- DENSE AUDIT TABLE VIEW ---------------- */
-        <div className="bg-white rounded-3xl border border-[#E4ECE7] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[950px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C] bg-[#FAFBF9]">
+                <tr className="border-b border-[#E2E8F0] text-xs font-semibold font-black uppercase tracking-wider text-[#64748B] bg-[#F8FAFC]">
                   <th className="py-3.5 px-5">Document & Format</th>
                   <th className="py-3.5 px-4">NBA / NAAC Criterion</th>
                   <th className="py-3.5 px-4">Linked Course Offering</th>
@@ -920,13 +920,13 @@ export default function EvidenceVaultHub() {
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF3F0]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {displayedFiles.map((file) => {
                   const badge = getFileBadge(file.fileName);
                   const hash = generateAuditHash(file.id);
 
                   return (
-                    <tr key={file.id} className="hover:bg-[#FAFBF9] transition">
+                    <tr key={file.id} className="hover:bg-[#F8FAFC] transition">
                       
                       {/* Document Title & File */}
                       <td className="py-4 px-5">
@@ -937,11 +937,11 @@ export default function EvidenceVaultHub() {
                           <div>
                             <div 
                               onClick={() => setInspectFile(file)}
-                              className="font-extrabold text-[#0E382F] hover:underline cursor-pointer"
+                              className="font-extrabold text-[#233876] hover:underline cursor-pointer"
                             >
                               {file.title}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-mono">
+                            <div className="text-xs font-semibold text-slate-400 font-mono">
                               {file.fileName} • {formatBytes(file.fileSize)}
                             </div>
                           </div>
@@ -950,7 +950,7 @@ export default function EvidenceVaultHub() {
 
                       {/* Criteria Code */}
                       <td className="py-4 px-4">
-                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono bg-slate-100 text-slate-700">
+                        <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold font-bold font-mono bg-slate-100 text-slate-700">
                           {file.criteriaCode.replace('_', ' ')}
                         </span>
                       </td>
@@ -958,7 +958,7 @@ export default function EvidenceVaultHub() {
                       {/* Linked Course */}
                       <td className="py-4 px-4 font-medium text-slate-700">
                         {file.courseOffering ? (
-                          <span className="font-bold text-[#0E382F]">
+                          <span className="font-bold text-[#233876]">
                             {file.courseOffering.course.code} (Sem {file.courseOffering.course.semester})
                           </span>
                         ) : (
@@ -967,7 +967,7 @@ export default function EvidenceVaultHub() {
                       </td>
 
                       {/* Cryptographic Hash */}
-                      <td className="py-4 px-4 font-mono text-[11px] text-slate-500">
+                      <td className="py-4 px-4 font-mono text-xs font-semibold text-slate-500">
                         <span className="truncate block max-w-[150px]">{hash}</span>
                       </td>
 
@@ -981,7 +981,7 @@ export default function EvidenceVaultHub() {
                         <button
                           onClick={() => handleToggleVerify(file.id, file.verified)}
                           disabled={!canVerify}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold font-black ${
                             file.verified
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-amber-100 text-amber-800'
@@ -1006,14 +1006,14 @@ export default function EvidenceVaultHub() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setInspectFile(file)}
-                            className="p-1.5 text-slate-500 hover:text-[#0E382F] hover:bg-[#E8F5EF] rounded-xl transition"
+                            className="p-1.5 text-slate-500 hover:text-[#233876] hover:bg-[#F1F5F9] rounded-xl transition"
                             title="Inspect Details"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDownloadFile(file)}
-                            className="p-1.5 text-[#0E382F] hover:bg-[#E8F5EF] rounded-xl transition"
+                            className="p-1.5 text-[#233876] hover:bg-[#F1F5F9] rounded-xl transition"
                             title="Download Artifact"
                           >
                             <Download className="w-4 h-4" />
@@ -1047,13 +1047,13 @@ export default function EvidenceVaultHub() {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 animate-in zoom-in-95 duration-200">
             
             {/* Modal Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-[#EEF3F0]">
+            <div className="flex items-start justify-between pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#E8F5EF] text-[#0E382F] rounded-2xl">
-                  <ShieldCheck className="w-6 h-6 text-[#0E382F]" />
+                <div className="p-3 bg-[#F1F5F9] text-[#233876] rounded-2xl">
+                  <ShieldCheck className="w-6 h-6 text-[#233876]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-[#0E382F]">
+                  <h3 className="text-base font-black text-[#233876]">
                     Accreditation Proof Inspection
                   </h3>
                   <p className="text-xs text-slate-500 font-mono">
@@ -1073,30 +1073,30 @@ export default function EvidenceVaultHub() {
             <div className="space-y-4 text-xs">
               
               <div>
-                <span className="text-[10px] font-black uppercase text-slate-400 block mb-1">Document Title</span>
-                <div className="text-sm font-black text-[#0E382F] bg-[#FAFBF9] p-3 rounded-2xl border border-[#E9EFEA]">
+                <span className="text-xs font-semibold font-black uppercase text-slate-400 block mb-1">Document Title</span>
+                <div className="text-sm font-black text-[#233876] bg-[#F8FAFC] p-3 rounded-2xl border border-[#E9EFEA]">
                   {inspectFile.title}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-[#FAFBF9] p-3 rounded-2xl border border-[#E9EFEA]">
-                  <span className="text-[10px] font-bold text-slate-400 block">File Name</span>
+                <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E9EFEA]">
+                  <span className="text-xs font-semibold font-bold text-slate-400 block">File Name</span>
                   <span className="font-mono font-bold text-slate-800 break-all">{inspectFile.fileName}</span>
                 </div>
-                <div className="bg-[#FAFBF9] p-3 rounded-2xl border border-[#E9EFEA]">
-                  <span className="text-[10px] font-bold text-slate-400 block">File Size & Format</span>
+                <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E9EFEA]">
+                  <span className="text-xs font-semibold font-bold text-slate-400 block">File Size & Format</span>
                   <span className="font-bold text-slate-800">{formatBytes(inspectFile.fileSize)} • PDF Document</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-[#FAFBF9] p-3 rounded-2xl border border-[#E9EFEA]">
-                  <span className="text-[10px] font-bold text-slate-400 block">Target Criterion</span>
-                  <span className="font-extrabold text-[#0E382F]">{inspectFile.criteriaCode.replace('_', ' ')}</span>
+                <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E9EFEA]">
+                  <span className="text-xs font-semibold font-bold text-slate-400 block">Target Criterion</span>
+                  <span className="font-extrabold text-[#233876]">{inspectFile.criteriaCode.replace('_', ' ')}</span>
                 </div>
-                <div className="bg-[#FAFBF9] p-3 rounded-2xl border border-[#E9EFEA]">
-                  <span className="text-[10px] font-bold text-slate-400 block">Course Mapping</span>
+                <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E9EFEA]">
+                  <span className="text-xs font-semibold font-bold text-slate-400 block">Course Mapping</span>
                   <span className="font-bold text-slate-800">
                     {inspectFile.courseOffering ? inspectFile.courseOffering.course.code : 'General Program File'}
                   </span>
@@ -1104,8 +1104,8 @@ export default function EvidenceVaultHub() {
               </div>
 
               {/* SHA-256 Hash Display */}
-              <div className="bg-[#0E382F] text-white p-4 rounded-2xl space-y-1.5 font-mono">
-                <div className="flex items-center justify-between text-[10px] text-emerald-300">
+              <div className="bg-[#233876] text-white p-4 rounded-2xl space-y-1.5 font-mono">
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
                   <span>CRYPTOGRAPHIC INTEGRITY CERTIFICATE</span>
                   <button
                     onClick={() => handleCopyHash(generateAuditHash(inspectFile.id))}
@@ -1118,7 +1118,7 @@ export default function EvidenceVaultHub() {
                 <div className="text-xs break-all font-bold text-emerald-100">
                   {generateAuditHash(inspectFile.id)}
                 </div>
-                <div className="text-[10px] text-slate-300 pt-1 border-t border-white/10 flex items-center gap-1.5">
+                <div className="text-xs font-semibold text-slate-300 pt-1 border-t border-white/10 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                   <span>Verified by Lovely Professional University Accreditation Authority</span>
                 </div>
@@ -1127,7 +1127,7 @@ export default function EvidenceVaultHub() {
               {/* Auditor Status Bar */}
               <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-500 block">Certification Status</span>
+                  <span className="text-xs font-semibold font-bold uppercase text-slate-500 block">Certification Status</span>
                   <span className={`text-xs font-black ${inspectFile.verified ? 'text-emerald-700' : 'text-amber-700'}`}>
                     {inspectFile.verified ? '✓ Certified Peer Review Evidence' : '⏳ Pending Peer Audit Review'}
                   </span>
@@ -1154,7 +1154,7 @@ export default function EvidenceVaultHub() {
               </button>
               <button
                 onClick={() => handleDownloadFile(inspectFile)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-black transition shadow-sm"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-black transition shadow-sm"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Verified File</span>
@@ -1173,13 +1173,13 @@ export default function EvidenceVaultHub() {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200 space-y-6">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#EEF3F0]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#E8F5EF] text-[#0E382F] rounded-2xl">
-                  <UploadCloud className="w-6 h-6 text-[#0E382F]" />
+                <div className="p-3 bg-[#F1F5F9] text-[#233876] rounded-2xl">
+                  <UploadCloud className="w-6 h-6 text-[#233876]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-[#0E382F]">Deposit Evidence Artifact</h3>
+                  <h3 className="text-base font-black text-[#233876]">Deposit Evidence Artifact</h3>
                   <p className="text-xs text-slate-500">Attach compliance document to NBA criteria</p>
                 </div>
               </div>
@@ -1193,35 +1193,35 @@ export default function EvidenceVaultHub() {
 
             {/* Quick Template Presets */}
             <div className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+              <span className="text-xs font-semibold font-black uppercase tracking-wider text-slate-400 block">
                 Quick Template Presets (Auto-Fill)
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => applyPresetTemplate('course-file')}
-                  className="px-2.5 py-1 rounded-xl bg-[#FAFBF9] hover:bg-[#E8F5EF] border border-[#DCE8E0] text-[11px] font-bold text-[#0E382F] transition"
+                  className="px-2.5 py-1 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#DCE8E0] text-xs font-semibold font-bold text-[#233876] transition"
                 >
                   📘 C3 Course Dossier
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetTemplate('qp-rubric')}
-                  className="px-2.5 py-1 rounded-xl bg-[#FAFBF9] hover:bg-[#E8F5EF] border border-[#DCE8E0] text-[11px] font-bold text-[#0E382F] transition"
+                  className="px-2.5 py-1 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#DCE8E0] text-xs font-semibold font-bold text-[#233876] transition"
                 >
                   📝 C3 QP & Rubric
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetTemplate('scripts')}
-                  className="px-2.5 py-1 rounded-xl bg-[#FAFBF9] hover:bg-[#E8F5EF] border border-[#DCE8E0] text-[11px] font-bold text-[#0E382F] transition"
+                  className="px-2.5 py-1 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#DCE8E0] text-xs font-semibold font-bold text-[#233876] transition"
                 >
                   📄 C4 Evaluated Scripts
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetTemplate('cqi')}
-                  className="px-2.5 py-1 rounded-xl bg-[#FAFBF9] hover:bg-[#E8F5EF] border border-[#DCE8E0] text-[11px] font-bold text-[#0E382F] transition"
+                  className="px-2.5 py-1 rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#DCE8E0] text-xs font-semibold font-bold text-[#233876] transition"
                 >
                   🔄 C7 CQI Remedial
                 </button>
@@ -1230,7 +1230,7 @@ export default function EvidenceVaultHub() {
 
             <form onSubmit={handleUploadSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52665C] mb-1">
+                <label className="block text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B] mb-1">
                   Document Title *
                 </label>
                 <input
@@ -1239,12 +1239,12 @@ export default function EvidenceVaultHub() {
                   placeholder="e.g. CS301 IA1 Question Paper, Rubrics & Sample Evaluated Answer Scripts"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800"
+                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52665C] mb-1">
+                <label className="block text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B] mb-1">
                   File Name *
                 </label>
                 <input
@@ -1253,19 +1253,19 @@ export default function EvidenceVaultHub() {
                   placeholder="e.g. CS301_IA1_Evaluation_Dossier.pdf"
                   value={newFileName}
                   onChange={(e) => setNewFileName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 font-mono text-slate-800"
+                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 font-mono text-slate-800"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52665C] mb-1">
+                  <label className="block text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B] mb-1">
                     NBA / NAAC Criterion *
                   </label>
                   <select
                     value={newCriteriaCode}
                     onChange={(e) => setNewCriteriaCode(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800 bg-white"
+                    className="w-full px-3 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800 bg-white"
                   >
                     {CRITERIA_OPTIONS.filter((c) => c.code !== 'ALL').map((c) => (
                       <option key={c.code} value={c.code}>
@@ -1276,13 +1276,13 @@ export default function EvidenceVaultHub() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52665C] mb-1">
+                  <label className="block text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B] mb-1">
                     Link to Course (Optional)
                   </label>
                   <select
                     value={newOfferingId}
                     onChange={(e) => setNewOfferingId(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800 bg-white"
+                    className="w-full px-3 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800 bg-white"
                   >
                     <option value="">General Program Document</option>
                     {offerings.map((o) => (
@@ -1295,7 +1295,7 @@ export default function EvidenceVaultHub() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52665C] mb-1">
+                <label className="block text-xs font-semibold font-bold uppercase tracking-wider text-[#64748B] mb-1">
                   Metadata Tags
                 </label>
                 <input
@@ -1303,11 +1303,11 @@ export default function EvidenceVaultHub() {
                   placeholder="e.g. NBA SAR, Criterion 3, Assessment Blueprint, Direct Attainment"
                   value={newTags}
                   onChange={(e) => setNewTags(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800"
+                  className="w-full px-3.5 py-2.5 border border-[#D8E4DC] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800"
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#EEF3F0] flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowUploadModal(false)}
@@ -1318,7 +1318,7 @@ export default function EvidenceVaultHub() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#164E41] text-white rounded-xl text-xs font-black transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-black transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

@@ -157,23 +157,23 @@ export default function AdminDashboardPage() {
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0E382F] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#C5E4D4]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#233876] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#CBD5E1]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* HEADER: Institutional Command Center */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5A93C]/15 text-[#B8801C] text-xs font-extrabold border border-[#E5A93C]/30">
-            <Shield className="w-3.5 h-3.5 text-[#E5A93C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F15A24]/15 text-[#B8801C] text-xs font-extrabold border border-[#F15A24]/30">
+            <Shield className="w-3.5 h-3.5 text-[#F15A24]" />
             <span>Lovely Professional University • Institutional Super Admin</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#233876] tracking-tight">
             University Executive Control Center
           </h1>
-          <p className="text-xs sm:text-sm text-[#52665C] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-2xl leading-relaxed">
             Centralized institutional governance for Lovely Professional University. Monitor multi-school outcome taxonomies, live institutional CO-PO attainment rollups, and NBA Tier-I Washington Accord accreditation readiness.
           </p>
         </div>
@@ -183,17 +183,17 @@ export default function AdminDashboardPage() {
           <button
             onClick={handleExportSar}
             disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5 text-[#E5A93C]" />
+            <Download className="w-3.5 h-3.5 text-[#F15A24]" />
             <span>{isExporting ? 'Compiling Live SAR...' : 'Export University SAR'}</span>
           </button>
           
           <Link
             href="/users"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#233876]/20 text-xs font-bold text-[#233876] hover:bg-[#F2F6F3] transition shadow-2xs"
           >
-            <Users className="w-3.5 h-3.5 text-[#0E382F]" />
+            <Users className="w-3.5 h-3.5 text-[#233876]" />
             <span>Manage Users</span>
           </Link>
         </div>
@@ -202,86 +202,86 @@ export default function AdminDashboardPage() {
       {/* TOP 5 INSTITUTIONAL METRICS (LIVE DATABASE COUNTS) */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Academic Schools</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">Academic Schools</span>
+            <div className="text-2xl font-black text-[#233876] mt-2">
               {departments.length > 0 ? `${departments.length} Schools` : '2 Schools'}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-[#0E382F] font-bold">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#233876] font-bold">
               {totalProgramsCount > 0 ? `${totalProgramsCount} Programs` : 'B.Tech / M.Tech'}
             </span>
             <span className="text-emerald-700 font-extrabold">Active</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Faculty Body</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">Faculty Body</span>
+            <div className="text-2xl font-black text-[#233876] mt-2">
               {totalFacultyCount > 0 ? totalFacultyCount : '5+'}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">100% Onboarded</span>
             <span className="text-xs font-bold text-slate-500">1:18 Ratio</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Student Cohort</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">Student Cohort</span>
+            <div className="text-2xl font-black text-[#233876] mt-2">
               {totalStudentCount > 0 ? totalStudentCount : '40+'}
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-[#0E382F] font-bold">UG Engineering</span>
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#233876] font-bold">UG Engineering</span>
             <span className="text-emerald-700 font-extrabold">Enrolled</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">PO Attainment Score</span>
-            <div className="text-2xl font-black text-[#0E382F] mt-2">
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">PO Attainment Score</span>
+            <div className="text-2xl font-black text-[#233876] mt-2">
               {poAttainmentScore.toFixed(2)} <span className="text-xs text-slate-400 font-semibold">/ 3.0</span>
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">Target 2.0 Met</span>
             <span className="text-emerald-700 font-black">+{((poAttainmentScore / 3.0) * 100).toFixed(1)}%</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between col-span-2 lg:col-span-1">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">NBA Tier-I Score</span>
-            <div className="text-2xl font-black text-[#E5A93C] mt-2">
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">NBA Tier-I Score</span>
+            <div className="text-2xl font-black text-[#F15A24] mt-2">
               785 <span className="text-xs text-slate-400 font-semibold">/ 1000</span>
             </div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">Eligible 5 Yrs</span>
-            <span className="text-[#0E382F] font-extrabold">Criterion 1-10</span>
+            <span className="text-[#233876] font-extrabold">Criterion 1-10</span>
           </div>
         </div>
 
       </div>
 
       {/* TABS: SCHOOLS / AUDIT LOGS */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs space-y-6">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('schools')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
                 activeTab === 'schools'
-                  ? 'bg-[#0E382F] text-white shadow-xs'
-                  : 'text-[#52665C] hover:bg-[#F8F9F5] hover:text-[#0E382F]'
+                  ? 'bg-[#233876] text-white shadow-xs'
+                  : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#233876]'
               }`}
             >
               School Performance Breakdown ({departments.length})
@@ -290,8 +290,8 @@ export default function AdminDashboardPage() {
               onClick={() => setActiveTab('audit')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
                 activeTab === 'audit'
-                  ? 'bg-[#0E382F] text-white shadow-xs'
-                  : 'text-[#52665C] hover:bg-[#F8F9F5] hover:text-[#0E382F]'
+                  ? 'bg-[#233876] text-white shadow-xs'
+                  : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#233876]'
               }`}
             >
               Institutional Audit Trail (Live: {auditLogs.length})
@@ -306,7 +306,7 @@ export default function AdminDashboardPage() {
                 placeholder="Search school or code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-[#F8F9F5] border border-[#D5E2DB] rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0E382F]"
+                className="w-full pl-9 pr-3 py-1.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#233876]"
               />
             </div>
           )}
@@ -326,7 +326,7 @@ export default function AdminDashboardPage() {
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+                  <tr className="border-b border-[#E2E8F0] text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
                     <th className="py-3 px-4">School & Code</th>
                     <th className="py-3 px-4">Dean / Head</th>
                     <th className="py-3 px-4">Programs</th>
@@ -337,7 +337,7 @@ export default function AdminDashboardPage() {
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF3F0]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {filteredDepartments.map((dept) => {
                     const headName = dept.users && dept.users.length > 0
                       ? dept.users[0].fullName
@@ -348,22 +348,22 @@ export default function AdminDashboardPage() {
                     const attainmentPct = dept.code === 'CSE' ? '82.4%' : '80.8%';
 
                     return (
-                      <tr key={dept.id || dept.code} className="hover:bg-[#FAFBF9] transition">
-                        <td className="py-3.5 px-4 font-bold text-[#0E382F]">
+                      <tr key={dept.id || dept.code} className="hover:bg-[#F8FAFC] transition">
+                        <td className="py-3.5 px-4 font-bold text-[#233876]">
                           <div className="font-extrabold">{dept.name}</div>
-                          <div className="text-[10px] text-[#52665C] font-semibold">{dept.code}</div>
+                          <div className="text-xs font-semibold text-[#64748B] font-semibold">{dept.code}</div>
                         </td>
                         <td className="py-3.5 px-4 font-medium text-slate-700">{headName}</td>
-                        <td className="py-3.5 px-4 font-bold text-[#0E382F]">{progCount} UG/PG</td>
+                        <td className="py-3.5 px-4 font-bold text-[#233876]">{progCount} UG/PG</td>
                         <td className="py-3.5 px-4 font-medium text-slate-700">{facCount}</td>
                         <td className="py-3.5 px-4 font-medium text-slate-700">{stuCount}</td>
-                        <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                        <td className="py-3.5 px-4 font-black text-[#233876]">
                           <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
                             {attainmentPct}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold font-extrabold bg-[#F1F5F9] text-[#233876] border border-[#233876]/15">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                             Tier-I Ready
                           </span>
@@ -371,7 +371,7 @@ export default function AdminDashboardPage() {
                         <td className="py-3.5 px-4 text-right">
                           <Link
                             href={`/courses?dept=${dept.code}`}
-                            className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF] rounded-lg transition"
+                            className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[#233876] hover:bg-[#F1F5F9] rounded-lg transition"
                           >
                             Inspect
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -410,16 +410,16 @@ export default function AdminDashboardPage() {
                 return (
                   <div
                     key={log.id}
-                    className="p-4 rounded-2xl bg-[#F8F9F5] border border-[#E4ECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div className="space-y-1">
-                      <div className="text-xs font-bold text-[#0E382F]">{log.action}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs font-bold text-[#233876]">{log.action}</div>
+                      <div className="text-xs font-semibold text-slate-500">
                         Initiated by <span className="font-semibold text-slate-700">{userName}</span>
                         {log.ipAddress ? ` • IP: ${log.ipAddress}` : ''}
                       </div>
                     </div>
-                    <div className="text-[11px] font-bold text-[#52665C] bg-white px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto shrink-0 flex items-center gap-1.5">
+                    <div className="text-xs font-semibold font-bold text-[#64748B] bg-white px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto shrink-0 flex items-center gap-1.5">
                       <Clock className="w-3 h-3 text-slate-400" />
                       <span>{timeStr}</span>
                     </div>

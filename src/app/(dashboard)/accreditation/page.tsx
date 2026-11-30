@@ -68,8 +68,8 @@ interface AccreditationData {
 function StatusBadge({ status }: { status: string }) {
   if (status === 'COMPLIANT' || status === 'Met') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
-        <CheckCircle2 className="w-3.5 h-3.5 text-[#0E382F]" />
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
+        <CheckCircle2 className="w-3.5 h-3.5 text-[#233876]" />
         Compliant
       </span>
     );
@@ -239,12 +239,12 @@ export default function AccreditationPage() {
     <div className="space-y-6 pb-16 animate-in fade-in duration-500">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="p-4 bg-[#E8F5EF] border border-[#0E382F]/20 rounded-2xl text-[#0E382F] text-sm flex items-center justify-between shadow-xs">
+        <div className="p-4 bg-[#F1F5F9] border border-[#233876]/20 rounded-2xl text-[#233876] text-sm flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <p className="font-medium">{successMsg}</p>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -263,18 +263,18 @@ export default function AccreditationPage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-[#0E382F] text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-radial from-[#E8F5EF] to-transparent pointer-events-none" />
+      <div className="bg-[#233876] text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-radial from-[#F1F5F9] to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EF]/10 text-[#E8F5EF] border border-[#E8F5EF]/20 text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F1F5F9]/10 text-[#F1F5F9] border border-[#F1F5F9]/20 text-xs font-semibold uppercase tracking-wider mb-3">
               <Building className="w-3.5 h-3.5" />
               <span>Lovely Professional University • Accreditation Governance</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               NBA Accreditation Hub & Criteria Tracker
             </h1>
-            <p className="text-[#E8F5EF]/80 text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="text-[#F1F5F9]/80 text-sm mt-1 max-w-2xl leading-relaxed">
               Real-time Self-Assessment Report (SAR) compliance ledger for NBA Tier-I Undergraduate Engineering (1000 Marks Framework).
               Tracking Criteria 1 through 10 readiness and digital evidence proofs.
             </p>
@@ -285,16 +285,16 @@ export default function AccreditationPage() {
               href="/accreditation/evidence"
               className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl border border-white/20 transition-all"
             >
-              <FolderOpen className="w-4 h-4 text-[#E5A93C]" />
+              <FolderOpen className="w-4 h-4 text-[#F15A24]" />
               <span>Evidence Vault</span>
             </Link>
 
             <button
               onClick={handleExportCSV}
               disabled={!data}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#E5A93C] hover:bg-[#d49b33] text-[#0E382F] font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-[#F15A24] hover:bg-[#d49b33] text-[#233876] font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
             >
-              <Download className="w-4 h-4 text-[#0E382F]" />
+              <Download className="w-4 h-4 text-[#233876]" />
               <span>Export SAR Criteria CSV</span>
             </button>
           </div>
@@ -303,7 +303,7 @@ export default function AccreditationPage() {
 
       {loading ? (
         <div className="py-24 text-center bg-white rounded-3xl border border-slate-200 shadow-xs">
-          <RefreshCw className="w-10 h-10 text-[#0E382F] animate-spin mx-auto mb-3" />
+          <RefreshCw className="w-10 h-10 text-[#233876] animate-spin mx-auto mb-3" />
           <p className="text-base font-bold text-slate-800">Loading Institutional Accreditation Ledger...</p>
           <p className="text-xs text-slate-400 mt-1">Aggregating NBA Criteria 1–10 metrics for Lovely Professional University</p>
         </div>
@@ -317,21 +317,21 @@ export default function AccreditationPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Total Projected Marks
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
                   <Award className="w-4 h-4" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0E382F] font-mono">
+                <span className="text-3xl font-extrabold text-[#233876] font-mono">
                   {data.cycle.achievedScore}
                 </span>
                 <span className="text-xs text-slate-400 font-semibold font-mono">/ 1000</span>
               </div>
-              <div className="mt-2 text-xs font-semibold text-[#0E382F] flex items-center gap-1">
+              <div className="mt-2 text-xs font-semibold text-[#233876] flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>+{data.cycle.achievedScore - data.cycle.targetScore} marks above Tier-I threshold (750)</span>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#0E382F]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#233876]" />
             </div>
 
             {/* Overall Readiness Percentage */}
@@ -340,23 +340,23 @@ export default function AccreditationPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   SAR Readiness Index
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
                   <ShieldCheck className="w-4 h-4" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0E382F] font-mono">
+                <span className="text-3xl font-extrabold text-[#233876] font-mono">
                   {data.cycle.readinessPercentage}%
                 </span>
                 <span className="text-xs text-slate-400 font-semibold">Accreditation Ready</span>
               </div>
               <div className="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
                 <div
-                  className="bg-[#0E382F] h-1.5 rounded-full transition-all duration-500"
+                  className="bg-[#233876] h-1.5 rounded-full transition-all duration-500"
                   style={{ width: `${data.cycle.readinessPercentage}%` }}
                 />
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#0E382F]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#233876]" />
             </div>
 
             {/* Criterion 3 Outcome Score */}
@@ -365,18 +365,18 @@ export default function AccreditationPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Criterion 3 (CO/PO OBE)
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
-                  <Sparkles className="w-4 h-4 text-[#E5A93C]" />
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
+                  <Sparkles className="w-4 h-4 text-[#F15A24]" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold text-slate-900 font-mono">108</span>
                 <span className="text-xs text-slate-400 font-semibold font-mono">/ 120 (90%)</span>
               </div>
-              <div className="mt-2 text-xs font-semibold text-[#0E382F]">
+              <div className="mt-2 text-xs font-semibold text-[#233876]">
                 <span>Direct & Indirect Attainment Verified</span>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#E5A93C]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#F15A24]" />
             </div>
 
             {/* Verified Evidence Documents */}
@@ -385,12 +385,12 @@ export default function AccreditationPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Evidence Vault Proofs
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
                   <FileCheck2 className="w-4 h-4" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0E382F] font-mono">
+                <span className="text-3xl font-extrabold text-[#233876] font-mono">
                   {data.cycle.totalEvidenceFiles}
                 </span>
                 <span className="text-xs text-slate-400 font-semibold">Digital Proofs Attached</span>
@@ -398,12 +398,12 @@ export default function AccreditationPage() {
               <div className="mt-2 text-xs font-medium text-slate-500">
                 <Link
                   href="/accreditation/evidence"
-                  className="text-[#0E382F] font-bold hover:underline flex items-center gap-1"
+                  className="text-[#233876] font-bold hover:underline flex items-center gap-1"
                 >
                   View digital vault <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#0E382F]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#233876]" />
             </div>
           </div>
 
@@ -413,7 +413,7 @@ export default function AccreditationPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Cycle Framework:
               </span>
-              <span className="px-3 py-1 bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20 rounded-xl text-xs font-bold">
+              <span className="px-3 py-1 bg-[#F1F5F9] text-[#233876] border border-[#233876]/20 rounded-xl text-xs font-bold">
                 NBA Tier-I Undergraduate Engineering
               </span>
 
@@ -427,7 +427,7 @@ export default function AccreditationPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-2">
                 Current Status:
               </span>
-              <span className="px-3 py-1 bg-[#E5A93C]/20 text-[#0E382F] border border-[#E5A93C]/40 rounded-xl text-xs font-bold">
+              <span className="px-3 py-1 bg-[#F15A24]/20 text-[#233876] border border-[#F15A24]/40 rounded-xl text-xs font-bold">
                 {data.cycle.status}
               </span>
             </div>
@@ -439,7 +439,7 @@ export default function AccreditationPage() {
                   value={data.cycle.status}
                   onChange={(e) => handleCycleStatusChange(e.target.value)}
                   disabled={updatingStatus}
-                  className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-white text-slate-800 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                  className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-white text-slate-800 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                 >
                   <option value="PREPARING">PREPARING</option>
                   <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -452,7 +452,7 @@ export default function AccreditationPage() {
 
           {/* Criteria Master Table */}
           <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-6 bg-[#F8F9F5] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-6 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   NBA Tier-I Undergraduate Engineering: Criteria 1 to 10 Breakdown
@@ -461,7 +461,7 @@ export default function AccreditationPage() {
                   Click on any criterion to inspect sub-criteria mark allocations, rubrics, and attached digital evidence proofs
                 </p>
               </div>
-              <span className="text-xs font-bold px-3 py-1.5 bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20 rounded-xl self-start sm:self-auto">
+              <span className="text-xs font-bold px-3 py-1.5 bg-[#F1F5F9] text-[#233876] border border-[#233876]/20 rounded-xl self-start sm:self-auto">
                 Program: {data.cycle.program?.code || 'BTECH-CSE'} • {data.cycle.program?.name}
               </span>
             </div>
@@ -469,7 +469,7 @@ export default function AccreditationPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                  <tr className="bg-slate-50 text-xs font-semibold font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
                     <th className="py-3.5 px-4 w-12 text-center">#</th>
                     <th className="py-3.5 px-4">Criterion Title</th>
                     <th className="py-3.5 px-4 text-center">Weightage</th>
@@ -489,24 +489,24 @@ export default function AccreditationPage() {
                         <tr
                           onClick={() => toggleExpand(c.code)}
                           className={`hover:bg-slate-50/80 cursor-pointer transition-colors ${
-                            isOBECriterion ? 'bg-[#E8F5EF]/30' : ''
+                            isOBECriterion ? 'bg-[#F1F5F9]/30' : ''
                           }`}
                         >
                           <td className="py-4 px-4 text-center text-slate-400">
                             {isExpanded ? (
-                              <ChevronDown className="w-4 h-4 text-[#0E382F] mx-auto" />
+                              <ChevronDown className="w-4 h-4 text-[#233876] mx-auto" />
                             ) : (
                               <ChevronRight className="w-4 h-4 text-slate-400 mx-auto" />
                             )}
                           </td>
                           <td className="py-4 px-4">
                             <div className="flex items-center gap-2.5">
-                              <span className="font-mono font-bold text-[#0E382F] uppercase text-xs">
+                              <span className="font-mono font-bold text-[#233876] uppercase text-xs">
                                 C{idx + 1}
                               </span>
                               <span className="font-bold text-slate-900">{c.title}</span>
                               {isOBECriterion && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#0E382F] text-white">
+                                <span className="px-2 py-0.5 rounded-md text-xs font-semibold font-bold bg-[#233876] text-white">
                                   Outcome360 Engine
                                 </span>
                               )}
@@ -515,7 +515,7 @@ export default function AccreditationPage() {
                           <td className="py-4 px-4 text-center font-mono font-bold text-slate-700">
                             {c.maxMarks} Marks
                           </td>
-                          <td className="py-4 px-4 text-center font-mono font-bold text-[#0E382F]">
+                          <td className="py-4 px-4 text-center font-mono font-bold text-[#233876]">
                             {c.achievedMarks}
                           </td>
                           <td className="py-4 px-4 w-44">
@@ -524,7 +524,7 @@ export default function AccreditationPage() {
                                 <div
                                   className={`h-1.5 rounded-full ${
                                     c.percentage >= 80
-                                      ? 'bg-[#0E382F]'
+                                      ? 'bg-[#233876]'
                                       : c.percentage >= 60
                                       ? 'bg-blue-600'
                                       : 'bg-amber-500'
@@ -532,7 +532,7 @@ export default function AccreditationPage() {
                                   style={{ width: `${c.percentage}%` }}
                                 />
                               </div>
-                              <span className="font-mono text-[11px] text-slate-600 font-semibold">
+                              <span className="font-mono text-xs font-semibold text-slate-600 font-semibold">
                                 {c.percentage}%
                               </span>
                             </div>
@@ -541,7 +541,7 @@ export default function AccreditationPage() {
                             <Link
                               href={`/accreditation/evidence?criteria=${c.code}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#E8F5EF] hover:text-[#0E382F] text-slate-700 font-bold text-[11px] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#F1F5F9] hover:text-[#233876] text-slate-700 font-bold text-xs font-semibold transition-colors"
                             >
                               <FileCheck2 className="w-3.5 h-3.5 text-slate-500" />
                               <span>{c.evidenceCount} Files</span>
@@ -557,7 +557,7 @@ export default function AccreditationPage() {
                           <tr className="bg-slate-50/60">
                             <td colSpan={7} className="p-0">
                               <div className="px-12 py-4 border-y border-slate-200/60 space-y-3">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                <span className="text-xs font-semibold font-bold uppercase tracking-wider text-slate-400 block">
                                   Sub-criteria Breakdown & Mark Allocation
                                 </span>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -567,13 +567,13 @@ export default function AccreditationPage() {
                                       className="flex items-center justify-between p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs"
                                     >
                                       <div className="flex items-center gap-2.5 pr-2">
-                                        <span className="font-mono font-bold text-[#0E382F] text-[11px]">
+                                        <span className="font-mono font-bold text-[#233876] text-xs font-semibold">
                                           {sub.code}
                                         </span>
                                         <span className="text-slate-800 text-xs font-semibold">{sub.title}</span>
                                       </div>
                                       <div className="flex items-center gap-2 shrink-0">
-                                        <span className="font-mono text-xs font-bold text-[#0E382F]">
+                                        <span className="font-mono text-xs font-bold text-[#233876]">
                                           {sub.achievedMarks}
                                         </span>
                                         <span className="font-mono text-xs text-slate-400">/ {sub.maxMarks}</span>

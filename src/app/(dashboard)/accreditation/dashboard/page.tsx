@@ -73,23 +73,23 @@ export default function AccreditationDashboardPage() {
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0E382F] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#C5E4D4]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#233876] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#CBD5E1]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* HEADER: Accreditation Coordinator Command Hub */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_2px_12px_rgba(14,56,47,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EF] text-[#0E382F] text-xs font-extrabold border border-[#0E382F]/20">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#E5A93C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F1F5F9] text-[#233876] text-xs font-extrabold border border-[#233876]/20">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#F15A24]" />
             <span>Dr. Rajiv Sharma • NBA Tier-I & NAAC Accreditation Coordinator</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#233876] tracking-tight">
             NBA Tier-I SAR & NAAC Criterion 3 Command Hub
           </h1>
-          <p className="text-xs sm:text-sm text-[#52665C] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] max-w-2xl leading-relaxed">
             Lead the accreditation evaluation for Lovely Professional University. Compile Criterion 1 through 10 documentation, audit Program Outcomes (POs 1–12), verify evidence proofs, and export Self Assessment Reports.
           </p>
         </div>
@@ -99,17 +99,17 @@ export default function AccreditationDashboardPage() {
           <button
             onClick={handleExportSarTable}
             disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0E382F] hover:bg-[#164E41] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold transition shadow-sm disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5 text-[#E5A93C]" />
+            <Download className="w-3.5 h-3.5 text-[#F15A24]" />
             <span>{isExporting ? 'Generating SAR...' : 'Export SAR Criterion 3 PDF'}</span>
           </button>
           
           <Link
             href="/accreditation/evidence"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#0E382F]/20 text-xs font-bold text-[#0E382F] hover:bg-[#F2F6F3] transition shadow-2xs"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-[#233876]/20 text-xs font-bold text-[#233876] hover:bg-[#F2F6F3] transition shadow-2xs"
           >
-            <FileCheck className="w-3.5 h-3.5 text-[#0E382F]" />
+            <FileCheck className="w-3.5 h-3.5 text-[#233876]" />
             <span>Digital Evidence Vault</span>
           </Link>
         </div>
@@ -118,45 +118,45 @@ export default function AccreditationDashboardPage() {
       {/* ACCREDITATION SCORE METRICS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">NBA Composite Score</span>
-            <div className="text-3xl font-black text-[#0E382F] mt-2">785 <span className="text-xs text-slate-400 font-semibold">/ 1000</span></div>
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">NBA Composite Score</span>
+            <div className="text-3xl font-black text-[#233876] mt-2">785 <span className="text-xs text-slate-400 font-semibold">/ 1000</span></div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">Benchmark ≥650</span>
             <span className="text-emerald-700 font-black">5-Yr Tier-I Eligible</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Criterion 3 (CO-PO)</span>
-            <div className="text-3xl font-black text-[#E5A93C] mt-2">110 <span className="text-xs text-slate-400 font-semibold">/ 120</span></div>
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">Criterion 3 (CO-PO)</span>
+            <div className="text-3xl font-black text-[#F15A24] mt-2">110 <span className="text-xs text-slate-400 font-semibold">/ 120</span></div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
-            <span className="text-[#0E382F] font-bold">Subcriteria 3.1-3.3</span>
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
+            <span className="text-[#233876] font-bold">Subcriteria 3.1-3.3</span>
             <span className="text-emerald-700 font-extrabold">Audit Ready</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">POs Attained</span>
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">POs Attained</span>
             <div className="text-3xl font-black text-emerald-700 mt-2">12 / 12</div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">Target 2.0 Met</span>
             <span className="text-xs font-bold text-slate-500">100% Attained</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <span className="text-[11px] font-bold text-[#52665C] uppercase tracking-wider">Evidence Locker</span>
-            <div className="text-3xl font-black text-[#0E382F] mt-2">147 Files</div>
+            <span className="text-xs font-semibold font-bold text-[#64748B] uppercase tracking-wider">Evidence Locker</span>
+            <div className="text-3xl font-black text-[#233876] mt-2">147 Files</div>
           </div>
-          <div className="mt-3 pt-2 border-t border-[#EEF3F0] flex items-center justify-between text-[11px]">
+          <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold">
             <span className="text-emerald-700 font-bold">Verified Proofs</span>
             <span className="text-slate-500 font-bold">0 Missing</span>
           </div>
@@ -165,23 +165,23 @@ export default function AccreditationDashboardPage() {
       </div>
 
       {/* CRITERION 1 TO 10 PROGRESS TABLE */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs space-y-6">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF3F0] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="text-base font-black text-[#0E382F]">
+            <h2 className="text-base font-black text-[#233876]">
               NBA Tier-I Criteria 1 to 10 Evaluation Matrix
             </h2>
-            <p className="text-xs text-[#52665C]">
+            <p className="text-xs text-[#64748B]">
               Institutional self-evaluation scores mapped to National Board of Accreditation guidelines.
             </p>
           </div>
 
           <Link
             href="/accreditation/criteria"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9F5] border border-[#D5E2DB] text-xs font-bold text-[#0E382F] hover:bg-[#E8F5EF]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-bold text-[#233876] hover:bg-[#F1F5F9]"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0E382F]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#233876]" />
             <span>Detailed Criteria View</span>
           </Link>
         </div>
@@ -189,7 +189,7 @@ export default function AccreditationDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#EEF3F0] text-[11px] font-black uppercase tracking-wider text-[#52665C]">
+              <tr className="border-b border-[#E2E8F0] text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
                 <th className="py-3 px-4">Criterion No.</th>
                 <th className="py-3 px-4">Criterion Name</th>
                 <th className="py-3 px-4">Max Weightage</th>
@@ -199,41 +199,41 @@ export default function AccreditationDashboardPage() {
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF3F0]">
+            <tbody className="divide-y divide-[#E2E8F0]">
               {nbaCriteria.map((c) => {
                 const percent = Math.round((c.awardedMarks / c.maxMarks) * 100);
                 return (
-                  <tr key={c.id} className={`hover:bg-[#FAFBF9] transition ${c.highlight ? 'bg-[#E8F5EF]/30' : ''}`}>
-                    <td className="py-3.5 px-4 font-black text-[#0E382F]">
+                  <tr key={c.id} className={`hover:bg-[#F8FAFC] transition ${c.highlight ? 'bg-[#F1F5F9]/30' : ''}`}>
+                    <td className="py-3.5 px-4 font-black text-[#233876]">
                       Criterion {c.id}
                       {c.highlight && (
-                        <span className="ml-2 px-1.5 py-0.5 rounded-sm bg-[#E5A93C] text-white text-[9px] font-black">
+                        <span className="ml-2 px-1.5 py-0.5 rounded-sm bg-[#F15A24] text-white text-[9px] font-black">
                           OBE CORE
                         </span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-800">{c.name}</td>
                     <td className="py-3.5 px-4 font-semibold text-slate-600">{c.maxMarks} Marks</td>
-                    <td className="py-3.5 px-4 font-black text-[#0E382F]">{c.awardedMarks} Marks</td>
+                    <td className="py-3.5 px-4 font-black text-[#233876]">{c.awardedMarks} Marks</td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">
                         <div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
                           <div 
-                            className="h-full bg-[#0E382F] rounded-full"
+                            className="h-full bg-[#233876] rounded-full"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
-                        <span className="font-bold text-[#0E382F]">{percent}%</span>
+                        <span className="font-bold text-[#233876]">{percent}%</span>
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-medium text-slate-600">
-                      <span className="inline-flex items-center gap-1 text-[#0E382F] font-bold">
+                      <span className="inline-flex items-center gap-1 text-[#233876] font-bold">
                         <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
                         {c.proofCount} files
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E8F5EF] text-[#0E382F]">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold font-extrabold bg-[#F1F5F9] text-[#233876]">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         {c.status}
                       </span>
@@ -248,19 +248,19 @@ export default function AccreditationDashboardPage() {
       </div>
 
       {/* PO1 TO PO12 ROLLUP OVERVIEW */}
-      <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex items-center justify-between border-b border-[#EEF3F0] pb-4">
+      <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
           <div>
-            <h2 className="text-base font-black text-[#0E382F]">
+            <h2 className="text-base font-black text-[#233876]">
               Program Outcomes (PO 1–12) Weighted Rollup Matrix
             </h2>
-            <p className="text-xs text-[#52665C]">
+            <p className="text-xs text-[#64748B]">
               B.Tech CSE AY 2026-27 (Odd) • 0–3.0 Scale • Direct (80%) + Indirect (20%)
             </p>
           </div>
           <Link
             href="/co-po-mapping"
-            className="text-xs font-bold text-[#0E382F] hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-[#233876] hover:underline flex items-center gap-1"
           >
             <span>View Full Mapping Matrix</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -269,13 +269,13 @@ export default function AccreditationDashboardPage() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {poRollup.map((po) => (
-            <div key={po.code} className="p-3.5 rounded-2xl bg-[#F8F9F5] border border-[#E4ECE7] flex flex-col justify-between">
+            <div key={po.code} className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col justify-between">
               <div>
-                <span className="text-xs font-black text-[#0E382F] block">{po.code}</span>
-                <span className="text-[10px] text-[#52665C] truncate block">{po.title}</span>
+                <span className="text-xs font-black text-[#233876] block">{po.code}</span>
+                <span className="text-xs font-semibold text-[#64748B] truncate block">{po.title}</span>
               </div>
               <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
-                <span className="text-sm font-black text-[#0E382F]">{po.score}</span>
+                <span className="text-sm font-black text-[#233876]">{po.score}</span>
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
                   MET
                 </span>

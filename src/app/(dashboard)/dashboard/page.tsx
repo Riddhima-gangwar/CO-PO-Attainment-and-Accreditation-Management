@@ -115,21 +115,21 @@ export default function DashboardPage() {
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0E382F] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#C5E4D4]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#233876] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 border border-[#CBD5E1]/30 animate-in fade-in slide-in-from-bottom-2 duration-150">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* 1. INSTITUTIONAL HERO HEADER */}
-      <div className="bg-gradient-to-r from-[#0E382F] via-[#124238] to-[#164E41] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#0A2922]">
+      <div className="bg-gradient-to-r from-[#233876] via-[#1A2B5C] to-[#1A2B5C] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#0A2922]">
         
         <div className="space-y-3 max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#E8F5EF] border border-white/15 backdrop-blur-xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#F1F5F9] border border-white/15 backdrop-blur-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>Lovely Professional University • AY 2024–2025</span>
             <span className="text-white/40">•</span>
-            <span className="text-[#E5A93C]">NBA Tier-I Cycle</span>
+            <span className="text-[#F15A24]">NBA Tier-I Cycle</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
@@ -143,7 +143,7 @@ export default function DashboardPage() {
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
             <span className="bg-white/10 px-2.5 py-1 rounded-lg font-bold text-white flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <Building2 className="w-3.5 h-3.5 text-[#F15A24]" />
               SCSE &amp; SEEE
             </span>
             <span className="bg-white/10 px-2.5 py-1 rounded-lg font-bold text-white flex items-center gap-1.5">
@@ -151,7 +151,7 @@ export default function DashboardPage() {
               SHA-256 Seal Active
             </span>
             <span className="bg-white/10 px-2.5 py-1 rounded-lg font-bold text-white flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <Award className="w-3.5 h-3.5 text-[#F15A24]" />
               Washington Accord Tier-I
             </span>
           </div>
@@ -164,13 +164,13 @@ export default function DashboardPage() {
             disabled={isRefreshing}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition shadow-xs cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#E5A93C] ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#F15A24] ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Computing...' : 'Recalculate Batch'}</span>
           </button>
 
           <Link
             href="/reports"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E5A93C] hover:bg-[#d4972e] text-[#0E382F] text-xs font-black transition shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#d4972e] text-[#233876] text-xs font-black transition shadow-sm"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>SAR Criterion 3 Report</span>
@@ -183,9 +183,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Card 1: PO Attainment Average */}
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#52665C]">
+            <span className="text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
               Program Attainment
             </span>
             <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
@@ -194,7 +194,7 @@ export default function DashboardPage() {
           </div>
           <div className="mt-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-[#0E382F]">2.64</span>
+              <span className="text-3xl font-black text-[#233876]">2.64</span>
               <span className="text-xs font-bold text-slate-400">/ 3.00</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-xs font-bold text-emerald-700">
@@ -208,42 +208,42 @@ export default function DashboardPage() {
         </div>
 
         {/* Card 2: Active Curriculum Syllabi */}
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#52665C]">
+            <span className="text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
               Curriculum Courses
             </span>
-            <span className="p-2 rounded-xl bg-[#E8F5EF] text-[#0E382F]">
+            <span className="p-2 rounded-xl bg-[#F1F5F9] text-[#233876]">
               <BookOpen className="w-4 h-4" />
             </span>
           </div>
           <div className="mt-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-[#0E382F]">6</span>
+              <span className="text-3xl font-black text-[#233876]">6</span>
               <span className="text-xs font-bold text-slate-400">Courses Active</span>
             </div>
-            <p className="text-xs text-[#52665C] mt-1 font-medium">
+            <p className="text-xs text-[#64748B] mt-1 font-medium">
               28 Formulated Course Outcomes (100% Approved)
             </p>
           </div>
           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
-            <div className="bg-[#0E382F] h-full rounded-full" style={{ width: '100%' }}></div>
+            <div className="bg-[#233876] h-full rounded-full" style={{ width: '100%' }}></div>
           </div>
         </div>
 
         {/* Card 3: NBA Tier-I Score */}
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#52665C]">
+            <span className="text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
               NBA Tier-I Score
             </span>
             <span className="p-2 rounded-xl bg-[#FEF9EE] text-[#B8801C]">
-              <Award className="w-4 h-4 text-[#E5A93C]" />
+              <Award className="w-4 h-4 text-[#F15A24]" />
             </span>
           </div>
           <div className="mt-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-[#0E382F]">782</span>
+              <span className="text-3xl font-black text-[#233876]">782</span>
               <span className="text-xs font-bold text-slate-400">/ 1000 Marks</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-xs font-bold text-[#B8801C]">
@@ -252,14 +252,14 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
-            <div className="bg-[#E5A93C] h-full rounded-full" style={{ width: '78%' }}></div>
+            <div className="bg-[#F15A24] h-full rounded-full" style={{ width: '78%' }}></div>
           </div>
         </div>
 
         {/* Card 4: Cryptographic Seals */}
-        <div className="bg-white rounded-2xl border border-[#E4ECE7] p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#52665C]">
+            <span className="text-xs font-semibold font-black uppercase tracking-wider text-[#64748B]">
               Cryptographic Integrity
             </span>
             <span className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
@@ -268,10 +268,10 @@ export default function DashboardPage() {
           </div>
           <div className="mt-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-[#0E382F]">100%</span>
+              <span className="text-3xl font-black text-[#233876]">100%</span>
               <span className="text-xs font-bold text-emerald-600">SEALED</span>
             </div>
-            <p className="text-xs text-[#52665C] mt-1 font-mono truncate">
+            <p className="text-xs text-[#64748B] mt-1 font-mono truncate">
               SHA-256: 37f171da5a0e...
             </p>
           </div>
@@ -286,25 +286,25 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left 2 Cols: Tabbed Analytics Grid */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-[#E4ECE7] p-6 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF3F0] pb-4">
+        <div className="lg:col-span-2 bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-xs space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
             <div>
-              <h3 className="text-lg font-black text-[#0E382F] tracking-tight">
+              <h3 className="text-lg font-black text-[#233876] tracking-tight">
                 Academic Performance Spectrum
               </h3>
-              <p className="text-xs text-[#52665C] mt-0.5">
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Evaluation results benchmarked against institutional attainment thresholds
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#F8F9F5] p-1 rounded-xl border border-[#E4ECE7]">
+            <div className="flex items-center gap-1.5 bg-[#F8FAFC] p-1 rounded-xl border border-[#E2E8F0]">
               <button
                 type="button"
                 onClick={() => setActiveAnalyticsTab('pos')}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
                   activeAnalyticsTab === 'pos'
-                    ? 'bg-[#0E382F] text-white shadow-2xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-[#233876] text-white shadow-2xs'
+                    : 'text-[#64748B] hover:text-[#233876]'
                 }`}
               >
                 Program Outcomes (12 POs + 2 PSOs)
@@ -314,8 +314,8 @@ export default function DashboardPage() {
                 onClick={() => setActiveAnalyticsTab('courses')}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
                   activeAnalyticsTab === 'courses'
-                    ? 'bg-[#0E382F] text-white shadow-2xs'
-                    : 'text-[#52665C] hover:text-[#0E382F]'
+                    ? 'bg-[#233876] text-white shadow-2xs'
+                    : 'text-[#64748B] hover:text-[#233876]'
                 }`}
               >
                 Course Performance
@@ -329,17 +329,17 @@ export default function DashboardPage() {
                 {poPerformance.map((po) => {
                   const pct = (po.score / 3.0) * 100;
                   return (
-                    <div key={po.code} className="p-3 bg-[#F8F9F5] rounded-xl border border-[#E4ECE7] flex flex-col justify-between">
+                    <div key={po.code} className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-[#0E382F]">{po.code}</span>
+                        <span className="text-xs font-black text-[#233876]">{po.code}</span>
                         <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                           {po.score.toFixed(2)} / 3.00
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#52665C] truncate mt-1">{po.title}</p>
+                      <p className="text-xs font-semibold text-[#64748B] truncate mt-1">{po.title}</p>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2.5 overflow-hidden">
                         <div 
-                          className="bg-[#0E382F] h-full rounded-full transition-all"
+                          className="bg-[#233876] h-full rounded-full transition-all"
                           style={{ width: `${pct}%` }}
                         ></div>
                       </div>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
               <div className="pt-2 flex items-center justify-end">
                 <Link
                   href="/po-attainment"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E382F] hover:text-[#B8801C] transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#233876] hover:text-[#B8801C] transition"
                 >
                   <span>Open Full Program Attainment Hub</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -361,22 +361,22 @@ export default function DashboardPage() {
             <div className="space-y-3">
               <div className="space-y-2">
                 {coursePerformance.map((c) => (
-                  <div key={c.code} className="p-3.5 bg-[#F8F9F5] rounded-xl border border-[#E4ECE7] flex items-center justify-between">
+                  <div key={c.code} className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-[#0E382F]">{c.code}</span>
-                        <span className="text-[10px] text-slate-500 font-bold">Sem {c.semester}</span>
+                        <span className="text-xs font-black text-[#233876]">{c.code}</span>
+                        <span className="text-xs font-semibold text-slate-500 font-bold">Sem {c.semester}</span>
                         {c.status === 'MET' ? (
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Target Met</span>
+                          <span className="text-xs font-semibold font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Target Met</span>
                         ) : (
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">CQI Gap</span>
+                          <span className="text-xs font-semibold font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">CQI Gap</span>
                         )}
                       </div>
-                      <p className="text-xs text-[#52665C] mt-0.5">{c.name}</p>
+                      <p className="text-xs text-[#64748B] mt-0.5">{c.name}</p>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-black text-[#0E382F]">{c.attainment}%</div>
-                      <span className="text-[10px] text-slate-400">Target: {c.target}%</span>
+                      <div className="text-sm font-black text-[#233876]">{c.attainment}%</div>
+                      <span className="text-xs font-semibold text-slate-400">Target: {c.target}%</span>
                     </div>
                   </div>
                 ))}
@@ -384,7 +384,7 @@ export default function DashboardPage() {
               <div className="pt-2 flex items-center justify-end">
                 <Link
                   href="/courses"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E382F] hover:text-[#B8801C] transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#233876] hover:text-[#B8801C] transition"
                 >
                   <span>Open Course Catalog</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -395,25 +395,25 @@ export default function DashboardPage() {
         </div>
 
         {/* Right Col: System Governance Audit Feed */}
-        <div className="bg-white rounded-3xl border border-[#E4ECE7] p-6 shadow-xs space-y-4 flex flex-col justify-between">
+        <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-xs space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[#EEF3F0] pb-4">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#0E382F]" />
-                <h3 className="text-base font-black text-[#0E382F] tracking-tight">
+                <ShieldCheck className="w-5 h-5 text-[#233876]" />
+                <h3 className="text-base font-black text-[#233876] tracking-tight">
                   Governance Audit Trail
                 </h3>
               </div>
-              <span className="text-[10px] font-bold bg-[#E8F5EF] text-[#0E382F] px-2 py-0.5 rounded-full">
+              <span className="text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] px-2 py-0.5 rounded-full">
                 Live Feed
               </span>
             </div>
 
             <div className="space-y-3">
               {recentAudits.map((a) => (
-                <div key={a.id} className="p-3 bg-[#F8F9F5] rounded-xl border border-[#E4ECE7] space-y-1">
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
-                    <span className="font-bold text-[#0E382F]">{a.user}</span>
+                <div key={a.id} className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] space-y-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
+                    <span className="font-bold text-[#233876]">{a.user}</span>
                     <span>{a.time}</span>
                   </div>
                   <p className="text-xs font-medium text-[#2D3748] leading-tight">
@@ -424,10 +424,10 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#EEF3F0]">
+          <div className="pt-3 border-t border-[#E2E8F0]">
             <Link
               href="/reports"
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-[#0E382F] hover:bg-[#124238] text-white text-xs font-bold rounded-xl shadow-xs transition"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold rounded-xl shadow-xs transition"
             >
               <span>View Full Audit Stream</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -438,15 +438,15 @@ export default function DashboardPage() {
       </div>
 
       {/* 4. FAST MODULE NAVIGATION */}
-      <div className="bg-[#FAFBF9] border border-[#E4ECE7] rounded-3xl p-6 space-y-4">
+      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-black text-[#0E382F] tracking-tight">
+            <h3 className="text-base font-black text-[#233876] tracking-tight">
               OBE Academic Modules Quick Access
             </h3>
-            <p className="text-xs text-[#52665C]">Direct operational shortcuts to institutional workflows</p>
+            <p className="text-xs text-[#64748B]">Direct operational shortcuts to institutional workflows</p>
           </div>
-          <span className="text-xs font-bold text-[#0E382F] bg-white px-3 py-1 rounded-xl border border-[#D5E2DB]">
+          <span className="text-xs font-bold text-[#233876] bg-white px-3 py-1 rounded-xl border border-[#CBD5E1]">
             6 Core Engines
           </span>
         </div>
@@ -454,62 +454,62 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <Link
             href="/courses"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <BookOpen className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">Course Dossiers</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">Course Dossiers</div>
           </Link>
 
           <Link
             href="/co-po-mapping"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <PieChart className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">CO-PO Matrix</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">CO-PO Matrix</div>
           </Link>
 
           <Link
             href="/student-marks"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <FileCheck2 className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">Marks Ledger</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">Marks Ledger</div>
           </Link>
 
           <Link
             href="/co-attainment"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <BarChart4 className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">CO Attainment</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">CO Attainment</div>
           </Link>
 
           <Link
             href="/po-attainment"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <TrendingUp className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">PO Attainment</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">PO Attainment</div>
           </Link>
 
           <Link
             href="/accreditation"
-            className="p-4 rounded-2xl bg-white border border-[#D5E2DB] hover:border-[#0E382F] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
+            className="p-4 rounded-2xl bg-white border border-[#CBD5E1] hover:border-[#233876] shadow-2xs hover:shadow-xs transition group text-center space-y-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center mx-auto group-hover:bg-[#0E382F] group-hover:text-white transition">
+            <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center mx-auto group-hover:bg-[#233876] group-hover:text-white transition">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div className="text-xs font-bold text-[#0E382F] leading-tight">NBA Tier-I Hub</div>
+            <div className="text-xs font-bold text-[#233876] leading-tight">NBA Tier-I Hub</div>
           </Link>
         </div>
       </div>

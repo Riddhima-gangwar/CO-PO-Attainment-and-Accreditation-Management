@@ -31,8 +31,8 @@ const ROLES = [
     name: 'Dr. Arthur Mitchell',
     email: 'admin@outcome360.edu',
     target: '/admin/dashboard',
-    color: 'border-[#E5A93C] bg-[#FEF9EE]',
-    badgeBg: 'bg-[#E5A93C]/20 text-[#B8801C]',
+    color: 'border-[#F15A24] bg-[#FEF9EE]',
+    badgeBg: 'bg-[#F15A24]/20 text-[#B8801C]',
     desc: 'University-wide curriculum governance, academic regulations, CO approval overrides, and audit logs.'
   },
   {
@@ -41,8 +41,8 @@ const ROLES = [
     name: 'Dr. Sarah Jenkins',
     email: 'hod.cse@outcome360.edu',
     target: '/hod/dashboard',
-    color: 'border-[#0E382F] bg-[#E8F5EF]/60',
-    badgeBg: 'bg-[#0E382F]/15 text-[#0E382F]',
+    color: 'border-[#233876] bg-[#F1F5F9]/60',
+    badgeBg: 'bg-[#233876]/15 text-[#233876]',
     desc: 'School of Computer Science & Engineering (SCSE) curriculum approvals, course offerings, and attainment freeze.'
   },
   {
@@ -165,26 +165,26 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9F5] text-[#1A2E26] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#1A2E26] flex flex-col font-sans">
       {/* 1. Institutional Top Bar */}
-      <header className="sticky top-0 z-50 bg-[#0E382F] text-white border-b border-[#0E382F]/20 shadow-md">
+      <header className="sticky top-0 z-50 bg-[#233876] text-white border-b border-[#233876]/20 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           
           {/* Logo & Institution */}
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-[#E5A93C] text-[#0E382F] flex items-center justify-center font-black text-xl shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#F15A24] text-[#233876] flex items-center justify-center font-black text-xl shadow-xs">
               <span>O</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xl font-black tracking-tight text-white">
-                  Outcome<span className="text-[#E5A93C]">360</span>
+                  Outcome<span className="text-[#F15A24]">360</span>
                 </span>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-[#E8F5EF]">
+                <span className="text-xs font-semibold uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-[#F1F5F9]">
                   LPU Edition
                 </span>
               </div>
-              <p className="text-[11px] text-[#A5C4B5] font-medium hidden sm:block">
+              <p className="text-xs font-semibold text-[#A5C4B5] font-medium hidden sm:block">
                 Lovely Professional University • School of Computer Science &amp; Engineering
               </p>
             </div>
@@ -194,21 +194,21 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <Link
               href="/reports"
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#E8F5EF] hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition"
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#F1F5F9] hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition"
             >
-              <FileText className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <FileText className="w-3.5 h-3.5 text-[#F15A24]" />
               SAR Reports
             </Link>
             <Link
               href="/courses"
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#E8F5EF] hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#F1F5F9] hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#E5A93C]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#F15A24]" />
               Course Catalog
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#E5A93C] hover:bg-[#d4972e] text-[#0E382F] text-xs font-black rounded-xl shadow-sm transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#F15A24] hover:bg-[#d4972e] text-[#233876] text-xs font-black rounded-xl shadow-sm transition"
             >
               <Lock className="w-3.5 h-3.5" />
               Sign In Portal
@@ -218,17 +218,17 @@ export default function HomePage() {
       </header>
 
       {/* 2. Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#0E382F] to-[#124238] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#0A2922]">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#233876] to-[#1A2B5C] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#0A2922]">
         <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#E8F5EF] backdrop-blur-xs border border-white/15">
-            <Sparkles className="w-3.5 h-3.5 text-[#E5A93C]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-[#F1F5F9] backdrop-blur-xs border border-white/15">
+            <Sparkles className="w-3.5 h-3.5 text-[#F15A24]" />
             Lovely Professional University (Punjab) • NBA Tier-I Washington Accord
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight sm:leading-none text-white">
             Outcome-Based Education &amp; <br />
-            <span className="text-[#E5A93C]">NBA Accreditation Engine</span>
+            <span className="text-[#F15A24]">NBA Accreditation Engine</span>
           </h1>
 
           <p className="max-w-3xl mx-auto text-sm sm:text-base text-[#D0E2D8] font-normal leading-relaxed">
@@ -240,20 +240,20 @@ export default function HomePage() {
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-6 text-left">
             <div className="p-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-xs">
-              <span className="text-2xl font-black text-[#E5A93C]">1000</span>
-              <p className="text-[11px] font-bold text-[#A5C4B5] uppercase tracking-wider">NBA Tier-I Framework</p>
+              <span className="text-2xl font-black text-[#F15A24]">1000</span>
+              <p className="text-xs font-semibold font-bold text-[#A5C4B5] uppercase tracking-wider">NBA Tier-I Framework</p>
             </div>
             <div className="p-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-xs">
               <span className="text-2xl font-black text-emerald-300">12 POs + 2 PSOs</span>
-              <p className="text-[11px] font-bold text-[#A5C4B5] uppercase tracking-wider">Outcome Attainment</p>
+              <p className="text-xs font-semibold font-bold text-[#A5C4B5] uppercase tracking-wider">Outcome Attainment</p>
             </div>
             <div className="p-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-xs">
-              <span className="text-2xl font-black text-[#E5A93C]">SHA-256</span>
-              <p className="text-[11px] font-bold text-[#A5C4B5] uppercase tracking-wider">Tamper-Proof Seals</p>
+              <span className="text-2xl font-black text-[#F15A24]">SHA-256</span>
+              <p className="text-xs font-semibold font-bold text-[#A5C4B5] uppercase tracking-wider">Tamper-Proof Seals</p>
             </div>
             <div className="p-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-xs">
               <span className="text-2xl font-black text-emerald-300">15 / 15 Suites</span>
-              <p className="text-[11px] font-bold text-[#A5C4B5] uppercase tracking-wider">100% Tested &amp; Verified</p>
+              <p className="text-xs font-semibold font-bold text-[#A5C4B5] uppercase tracking-wider">100% Tested &amp; Verified</p>
             </div>
           </div>
         </div>
@@ -261,24 +261,24 @@ export default function HomePage() {
 
       {/* 3. ONE-CLICK ROLE LAUNCHER (Instant Access to All 5 Personas) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#E4ECE7] space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6">
           
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF3F0] pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-5">
             <div>
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0E382F] text-white">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-extrabold uppercase tracking-wider bg-[#233876] text-white">
                   Demo &amp; Testing
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black text-[#0E382F] tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-black text-[#233876] tracking-tight">
                   1-Click Role Cockpit Launcher
                 </h2>
               </div>
-              <p className="text-xs text-[#52665C] mt-1">
+              <p className="text-xs text-[#64748B] mt-1">
                 Select any institutional persona to instantly authenticate and test their authorized workspace:
               </p>
             </div>
-            <div className="text-xs font-bold text-[#0E382F] bg-[#E8F5EF] px-3 py-1.5 rounded-xl border border-[#0E382F]/10 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#0E382F]" />
+            <div className="text-xs font-bold text-[#233876] bg-[#F1F5F9] px-3 py-1.5 rounded-xl border border-[#233876]/10 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#233876]" />
               Role-Based Access Guard Active
             </div>
           </div>
@@ -291,12 +291,12 @@ export default function HomePage() {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${r.badgeBg}`}>
+                    <span className={`text-xs font-semibold font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${r.badgeBg}`}>
                       {r.title}
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-[#0E382F]">{r.name}</h3>
-                  <p className="text-[11px] text-[#52665C] leading-relaxed line-clamp-3">
+                  <h3 className="text-sm font-bold text-[#233876]">{r.name}</h3>
+                  <p className="text-xs font-semibold text-[#64748B] leading-relaxed line-clamp-3">
                     {r.desc}
                   </p>
                 </div>
@@ -306,7 +306,7 @@ export default function HomePage() {
                     type="button"
                     disabled={loadingRole === r.role}
                     onClick={() => handleInstantLogin(r)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#0E382F] hover:bg-[#124238] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50"
                   >
                     {loadingRole === r.role ? (
                       <span className="inline-block animate-pulse">Launching...</span>
@@ -331,13 +331,13 @@ export default function HomePage() {
       {/* 4. Core System Modules Showcase */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-widest text-[#B8801C] bg-[#FEF9EE] px-2.5 py-1 rounded-full border border-[#E5A93C]/30">
+          <span className="text-xs font-semibold font-black uppercase tracking-widest text-[#B8801C] bg-[#FEF9EE] px-2.5 py-1 rounded-full border border-[#F15A24]/30">
             System Capabilities
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight mt-2">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#233876] tracking-tight mt-2">
             Outcome360 Academic Governance Modules
           </h2>
-          <p className="text-xs sm:text-sm text-[#52665C] mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#64748B] mt-1 max-w-2xl">
             Each module is strictly anchored to Lovely Professional University academic structures, 
             regulations (R2022 CBCS), and NBA Tier-I accreditation benchmarks.
           </p>
@@ -349,36 +349,36 @@ export default function HomePage() {
             return (
               <div 
                 key={m.id}
-                className="bg-white rounded-3xl p-6 border border-[#E4ECE7] shadow-xs hover:shadow-md hover:border-[#0E382F]/40 transition-all duration-200 flex flex-col justify-between group"
+                className="bg-white rounded-3xl p-6 border border-[#E2E8F0] shadow-xs hover:shadow-md hover:border-[#233876]/40 transition-all duration-200 flex flex-col justify-between group"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-2xl bg-[#E8F5EF] text-[#0E382F] flex items-center justify-center font-bold">
-                      <Icon className="w-5 h-5 text-[#0E382F]" />
+                    <div className="w-10 h-10 rounded-2xl bg-[#F1F5F9] text-[#233876] flex items-center justify-center font-bold">
+                      <Icon className="w-5 h-5 text-[#233876]" />
                     </div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0E382F] bg-[#E8F5EF] px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold font-extrabold uppercase tracking-wider text-[#233876] bg-[#F1F5F9] px-2 py-0.5 rounded-full">
                       {m.badge}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <span className="text-xs font-semibold font-black uppercase tracking-wider text-slate-400">
                       {m.code}
                     </span>
-                    <h3 className="text-base font-bold text-[#0E382F] tracking-tight group-hover:text-[#E5A93C] transition">
+                    <h3 className="text-base font-bold text-[#233876] tracking-tight group-hover:text-[#F15A24] transition">
                       {m.title}
                     </h3>
                   </div>
 
-                  <p className="text-xs text-[#52665C] leading-relaxed">
+                  <p className="text-xs text-[#64748B] leading-relaxed">
                     {m.desc}
                   </p>
                 </div>
 
-                <div className="pt-5 mt-4 border-t border-[#EEF3F0]">
+                <div className="pt-5 mt-4 border-t border-[#E2E8F0]">
                   <Link
                     href={m.href}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E382F] hover:text-[#B8801C] transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#233876] hover:text-[#B8801C] transition"
                   >
                     <span>Open Module Interface</span>
                     <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
@@ -391,24 +391,24 @@ export default function HomePage() {
       </section>
 
       {/* 5. NBA Tier-I Criteria Framework Overview */}
-      <section className="bg-white border-y border-[#E4ECE7] py-16 px-4 sm:px-6 lg:px-8">
+      <section className="bg-white border-y border-[#E2E8F0] py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#0E382F] bg-[#E8F5EF] px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold font-black uppercase tracking-widest text-[#233876] bg-[#F1F5F9] px-2.5 py-1 rounded-full">
                 Accreditation Framework
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0E382F] tracking-tight mt-2">
+              <h2 className="text-2xl sm:text-3xl font-black text-[#233876] tracking-tight mt-2">
                 NBA Tier-I Washington Accord (1000 Marks)
               </h2>
-              <p className="text-xs text-[#52665C] mt-1">
+              <p className="text-xs text-[#64748B] mt-1">
                 Outcome360 dynamically computes and synthesizes Criterion 3 (120 marks) with institutional evidence.
               </p>
             </div>
             <Link
               href="/accreditation"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#0E382F] hover:bg-[#124238] text-white text-xs font-bold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold rounded-xl shadow-xs transition"
             >
               <span>View Full Criteria Master</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -432,21 +432,21 @@ export default function HomePage() {
                 key={c.num}
                 className={`p-4 rounded-2xl border transition ${
                   c.highlight 
-                    ? 'bg-[#0E382F] text-white border-[#0E382F] shadow-md ring-2 ring-[#E5A93C]' 
-                    : 'bg-[#F8F9F5] border-[#E4ECE7] text-[#1A2E26]'
+                    ? 'bg-[#233876] text-white border-[#233876] shadow-md ring-2 ring-[#F15A24]' 
+                    : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#1A2E26]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-[10px] font-black uppercase tracking-wider ${c.highlight ? 'text-[#E5A93C]' : 'text-slate-500'}`}>
+                  <span className={`text-xs font-semibold font-black uppercase tracking-wider ${c.highlight ? 'text-[#F15A24]' : 'text-slate-500'}`}>
                     {c.num}
                   </span>
-                  <span className={`text-xs font-extrabold ${c.highlight ? 'text-white' : 'text-[#0E382F]'}`}>
+                  <span className={`text-xs font-extrabold ${c.highlight ? 'text-white' : 'text-[#233876]'}`}>
                     {c.marks} Marks
                   </span>
                 </div>
                 <h4 className="text-xs font-bold mt-2 line-clamp-2">{c.name}</h4>
                 {c.highlight && (
-                  <span className="inline-block mt-2 text-[9px] font-black uppercase tracking-wider bg-[#E5A93C] text-[#0E382F] px-1.5 py-0.5 rounded-sm">
+                  <span className="inline-block mt-2 text-[9px] font-black uppercase tracking-wider bg-[#F15A24] text-[#233876] px-1.5 py-0.5 rounded-sm">
                     Directly Automated
                   </span>
                 )}
@@ -458,30 +458,30 @@ export default function HomePage() {
       </section>
 
       {/* 6. Footer */}
-      <footer className="mt-auto bg-[#0E382F] text-[#A5C4B5] border-t border-[#0A2922] py-8 px-4 sm:px-6 lg:px-8 text-xs">
+      <footer className="mt-auto bg-[#233876] text-[#A5C4B5] border-t border-[#0A2922] py-8 px-4 sm:px-6 lg:px-8 text-xs">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-full bg-[#E5A93C] text-[#0E382F] flex items-center justify-center font-black text-sm">
+            <div className="w-7 h-7 rounded-full bg-[#F15A24] text-[#233876] flex items-center justify-center font-black text-sm">
               O
             </div>
             <div>
               <p className="font-bold text-white text-xs">
                 Outcome360 Academic Governance Platform
               </p>
-              <p className="text-[10px] text-[#A5C4B5]">
+              <p className="text-xs font-semibold text-[#A5C4B5]">
                 Exclusively developed for Lovely Professional University (LPU Punjab)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-6 text-[11px] font-semibold">
+          <div className="flex items-center gap-6 text-xs font-semibold font-semibold">
             <Link href="/courses" className="hover:text-white transition">Course Catalog</Link>
             <Link href="/reports" className="hover:text-white transition">SAR Reports</Link>
             <Link href="/evidence" className="hover:text-white transition">Evidence Vault</Link>
             <Link href="/login" className="hover:text-white transition">Sign In</Link>
           </div>
 
-          <p className="text-[10px] text-slate-400">
+          <p className="text-xs font-semibold text-slate-400">
             &copy; {new Date().getFullYear()} Lovely Professional University. All Rights Reserved.
           </p>
         </div>

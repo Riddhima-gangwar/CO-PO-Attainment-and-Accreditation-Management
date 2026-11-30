@@ -180,12 +180,12 @@ export default function ProgramSpecificOutcomesPage() {
     <div className="space-y-6 animate-in fade-in">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="bg-[#E8F5EF] border border-[#0E382F]/20 text-[#0E382F] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
+        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -206,11 +206,11 @@ export default function ProgramSpecificOutcomesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#E8F5EF] border border-[#0E382F]/20 flex items-center justify-center text-[#0E382F] shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
             <Target className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-[#0E382F] tracking-tight">
+            <h1 className="text-2xl font-black text-[#233876] tracking-tight">
               Program Specific Outcomes (PSOs)
             </h1>
             <p className="text-sm text-slate-500 font-medium">
@@ -225,9 +225,9 @@ export default function ProgramSpecificOutcomesPage() {
             setNewCode(`PSO${nextIndex}`);
             setShowAddModal(true);
           }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-sm rounded-xl shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-sm rounded-xl shadow-xs transition-all cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-[#E5A93C]" />
+          <Plus className="w-4 h-4 text-[#F15A24]" />
           Add Program Outcome (PSO)
         </button>
       </div>
@@ -242,7 +242,7 @@ export default function ProgramSpecificOutcomesPage() {
           <select
             value={selectedProgramId}
             onChange={(e) => setSelectedProgramId(e.target.value)}
-            className="w-full sm:w-80 px-3.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+            className="w-full sm:w-80 px-3.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
           >
             {programs.map((p) => (
               <option key={p.id} value={p.id}>
@@ -254,7 +254,7 @@ export default function ProgramSpecificOutcomesPage() {
 
         {activeProg && (
           <span className="text-xs text-slate-500 font-medium">
-            Program specific specialization criteria for <strong className="text-[#0E382F]">{activeProg.code}</strong>
+            Program specific specialization criteria for <strong className="text-[#233876]">{activeProg.code}</strong>
           </span>
         )}
       </div>
@@ -262,7 +262,7 @@ export default function ProgramSpecificOutcomesPage() {
       {/* PSOs List */}
       {isPsosLoading ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-500">Loading Program Specific Outcomes...</p>
         </div>
       ) : psos.length === 0 ? (
@@ -277,9 +277,9 @@ export default function ProgramSpecificOutcomesPage() {
               setNewCode('PSO1');
               setShowAddModal(true);
             }}
-            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] text-white rounded-xl text-sm font-bold hover:bg-[#124238] transition-all cursor-pointer"
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-sm font-bold hover:bg-[#1A2B5C] transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#E5A93C]" />
+            <Plus className="w-4 h-4 text-[#F15A24]" />
             Define PSO1 Now
           </button>
         </div>
@@ -290,15 +290,15 @@ export default function ProgramSpecificOutcomesPage() {
             return (
               <div
                 key={pso.id}
-                className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#0E382F]/30 transition-all flex flex-col justify-between"
+                className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#233876]/30 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-sm font-black px-3 py-1 rounded-xl bg-[#0E382F] text-[#E5A93C]">
+                    <span className="font-mono text-sm font-black px-3 py-1 rounded-xl bg-[#233876] text-[#F15A24]">
                       {pso.code}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#0E382F] bg-[#E8F5EF] px-2.5 py-0.5 rounded-lg border border-[#0E382F]/20 font-mono">
+                      <span className="text-xs font-bold text-[#233876] bg-[#F1F5F9] px-2.5 py-0.5 rounded-lg border border-[#233876]/20 font-mono">
                         Target: {pso.targetScore.toFixed(1)} / 3.0
                       </span>
                       <button
@@ -308,7 +308,7 @@ export default function ProgramSpecificOutcomesPage() {
                           setEditDesc(pso.description);
                           setEditScore(pso.targetScore);
                         }}
-                        className="text-slate-400 hover:text-[#0E382F] p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="text-slate-400 hover:text-[#233876] p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                         title="Edit PSO Details"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -319,26 +319,26 @@ export default function ProgramSpecificOutcomesPage() {
                   {isEditing ? (
                     <div className="space-y-3 pt-2 border-t border-slate-100">
                       <div>
-                        <label className="block text-[11px] font-bold text-[#0E382F] mb-1">Title</label>
+                        <label className="block text-xs font-semibold font-bold text-[#233876] mb-1">Title</label>
                         <input
                           type="text"
                           value={editTitle}
                           onChange={(e) => setEditTitle(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                          className="w-full px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-[#0E382F] mb-1">Description</label>
+                        <label className="block text-xs font-semibold font-bold text-[#233876] mb-1">Description</label>
                         <textarea
                           rows={3}
                           value={editDesc}
                           onChange={(e) => setEditDesc(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs font-medium border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 resize-none"
+                          className="w-full px-3 py-1.5 text-xs font-medium border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#233876]/20 resize-none"
                         />
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <label className="text-[11px] font-bold text-[#0E382F]">Target (0.5 - 3.0):</label>
+                          <label className="text-xs font-semibold font-bold text-[#233876]">Target (0.5 - 3.0):</label>
                           <input
                             type="number"
                             step="0.1"
@@ -346,7 +346,7 @@ export default function ProgramSpecificOutcomesPage() {
                             max="3.0"
                             value={editScore}
                             onChange={(e) => setEditScore(parseFloat(e.target.value) || 2.0)}
-                            className="w-16 px-2 py-1 text-xs border border-[#0E382F] rounded-lg font-bold text-center text-[#0E382F]"
+                            className="w-16 px-2 py-1 text-xs border border-[#233876] rounded-lg font-bold text-center text-[#233876]"
                           />
                         </div>
                         <div className="flex items-center gap-2">
@@ -361,7 +361,7 @@ export default function ProgramSpecificOutcomesPage() {
                             type="button"
                             onClick={() => handleUpdatePSO(pso.id)}
                             disabled={isSaving}
-                            className="px-3 py-1 bg-[#0E382F] hover:bg-[#124238] text-white rounded-lg text-xs font-bold"
+                            className="px-3 py-1 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-lg text-xs font-bold"
                           >
                             Save
                           </button>
@@ -370,7 +370,7 @@ export default function ProgramSpecificOutcomesPage() {
                     </div>
                   ) : (
                     <>
-                      <h4 className="font-bold text-base text-[#0E382F] mb-1.5">{pso.title}</h4>
+                      <h4 className="font-bold text-base text-[#233876] mb-1.5">{pso.title}</h4>
                       <p className="text-xs text-slate-600 leading-relaxed font-medium">{pso.description}</p>
                     </>
                   )}
@@ -387,11 +387,11 @@ export default function ProgramSpecificOutcomesPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   <Target className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#0E382F] text-base">Add Program Specific Outcome</h3>
+                  <h3 className="font-black text-[#233876] text-base">Add Program Specific Outcome</h3>
                   <p className="text-xs text-slate-500 font-medium">{activeProg?.name}</p>
                 </div>
               </div>
@@ -406,18 +406,18 @@ export default function ProgramSpecificOutcomesPage() {
             <form onSubmit={handleCreatePSO} className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#0E382F] mb-1">PSO Code *</label>
+                  <label className="block text-xs font-bold text-[#233876] mb-1">PSO Code *</label>
                   <input
                     type="text"
                     required
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value.toUpperCase())}
                     placeholder="e.g. PSO1, PSO2"
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#0E382F] mb-1">Target Score (0.5 - 3.0)</label>
+                  <label className="block text-xs font-bold text-[#233876] mb-1">Target Score (0.5 - 3.0)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -425,32 +425,32 @@ export default function ProgramSpecificOutcomesPage() {
                     max="3.0"
                     value={newTargetScore}
                     onChange={(e) => setNewTargetScore(parseFloat(e.target.value) || 2.0)}
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0E382F] mb-1">Title / Domain Name *</label>
+                <label className="block text-xs font-bold text-[#233876] mb-1">Title / Domain Name *</label>
                 <input
                   type="text"
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. System Architecture & High-Performance Computing"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0E382F] mb-1">Outcome Description *</label>
+                <label className="block text-xs font-bold text-[#233876] mb-1">Outcome Description *</label>
                 <textarea
                   required
                   rows={4}
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Describe the specialized knowledge, engineering skills, and tool proficiency graduates will demonstrate upon completion..."
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 resize-none"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#233876]/20 resize-none"
                 />
               </div>
 
@@ -465,7 +465,7 @@ export default function ProgramSpecificOutcomesPage() {
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
                   {isCreating ? 'Creating...' : 'Create Outcome'}
                 </button>
