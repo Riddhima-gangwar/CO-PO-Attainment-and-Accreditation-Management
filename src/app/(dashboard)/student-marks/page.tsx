@@ -521,12 +521,12 @@ function StudentMarksContent() {
     <div className="space-y-6 animate-in fade-in">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="bg-[#E8F5EF] border border-[#0E382F]/20 text-[#0E382F] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
+        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -559,15 +559,15 @@ function StudentMarksContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#E8F5EF] border border-[#0E382F]/20 flex items-center justify-center text-[#0E382F] shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
             <PenTool className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-[#0E382F] tracking-tight">
+              <h1 className="text-2xl font-black text-[#233876] tracking-tight">
                 Student Marks Ledger
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                 LPU Punjab
               </span>
             </div>
@@ -587,7 +587,7 @@ function StudentMarksContent() {
           )}
 
           {hasUnsavedChanges && !isLocked && (
-            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#E5A93C]/20 text-[#8C5D00] border border-[#E5A93C]/40 animate-pulse">
+            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F15A24]/20 text-[#C04113] border border-[#F15A24]/40 animate-pulse">
               ● Unsaved Marks
             </span>
           )}
@@ -597,9 +597,9 @@ function StudentMarksContent() {
             <button
               onClick={handleSaveLedger}
               disabled={isSaving || students.length === 0}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4 text-[#E5A93C]" />
+              <Save className="w-4 h-4 text-[#F15A24]" />
               {isSaving ? 'Saving Ledger...' : 'Save Marks Ledger'}
             </button>
           )}
@@ -612,10 +612,10 @@ function StudentMarksContent() {
               className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                 isLocked
                   ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-                  : 'bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border-[#0E382F]/20'
+                  : 'bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border-[#233876]/20'
               }`}
             >
-              {isLocked ? <Unlock className="w-3.5 h-3.5 text-slate-600" /> : <Lock className="w-3.5 h-3.5 text-[#0E382F]" />}
+              {isLocked ? <Unlock className="w-3.5 h-3.5 text-slate-600" /> : <Lock className="w-3.5 h-3.5 text-[#233876]" />}
               {isLocked ? 'Unlock for Revision' : 'Approve & Lock Marks'}
             </button>
           )}
@@ -634,7 +634,7 @@ function StudentMarksContent() {
             <select
               value={selectedOfferingId}
               onChange={(e) => handleOfferingChange(e.target.value)}
-              className="w-full sm:w-80 px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+              className="w-full sm:w-80 px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
             >
               {offerings.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -654,7 +654,7 @@ function StudentMarksContent() {
               <select
                 value={selectedAssessmentId}
                 onChange={(e) => setSelectedAssessmentId(e.target.value)}
-                className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+                className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
               >
                 {activeOffering.assessments.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -671,7 +671,7 @@ function StudentMarksContent() {
           <button
             onClick={downloadCsvTemplate}
             disabled={!assessmentInfo || students.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
             title="Download pre-populated CSV template with students and questions"
           >
             <Download className="w-3.5 h-3.5" />
@@ -699,12 +699,12 @@ function StudentMarksContent() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Cohort Size */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-          <div className="p-2.5 bg-[#E8F5EF] text-[#0E382F] rounded-xl border border-[#0E382F]/15">
+          <div className="p-2.5 bg-[#F1F5F9] text-[#233876] rounded-xl border border-[#233876]/15">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Cohort</span>
-            <span className="text-base font-black text-[#0E382F]">
+            <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">Cohort</span>
+            <span className="text-base font-black text-[#233876]">
               {classAnalytics.presentCount} <span className="text-xs font-semibold text-slate-400">/ {classAnalytics.totalStudents} Present</span>
             </span>
           </div>
@@ -716,7 +716,7 @@ function StudentMarksContent() {
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Class Average</span>
+            <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">Class Average</span>
             <span className="text-base font-black text-emerald-900">
               {classAnalytics.averageScore} <span className="text-xs font-semibold text-slate-500">/ {assessmentInfo?.maxMarks || 30}</span>
             </span>
@@ -725,12 +725,12 @@ function StudentMarksContent() {
 
         {/* Attainment % */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-          <div className="p-2.5 bg-[#E5A93C]/15 text-[#8C5D00] rounded-xl border border-[#E5A93C]/30">
+          <div className="p-2.5 bg-[#F15A24]/15 text-[#C04113] rounded-xl border border-[#F15A24]/30">
             <Percent className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Attainment Rate</span>
-            <span className="text-base font-black text-[#8C5D00]">
+            <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">Attainment Rate</span>
+            <span className="text-base font-black text-[#C04113]">
               {classAnalytics.attainmentPercentage}% <span className="text-xs font-semibold text-slate-500">Benchmark</span>
             </span>
           </div>
@@ -742,7 +742,7 @@ function StudentMarksContent() {
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Score Range</span>
+            <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">Score Range</span>
             <span className="text-base font-black text-purple-900">
               {classAnalytics.highestScore} <span className="text-xs font-semibold text-slate-400">(Low: {classAnalytics.lowestScore})</span>
             </span>
@@ -753,7 +753,7 @@ function StudentMarksContent() {
       {/* Marks Ledger Table */}
       {isLedgerLoading ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-500">Loading student marks ledger...</p>
         </div>
       ) : students.length === 0 ? (
@@ -773,10 +773,10 @@ function StudentMarksContent() {
           </p>
           <Link
             href="/assessments"
-            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] text-white rounded-xl text-xs font-bold hover:bg-[#124238] transition-all"
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-xs font-bold hover:bg-[#1A2B5C] transition-all"
           >
             Go to Assessments Blueprint
-            <ArrowRight className="w-4 h-4 text-[#E5A93C]" />
+            <ArrowRight className="w-4 h-4 text-[#F15A24]" />
           </Link>
         </div>
       ) : (
@@ -784,32 +784,32 @@ function StudentMarksContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#0E382F] text-white font-bold">
-                  <th className="px-4 py-3.5 w-12 text-center sticky left-0 bg-[#0E382F] z-10 border-r border-[#0E382F]/30">
+                <tr className="bg-[#233876] text-white font-bold">
+                  <th className="px-4 py-3.5 w-12 text-center sticky left-0 bg-[#233876] z-10 border-r border-[#233876]/30">
                     #
                   </th>
-                  <th className="px-4 py-3.5 w-28 sticky left-12 bg-[#0E382F] z-10 border-r border-[#0E382F]/30">
+                  <th className="px-4 py-3.5 w-28 sticky left-12 bg-[#233876] z-10 border-r border-[#233876]/30">
                     Roll Number
                   </th>
-                  <th className="px-4 py-3.5 w-44 sticky left-40 bg-[#0E382F] z-10 border-r border-[#0E382F]/30">
+                  <th className="px-4 py-3.5 w-44 sticky left-40 bg-[#233876] z-10 border-r border-[#233876]/30">
                     Student Name
                   </th>
-                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#0E382F]/30">
+                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#233876]/30">
                     Attendance
                   </th>
                   {questions.map((q) => (
                     <th
                       key={q.id}
-                      className="px-3 py-3.5 text-center w-24 border-r border-[#0E382F]/30"
+                      className="px-3 py-3.5 text-center w-24 border-r border-[#233876]/30"
                       title={`${q.questionNumber}: Max ${q.maxMarks} Marks &bull; ${q.courseOutcome?.code}`}
                     >
                       <div className="font-mono font-black text-slate-100">{q.questionNumber}</div>
-                      <div className="text-[10px] text-[#E5A93C] font-semibold">
+                      <div className="text-xs font-semibold text-[#F15A24] font-semibold">
                         {q.maxMarks}M &bull; {q.courseOutcome?.code}
                       </div>
                     </th>
                   ))}
-                  <th className="px-4 py-3.5 w-24 text-center border-r border-[#0E382F]/30">
+                  <th className="px-4 py-3.5 w-24 text-center border-r border-[#233876]/30">
                     Total ({assessmentInfo?.maxMarks || 30})
                   </th>
                   <th className="px-4 py-3.5 w-24 text-center">
@@ -839,14 +839,14 @@ function StudentMarksContent() {
                   return (
                     <tr
                       key={student.id}
-                      className={`hover:bg-[#E8F5EF]/10 transition-colors ${
+                      className={`hover:bg-[#F1F5F9]/10 transition-colors ${
                         isAbsent ? 'bg-red-50/40 opacity-70' : ''
                       }`}
                     >
                       <td className="px-4 py-3 text-center text-slate-400 font-mono font-medium sticky left-0 bg-white z-10 border-r border-slate-100">
                         {idx + 1}
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-[#0E382F] sticky left-12 bg-white z-10 border-r border-slate-100">
+                      <td className="px-4 py-3 font-mono font-bold text-[#233876] sticky left-12 bg-white z-10 border-r border-slate-100">
                         {student.rollNumber}
                       </td>
                       <td className="px-4 py-3 font-semibold text-slate-800 sticky left-40 bg-white z-10 border-r border-slate-100 truncate max-w-xs">
@@ -859,7 +859,7 @@ function StudentMarksContent() {
                           type="button"
                           onClick={() => toggleStudentAttendance(student.id)}
                           disabled={!canEditLedger}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-all ${
+                          className={`px-2.5 py-1 rounded-lg text-xs font-semibold font-bold inline-flex items-center gap-1 transition-all ${
                             isAbsent
                               ? 'bg-red-100 text-red-800 hover:bg-red-200'
                               : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
@@ -892,7 +892,7 @@ function StudentMarksContent() {
                                   ? 'border-red-500 bg-red-50 text-red-900 ring-2 ring-red-400'
                                   : isAbsent
                                   ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                                  : 'border-slate-200 bg-[#F8F9F5] text-slate-900 focus:bg-white focus:border-[#0E382F] focus:ring-2 focus:ring-[#0E382F]/20'
+                                  : 'border-slate-200 bg-[#F8FAFC] text-slate-900 focus:bg-white focus:border-[#233876] focus:ring-2 focus:ring-[#233876]/20'
                               }`}
                             />
                           </td>
@@ -900,7 +900,7 @@ function StudentMarksContent() {
                       })}
 
                       {/* Total Marks */}
-                      <td className="px-4 py-3 text-center font-mono font-black text-sm text-[#0E382F] border-r border-slate-100 bg-[#F8F9F5]/40">
+                      <td className="px-4 py-3 text-center font-mono font-black text-sm text-[#233876] border-r border-slate-100 bg-[#F8FAFC]/40">
                         {isAbsent ? '0.0' : totalMarks.toFixed(1)}
                       </td>
 
@@ -911,7 +911,7 @@ function StudentMarksContent() {
                             isAbsent
                               ? 'bg-red-100 text-red-800'
                               : isPassed
-                              ? 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15'
+                              ? 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/15'
                               : 'bg-amber-100 text-amber-900'
                           }`}
                         >
@@ -933,11 +933,11 @@ function StudentMarksContent() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#0E382F] text-base">Import Marks from CSV</h3>
+                  <h3 className="font-black text-[#233876] text-base">Import Marks from CSV</h3>
                   <p className="text-xs text-slate-500 font-medium">
                     Auto-populate question scores for {assessmentInfo?.code}
                   </p>
@@ -956,7 +956,7 @@ function StudentMarksContent() {
                 className={`mt-4 p-3 rounded-xl text-xs flex items-center gap-2 ${
                   importSummary.startsWith('Error') || importSummary.startsWith('Parsing')
                     ? 'bg-red-50 text-red-800 border border-red-200'
-                    : 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20 font-bold'
+                    : 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/20 font-bold'
                 }`}
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -966,24 +966,24 @@ function StudentMarksContent() {
 
             <div className="space-y-4 mt-4 text-xs">
               <div>
-                <label className="block font-bold text-[#0E382F] mb-1">Upload CSV File:</label>
+                <label className="block font-bold text-[#233876] mb-1">Upload CSV File:</label>
                 <input
                   type="file"
                   accept=".csv"
                   ref={fileInputRef}
                   onChange={handleFileUpload}
-                  className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#E8F5EF] file:text-[#0E382F] hover:file:bg-[#d8ece2] cursor-pointer"
+                  className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#F1F5F9] file:text-[#233876] hover:file:bg-[#d8ece2] cursor-pointer"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#0E382F] mb-1">Or Paste CSV Data Directly:</label>
+                <label className="block font-bold text-[#233876] mb-1">Or Paste CSV Data Directly:</label>
                 <textarea
                   rows={6}
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
                   placeholder={`Roll Number,Status,${questions.map((q) => q.questionNumber).join(',')}\n22CSE001,PRESENT,${questions.map(() => '4.5').join(',')}`}
-                  className="w-full p-3 font-mono text-[11px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 resize-none"
+                  className="w-full p-3 font-mono text-xs font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 resize-none"
                 />
               </div>
 
@@ -999,7 +999,7 @@ function StudentMarksContent() {
                   type="button"
                   onClick={handleProcessCsvImport}
                   disabled={!csvText.trim()}
-                  className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
                 >
                   Parse &amp; Populate Ledger
                 </button>
@@ -1017,8 +1017,8 @@ export default function StudentMarksPage() {
     <Suspense
       fallback={
         <div className="py-24 text-center space-y-3">
-          <div className="w-10 h-10 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-xs font-bold text-[#52665C]">Loading Student Marks Ledger...</p>
+          <div className="w-10 h-10 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-xs font-bold text-[#64748B]">Loading Student Marks Ledger...</p>
         </div>
       }
     >

@@ -404,12 +404,12 @@ export default function AssessmentsPage() {
     <div className="space-y-6 animate-in fade-in">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="bg-[#E8F5EF] border border-[#0E382F]/20 text-[#0E382F] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
+        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -430,15 +430,15 @@ export default function AssessmentsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#E8F5EF] border border-[#0E382F]/20 flex items-center justify-center text-[#0E382F] shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
             <ClipboardList className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-[#0E382F] tracking-tight">
+              <h1 className="text-2xl font-black text-[#233876] tracking-tight">
                 Assessments &amp; Question Blueprints
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                 CIE + SEE
               </span>
             </div>
@@ -451,9 +451,9 @@ export default function AssessmentsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/student-marks"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-[#0E382F] font-bold text-xs rounded-xl shadow-xs transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-[#233876] font-bold text-xs rounded-xl shadow-xs transition-all"
           >
-            <PenTool className="w-4 h-4 text-[#0E382F]" />
+            <PenTool className="w-4 h-4 text-[#233876]" />
             Student Marks Ledger
           </Link>
 
@@ -463,9 +463,9 @@ export default function AssessmentsPage() {
                 setFormError('');
                 setIsModalOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-[#E5A93C]" />
+              <Plus className="w-4 h-4 text-[#F15A24]" />
               New Assessment Blueprint
             </button>
           )}
@@ -483,7 +483,7 @@ export default function AssessmentsPage() {
             <select
               value={selectedOfferingId}
               onChange={(e) => setSelectedOfferingId(e.target.value)}
-              className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+              className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
             >
               <option value="ALL">All Course Offerings</option>
               {offerings.map((off) => (
@@ -501,7 +501,7 @@ export default function AssessmentsPage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+              className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
             >
               <option value="ALL">All Components</option>
               <option value="CIE">CIE (Internal Assessments)</option>
@@ -518,7 +518,7 @@ export default function AssessmentsPage() {
       {/* Assessment Blueprints Cards Grid */}
       {isLoading ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-500">Loading assessment blueprints from database...</p>
         </div>
       ) : filteredAssessments.length === 0 ? (
@@ -531,9 +531,9 @@ export default function AssessmentsPage() {
           {!isReadOnly && (
             <button
               onClick={() => setIsModalOpen(true)}
-              className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] text-white rounded-xl text-xs font-bold hover:bg-[#124238] transition-all cursor-pointer"
+              className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-xs font-bold hover:bg-[#1A2B5C] transition-all cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-[#E5A93C]" />
+              <Plus className="w-4 h-4 text-[#F15A24]" />
               Create Assessment Blueprint Now
             </button>
           )}
@@ -557,57 +557,57 @@ export default function AssessmentsPage() {
             return (
               <div
                 key={a.id}
-                className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden hover:border-[#0E382F]/30 transition-all"
+                className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden hover:border-[#233876]/30 transition-all"
               >
                 {/* Assessment Header */}
-                <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-linear-to-r from-white via-white to-[#F8F9F5]">
+                <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-linear-to-r from-white via-white to-[#F8FAFC]">
                   <div>
                     <div className="flex items-center gap-2.5 mb-1.5">
-                      <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#0E382F] text-[#E5A93C]">
+                      <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#233876] text-[#F15A24]">
                         {a.code}
                       </span>
                       <span
                         className={`text-xs font-bold px-2.5 py-0.5 rounded-lg border ${
                           a.type === 'SEE'
                             ? 'bg-purple-50 text-purple-800 border-purple-200'
-                            : 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/20'
+                            : 'bg-[#F1F5F9] text-[#233876] border-[#233876]/20'
                         }`}
                       >
                         {a.type === 'SEE' ? 'Semester End Exam (SEE)' : 'Continuous Internal Evaluation (CIE)'}
                       </span>
                       {isLocked ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-300">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-300">
                           <Lock className="w-3 h-3 text-amber-700" />
                           Locked
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                           Active
                         </span>
                       )}
                     </div>
-                    <h3 className="text-lg font-black text-[#0E382F]">{a.name}</h3>
+                    <h3 className="text-lg font-black text-[#233876]">{a.name}</h3>
                     <p className="text-xs text-slate-500 font-medium">
                       Course: <strong>{a.courseOffering.course.code} &ndash; {a.courseOffering.course.name}</strong> &bull; Semester {a.courseOffering.course.semester} &bull; Section {a.courseOffering.section} &bull; AY {a.courseOffering.academicYear}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="text-right px-3 py-1 bg-[#F8F9F5] rounded-xl border border-slate-200/60">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <div className="text-right px-3 py-1 bg-[#F8FAFC] rounded-xl border border-slate-200/60">
+                      <span className="text-xs font-semibold font-bold uppercase tracking-wider text-slate-400 block">
                         Weight / Max
                       </span>
-                      <span className="text-sm font-black text-[#0E382F]">
+                      <span className="text-sm font-black text-[#233876]">
                         {(a.weightage * 100).toFixed(0)}% <span className="text-xs font-semibold text-slate-500">({a.maxMarks} Marks)</span>
                       </span>
                     </div>
 
                     <Link
                       href={`/student-marks?offeringId=${a.courseOfferingId}&assessmentId=${a.id}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-xs rounded-xl shadow-xs transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all"
                     >
-                      <PenTool className="w-3.5 h-3.5 text-[#E5A93C]" />
+                      <PenTool className="w-3.5 h-3.5 text-[#F15A24]" />
                       Enter Marks
                     </Link>
 
@@ -639,15 +639,15 @@ export default function AssessmentsPage() {
                 </div>
 
                 {/* CO Coverage Distribution Bar */}
-                <div className="px-5 py-2.5 bg-[#F8F9F5] border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="px-5 py-2.5 bg-[#F8FAFC] border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2">
-                    <Scale className="w-3.5 h-3.5 text-[#0E382F]" />
-                    <span className="font-bold text-[#0E382F]">Target Course Outcomes:</span>
+                    <Scale className="w-3.5 h-3.5 text-[#233876]" />
+                    <span className="font-bold text-[#233876]">Target Course Outcomes:</span>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {Object.entries(coDistribution).map(([coCode, info]) => (
                         <span
                           key={coCode}
-                          className="px-2 py-0.5 rounded-md bg-[#E8F5EF] text-[#0E382F] font-bold border border-[#0E382F]/15"
+                          className="px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#233876] font-bold border border-[#233876]/15"
                         >
                           {coCode}: {info.marks}M ({info.count}Q)
                         </span>
@@ -655,7 +655,7 @@ export default function AssessmentsPage() {
                     </div>
                   </div>
 
-                  <span className="text-slate-500 font-medium text-[11px]">
+                  <span className="text-slate-500 font-medium text-xs font-semibold">
                     {a.questions.length} Question items defined
                   </span>
                 </div>
@@ -675,14 +675,14 @@ export default function AssessmentsPage() {
                     <tbody className="divide-y divide-slate-100">
                       {a.questions.map((q) => (
                         <tr key={q.id} className="hover:bg-slate-50/50">
-                          <td className="px-5 py-2.5 font-mono font-bold text-[#0E382F]">
+                          <td className="px-5 py-2.5 font-mono font-bold text-[#233876]">
                             {q.questionNumber}
                           </td>
                           <td className="px-4 py-2.5 font-black text-slate-800">
                             {q.maxMarks.toFixed(1)}
                           </td>
                           <td className="px-4 py-2.5">
-                            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/15">
+                            <span className="font-mono text-xs font-semibold font-bold px-2 py-0.5 rounded bg-[#F1F5F9] text-[#233876] border border-[#233876]/15">
                               {q.courseOutcome?.code || '—'}
                             </span>
                           </td>
@@ -709,11 +709,11 @@ export default function AssessmentsPage() {
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   <ClipboardList className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#0E382F] text-base">Create Assessment Blueprint</h3>
+                  <h3 className="font-black text-[#233876] text-base">Create Assessment Blueprint</h3>
                   <p className="text-xs text-slate-500 font-medium">
                     Configure CIE/SEE components and map questions to Course Outcomes
                   </p>
@@ -737,7 +737,7 @@ export default function AssessmentsPage() {
             <form onSubmit={handleCreateAssessment} className="space-y-4 mt-4 text-xs">
               {/* Offering Selection */}
               <div>
-                <label className="block font-bold text-[#0E382F] mb-1">Target Course Offering *</label>
+                <label className="block font-bold text-[#233876] mb-1">Target Course Offering *</label>
                 <select
                   value={formOfferingId}
                   onChange={(e) => {
@@ -745,7 +745,7 @@ export default function AssessmentsPage() {
                     const chosen = offerings.find((o) => o.id === e.target.value);
                     if (chosen) initDefaultQuestions(chosen);
                   }}
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-semibold bg-[#F8F9F5] text-[#0E382F] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-semibold bg-[#F8FAFC] text-[#233876] focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                 >
                   {offerings.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -758,29 +758,29 @@ export default function AssessmentsPage() {
               {/* Assessment Meta */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-[#0E382F] mb-1">Assessment Code *</label>
+                  <label className="block font-bold text-[#233876] mb-1">Assessment Code *</label>
                   <input
                     type="text"
                     required
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value.toUpperCase())}
                     placeholder="e.g. IA1, IA2, SEE"
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#0E382F] mb-1">Component Type *</label>
+                  <label className="block font-bold text-[#233876] mb-1">Component Type *</label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as 'CIE' | 'SEE')}
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   >
                     <option value="CIE">CIE (Internal Assessment)</option>
                     <option value="SEE">SEE (Semester End Exam)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-[#0E382F] mb-1">Max Exam Marks *</label>
+                  <label className="block font-bold text-[#233876] mb-1">Max Exam Marks *</label>
                   <input
                     type="number"
                     required
@@ -788,25 +788,25 @@ export default function AssessmentsPage() {
                     max="100"
                     value={formMaxMarks}
                     onChange={(e) => setFormMaxMarks(parseFloat(e.target.value) || 30)}
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#0E382F] mb-1">Assessment Name *</label>
+                  <label className="block font-bold text-[#233876] mb-1">Assessment Name *</label>
                   <input
                     type="text"
                     required
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Internal Assessment 1 (IA-1)"
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#0E382F] mb-1">Curriculum Weightage (0.1 to 1.0) *</label>
+                  <label className="block font-bold text-[#233876] mb-1">Curriculum Weightage (0.1 to 1.0) *</label>
                   <input
                     type="number"
                     step="0.05"
@@ -815,7 +815,7 @@ export default function AssessmentsPage() {
                     required
                     value={formWeightage}
                     onChange={(e) => setFormWeightage(parseFloat(e.target.value) || 0.2)}
-                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                    className="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                   />
                 </div>
               </div>
@@ -824,8 +824,8 @@ export default function AssessmentsPage() {
               <div className="pt-3 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <h4 className="font-black text-[#0E382F] text-sm">Question Paper Blueprint</h4>
-                    <p className="text-[11px] text-slate-500 font-medium">
+                    <h4 className="font-black text-[#233876] text-sm">Question Paper Blueprint</h4>
+                    <p className="text-xs font-semibold text-slate-500 font-medium">
                       Map each question to target Course Outcome and Bloom&apos;s cognitive level.
                     </p>
                   </div>
@@ -833,7 +833,7 @@ export default function AssessmentsPage() {
                     <span
                       className={`font-mono text-xs font-bold px-2.5 py-1 rounded-lg ${
                         totalQuestionMarks === formMaxMarks
-                          ? 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20'
+                          ? 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/20'
                           : 'bg-amber-100 text-amber-900 border border-amber-300'
                       }`}
                     >
@@ -842,9 +842,9 @@ export default function AssessmentsPage() {
                     <button
                       type="button"
                       onClick={handleAddQuestionRow}
-                      className="px-2.5 py-1 bg-[#0E382F] text-white rounded-lg font-bold hover:bg-[#124238] transition-all cursor-pointer flex items-center gap-1"
+                      className="px-2.5 py-1 bg-[#233876] text-white rounded-lg font-bold hover:bg-[#1A2B5C] transition-all cursor-pointer flex items-center gap-1"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#E5A93C]" />
+                      <Plus className="w-3.5 h-3.5 text-[#F15A24]" />
                       Add Q
                     </button>
                   </div>
@@ -854,7 +854,7 @@ export default function AssessmentsPage() {
                   {formQuestions.map((q, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 bg-[#F8F9F5] rounded-xl border border-slate-200/80 flex flex-wrap items-center gap-2"
+                      className="p-2.5 bg-[#F8FAFC] rounded-xl border border-slate-200/80 flex flex-wrap items-center gap-2"
                     >
                       <input
                         type="text"
@@ -917,7 +917,7 @@ export default function AssessmentsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? 'Creating Blueprint...' : 'Save Assessment Blueprint'}
                 </button>
