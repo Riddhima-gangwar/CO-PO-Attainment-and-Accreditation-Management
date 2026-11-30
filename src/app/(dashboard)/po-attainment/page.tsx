@@ -81,8 +81,8 @@ interface ProgramPoAttainmentSummary {
 function StatusBadge({ isMet }: { isMet: boolean }) {
   if (isMet) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
-        <CheckCircle2 className="w-3.5 h-3.5 text-[#0E382F]" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
+        <CheckCircle2 className="w-3.5 h-3.5 text-[#233876]" />
         Target Met
       </span>
     );
@@ -99,9 +99,9 @@ function AttainmentScoreBadge({ score }: { score: number | null }) {
   if (score === null || score === undefined || score === 0) {
     return <span className="text-slate-300 font-mono text-xs">-</span>;
   }
-  let bgClass = 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/20 font-bold';
+  let bgClass = 'bg-[#F1F5F9] text-[#233876] border-[#233876]/20 font-bold';
   if (score >= 2.5) {
-    bgClass = 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/30 font-bold';
+    bgClass = 'bg-[#F1F5F9] text-[#233876] border-[#233876]/30 font-bold';
   } else if (score < 2.0) {
     bgClass = 'bg-amber-50 text-amber-800 border-amber-200 font-semibold';
   }
@@ -411,12 +411,12 @@ export default function PoAttainmentPage() {
     <div className="space-y-6 pb-16 animate-in fade-in duration-500">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="p-4 bg-[#E8F5EF] border border-[#0E382F]/20 rounded-2xl text-[#0E382F] text-sm flex items-center justify-between shadow-xs">
+        <div className="p-4 bg-[#F1F5F9] border border-[#233876]/20 rounded-2xl text-[#233876] text-sm flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <p className="font-medium">{successMsg}</p>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -435,18 +435,18 @@ export default function PoAttainmentPage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-[#0E382F] text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-radial from-[#E8F5EF] to-transparent pointer-events-none" />
+      <div className="bg-[#233876] text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden">
+        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 bg-radial from-[#F1F5F9] to-transparent pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EF]/10 text-[#E8F5EF] border border-[#E8F5EF]/20 text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F1F5F9]/10 text-[#F1F5F9] border border-[#F1F5F9]/20 text-xs font-semibold uppercase tracking-wider mb-3">
               <Building className="w-3.5 h-3.5" />
               <span>Lovely Professional University • NBA Criterion 3.3 Engine</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Program Outcomes (PO & PSO) Attainment Rollup
             </h1>
-            <p className="text-[#E8F5EF]/80 text-sm mt-1 max-w-2xl leading-relaxed">
+            <p className="text-[#F1F5F9]/80 text-sm mt-1 max-w-2xl leading-relaxed">
               Automated multi-course articulation rollup aggregating Course Outcomes (COs) to Program Outcomes (PO1–PO12)
               and Program Specific Outcomes (PSOs) conforming to National Board of Accreditation (NBA) SAR Criteria 3.3.1 & 3.3.2.
             </p>
@@ -457,7 +457,7 @@ export default function PoAttainmentPage() {
               onClick={() => setShowConfig(!showConfig)}
               className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl border border-white/20 transition-all cursor-pointer"
             >
-              <Sliders className="w-4 h-4 text-[#E5A93C]" />
+              <Sliders className="w-4 h-4 text-[#F15A24]" />
               <span>Weightage Rules</span>
               {showConfig ? <ChevronUp className="w-3.5 h-3.5 text-white/70" /> : <ChevronDown className="w-3.5 h-3.5 text-white/70" />}
             </button>
@@ -467,7 +467,7 @@ export default function PoAttainmentPage() {
               disabled={!summary}
               className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-xl border border-white/20 transition-all cursor-pointer disabled:opacity-50"
             >
-              <Download className="w-4 h-4 text-[#E5A93C]" />
+              <Download className="w-4 h-4 text-[#F15A24]" />
               <span>Export SAR CSV</span>
             </button>
 
@@ -476,9 +476,9 @@ export default function PoAttainmentPage() {
                 <button
                   onClick={handleVerifySeal}
                   disabled={verifying}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-[#E8F5EF] text-[#0E382F] rounded-xl text-xs font-bold shadow-md hover:bg-white transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-4 py-2.5 bg-[#F1F5F9] text-[#233876] rounded-xl text-xs font-bold shadow-md hover:bg-white transition-all cursor-pointer"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#0E382F]" />
+                  <ShieldCheck className="w-4 h-4 text-[#233876]" />
                   <span>Verify SHA-256 Seal</span>
                 </button>
                 {isHODorAdmin && (
@@ -495,9 +495,9 @@ export default function PoAttainmentPage() {
               <button
                 onClick={() => setShowFreezeModal(true)}
                 disabled={freezing || loading || !summary}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#E5A93C] hover:bg-[#d49b33] text-[#0E382F] font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#F15A24] hover:bg-[#d49b33] text-[#233876] font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
               >
-                <Lock className="w-4 h-4 text-[#0E382F]" />
+                <Lock className="w-4 h-4 text-[#233876]" />
                 <span>Freeze & Lock SAR Run</span>
               </button>
             ) : null}
@@ -511,7 +511,7 @@ export default function PoAttainmentPage() {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
               <span>Direct Attainment Weightage (Course Matrix Rollup):</span>
-              <span className="font-mono text-[#0E382F] font-bold text-sm">{(directWeight * 100).toFixed(0)}%</span>
+              <span className="font-mono text-[#233876] font-bold text-sm">{(directWeight * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range"
@@ -524,9 +524,9 @@ export default function PoAttainmentPage() {
                 setDirectWeight(dw);
                 setIndirectWeight(parseFloat((1 - dw).toFixed(2)));
               }}
-              className="w-full accent-[#0E382F] cursor-pointer"
+              className="w-full accent-[#233876] cursor-pointer"
             />
-            <span className="text-[11px] text-slate-400 block mt-1">
+            <span className="text-xs font-semibold text-slate-400 block mt-1">
               NBA guideline specifies 80% Direct Attainment computed from course outcome assessments
             </span>
           </div>
@@ -534,7 +534,7 @@ export default function PoAttainmentPage() {
           <div>
             <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
               <span>Indirect Attainment Weightage (Exit & Alumni Surveys):</span>
-              <span className="font-mono text-[#E5A93C] font-bold text-sm">{(indirectWeight * 100).toFixed(0)}%</span>
+              <span className="font-mono text-[#F15A24] font-bold text-sm">{(indirectWeight * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range"
@@ -547,9 +547,9 @@ export default function PoAttainmentPage() {
                 setIndirectWeight(iw);
                 setDirectWeight(parseFloat((1 - iw).toFixed(2)));
               }}
-              className="w-full accent-[#E5A93C] cursor-pointer"
+              className="w-full accent-[#F15A24] cursor-pointer"
             />
-            <span className="text-[11px] text-slate-400 block mt-1">
+            <span className="text-xs font-semibold text-slate-400 block mt-1">
               Derived from graduating student exit surveys, employer appraisals, and alumni surveys (20%)
             </span>
           </div>
@@ -561,14 +561,14 @@ export default function PoAttainmentPage() {
         <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
           {/* Program Select */}
           <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#0E382F]" />
+            <BookOpen className="w-4 h-4 text-[#233876]" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               Program:
             </span>
             <select
               value={selectedProgramId}
               onChange={(e) => setSelectedProgramId(e.target.value)}
-              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800 shadow-xs"
             >
               {programs.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -580,14 +580,14 @@ export default function PoAttainmentPage() {
 
           {/* Academic Year */}
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#0E382F]" />
+            <Calendar className="w-4 h-4 text-[#233876]" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
               AY:
             </span>
             <select
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800 shadow-xs"
             >
               <option value="2024-2025">2024-2025</option>
               <option value="2023-2024">2023-2024</option>
@@ -602,7 +602,7 @@ export default function PoAttainmentPage() {
             <select
               value={batch}
               onChange={(e) => setBatch(e.target.value)}
-              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-slate-800 shadow-xs"
+              className="px-3.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-slate-800 shadow-xs"
             >
               <option value="2022-2026">2022-2026 (Current Batch)</option>
               <option value="2021-2025">2021-2025 (Graduating)</option>
@@ -614,16 +614,16 @@ export default function PoAttainmentPage() {
         <button
           onClick={fetchPoAttainment}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:text-[#0E382F] border border-slate-200 rounded-xl hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
+          className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:text-[#233876] border border-slate-200 rounded-xl hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#0E382F]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#233876]' : ''}`} />
           Recalculate Matrix
         </button>
       </div>
 
       {loading ? (
         <div className="py-24 text-center bg-white rounded-3xl border border-slate-200 shadow-xs">
-          <RefreshCw className="w-10 h-10 text-[#0E382F] animate-spin mx-auto mb-3" />
+          <RefreshCw className="w-10 h-10 text-[#233876] animate-spin mx-auto mb-3" />
           <p className="text-base font-bold text-slate-800">Aggregating Curriculum Outcomes Across Courses...</p>
           <p className="text-xs text-slate-400 mt-1">Executing NBA Criterion 3.3 matrix rollup algorithm for {selectedProgram?.name}</p>
         </div>
@@ -637,21 +637,21 @@ export default function PoAttainmentPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Overall PO Attainment
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
                   <Award className="w-4 h-4" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0E382F] font-mono">
+                <span className="text-3xl font-extrabold text-[#233876] font-mono">
                   {summary.overallPoAttainment.toFixed(2)}
                 </span>
                 <span className="text-xs text-slate-400 font-semibold font-mono">/ 3.00</span>
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#0E382F]">
+              <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#233876]">
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>{((summary.overallPoAttainment / 3.0) * 100).toFixed(1)}% Attainment Index</span>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#0E382F]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#233876]" />
             </div>
 
             {/* Overall PSO Score */}
@@ -660,8 +660,8 @@ export default function PoAttainmentPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Overall PSO Attainment
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
-                  <Sparkles className="w-4 h-4 text-[#E5A93C]" />
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
+                  <Sparkles className="w-4 h-4 text-[#F15A24]" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
@@ -670,11 +670,11 @@ export default function PoAttainmentPage() {
                 </span>
                 <span className="text-xs text-slate-400 font-semibold font-mono">/ 3.00</span>
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#0E382F]">
+              <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#233876]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{((summary.overallPsoAttainment / 3.0) * 100).toFixed(1)}% Domain Specific</span>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#E5A93C]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#F15A24]" />
             </div>
 
             {/* Targets Met */}
@@ -683,12 +683,12 @@ export default function PoAttainmentPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   NBA Benchmark Targets
                 </span>
-                <span className="p-2 bg-[#E8F5EF] text-[#0E382F] rounded-xl">
+                <span className="p-2 bg-[#F1F5F9] text-[#233876] rounded-xl">
                   <CheckCircle2 className="w-4 h-4" />
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-[#0E382F] font-mono">
+                <span className="text-3xl font-extrabold text-[#233876] font-mono">
                   {summary.targetsMetCount}
                 </span>
                 <span className="text-xs text-slate-400 font-semibold">
@@ -701,10 +701,10 @@ export default function PoAttainmentPage() {
                     {summary.targetsMissedCount} outcomes requiring CQI actions
                   </span>
                 ) : (
-                  <span className="text-[#0E382F] font-semibold">100% Accreditation benchmarks satisfied</span>
+                  <span className="text-[#233876] font-semibold">100% Accreditation benchmarks satisfied</span>
                 )}
               </div>
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#0E382F]" />
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-[#233876]" />
             </div>
 
             {/* Cryptographic Vault Status */}
@@ -713,25 +713,25 @@ export default function PoAttainmentPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Accreditation Seal
                 </span>
-                <span className={`p-2 rounded-xl ${isLocked ? 'bg-[#E8F5EF] text-[#0E382F]' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`p-2 rounded-xl ${isLocked ? 'bg-[#F1F5F9] text-[#233876]' : 'bg-slate-100 text-slate-500'}`}>
                   {isLocked ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className={`text-xl font-extrabold ${isLocked ? 'text-[#0E382F]' : 'text-slate-600'}`}>
+                <span className={`text-xl font-extrabold ${isLocked ? 'text-[#233876]' : 'text-slate-600'}`}>
                   {isLocked ? 'SHA-256 LOCKED' : 'LIVE PREVIEW'}
                 </span>
               </div>
               <div className="mt-2 text-xs text-slate-500 truncate">
                 {snapshot ? (
-                  <span className="font-mono text-[11px] text-[#0E382F] font-semibold">
+                  <span className="font-mono text-xs font-semibold text-[#233876] font-semibold">
                     Hash: {snapshot.checksumSha256.slice(0, 14)}...
                   </span>
                 ) : (
                   <span>Ready for institutional freeze</span>
                 )}
               </div>
-              <div className={`absolute bottom-0 left-0 right-0 h-1.5 ${isLocked ? 'bg-[#0E382F]' : 'bg-slate-300'}`} />
+              <div className={`absolute bottom-0 left-0 right-0 h-1.5 ${isLocked ? 'bg-[#233876]' : 'bg-slate-300'}`} />
             </div>
           </div>
 
@@ -741,7 +741,7 @@ export default function PoAttainmentPage() {
               onClick={() => setActiveTab('po_summary')}
               className={`pb-3.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'po_summary'
-                  ? 'border-[#0E382F] text-[#0E382F]'
+                  ? 'border-[#233876] text-[#233876]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -752,7 +752,7 @@ export default function PoAttainmentPage() {
               onClick={() => setActiveTab('course_matrix')}
               className={`pb-3.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'course_matrix'
-                  ? 'border-[#0E382F] text-[#0E382F]'
+                  ? 'border-[#233876] text-[#233876]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -763,7 +763,7 @@ export default function PoAttainmentPage() {
               onClick={() => setActiveTab('spectrum')}
               className={`pb-3.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'spectrum'
-                  ? 'border-[#0E382F] text-[#0E382F]'
+                  ? 'border-[#233876] text-[#233876]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -774,11 +774,11 @@ export default function PoAttainmentPage() {
               onClick={() => setActiveTab('cqi_plan')}
               className={`pb-3.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'cqi_plan'
-                  ? 'border-[#0E382F] text-[#0E382F]'
+                  ? 'border-[#233876] text-[#233876]'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Sparkles className="w-4 h-4 text-[#E5A93C]" />
+              <Sparkles className="w-4 h-4 text-[#F15A24]" />
               Criterion 3.3.3 CQI Continuous Quality Plan
             </button>
           </div>
@@ -786,7 +786,7 @@ export default function PoAttainmentPage() {
           {/* Tab 1: SAR Table 3.3.2 Program Outcome Attainments */}
           {activeTab === 'po_summary' && (
             <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-              <div className="p-6 bg-[#F8F9F5] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-6 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
                     NBA SAR Table 3.3.2: Attainment of Program Outcomes (PO1–PO12 & PSO1–PSO2)
@@ -795,7 +795,7 @@ export default function PoAttainmentPage() {
                     Direct Course Rollup ({(summary.directWeightage * 100).toFixed(0)}%) + Indirect Graduate Survey Attainment ({(summary.indirectWeightage * 100).toFixed(0)}%)
                   </p>
                 </div>
-                <div className="text-xs font-semibold px-3 py-1.5 bg-[#E8F5EF] text-[#0E382F] rounded-xl border border-[#0E382F]/20">
+                <div className="text-xs font-semibold px-3 py-1.5 bg-[#F1F5F9] text-[#233876] rounded-xl border border-[#233876]/20">
                   Target Benchmark: 2.00 / 3.00
                 </div>
               </div>
@@ -803,7 +803,7 @@ export default function PoAttainmentPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                    <tr className="bg-slate-50 text-xs font-semibold font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
                       <th className="py-3.5 px-5">Outcome</th>
                       <th className="py-3.5 px-4">Statement & Competency</th>
                       <th className="py-3.5 px-4 text-center">Courses Mapped</th>
@@ -820,16 +820,16 @@ export default function PoAttainmentPage() {
                     {/* PO1 to PO12 */}
                     {summary.poResults.map((po) => (
                       <tr key={po.poCode} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3.5 px-5 font-bold font-mono text-[#0E382F]">{po.poCode}</td>
+                        <td className="py-3.5 px-5 font-bold font-mono text-[#233876]">{po.poCode}</td>
                         <td className="py-3.5 px-4 max-w-sm">
                           <p className="font-bold text-slate-900">{po.poTitle}</p>
-                          <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title={po.poDescription}>
+                          <p className="text-xs font-semibold text-slate-400 line-clamp-1 mt-0.5" title={po.poDescription}>
                             {po.poDescription}
                           </p>
                           {/* Mini Progress Bar */}
                           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
                             <div
-                              className="h-full bg-[#0E382F] rounded-full"
+                              className="h-full bg-[#233876] rounded-full"
                               style={{ width: `${Math.min(100, (po.finalAttainment / 3.0) * 100)}%` }}
                             />
                           </div>
@@ -847,7 +847,7 @@ export default function PoAttainmentPage() {
                           <span
                             className={`px-2.5 py-1 rounded-lg text-xs ${
                               po.finalAttainment >= po.targetBenchmark
-                                ? 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20'
+                                ? 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/20'
                                 : 'bg-amber-100 text-amber-900 border border-amber-300'
                             }`}
                           >
@@ -859,7 +859,7 @@ export default function PoAttainmentPage() {
                         </td>
                         <td
                           className={`py-3.5 px-4 text-right font-mono font-bold ${
-                            po.gap <= 0 ? 'text-[#0E382F]' : 'text-amber-700'
+                            po.gap <= 0 ? 'text-[#233876]' : 'text-amber-700'
                           }`}
                         >
                           {po.gap <= 0 ? `+${Math.abs(po.gap).toFixed(2)}` : `-${po.gap.toFixed(2)}`}
@@ -870,7 +870,7 @@ export default function PoAttainmentPage() {
                         <td className="py-3.5 px-5 text-center">
                           <button
                             onClick={() => setSelectedPoForCqi(po)}
-                            className="px-3 py-1 text-xs font-semibold text-[#0E382F] hover:bg-[#E8F5EF] rounded-lg border border-[#0E382F]/20 transition-all cursor-pointer"
+                            className="px-3 py-1 text-xs font-semibold text-[#233876] hover:bg-[#F1F5F9] rounded-lg border border-[#233876]/20 transition-all cursor-pointer"
                           >
                             CQI Plan
                           </button>
@@ -879,8 +879,8 @@ export default function PoAttainmentPage() {
                     ))}
 
                     {/* Section Divider for PSOs */}
-                    <tr className="bg-[#0E382F]/5">
-                      <td colSpan={10} className="py-2.5 px-5 text-xs font-bold uppercase tracking-wider text-[#0E382F]">
+                    <tr className="bg-[#233876]/5">
+                      <td colSpan={10} className="py-2.5 px-5 text-xs font-bold uppercase tracking-wider text-[#233876]">
                         Program Specific Outcomes (PSOs)
                       </td>
                     </tr>
@@ -888,15 +888,15 @@ export default function PoAttainmentPage() {
                     {/* PSO1 & PSO2 */}
                     {summary.psoResults.map((pso) => (
                       <tr key={pso.poCode} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3.5 px-5 font-bold font-mono text-[#E5A93C]">{pso.poCode}</td>
+                        <td className="py-3.5 px-5 font-bold font-mono text-[#F15A24]">{pso.poCode}</td>
                         <td className="py-3.5 px-4 max-w-sm">
                           <p className="font-bold text-slate-900">{pso.poTitle}</p>
-                          <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title={pso.poDescription}>
+                          <p className="text-xs font-semibold text-slate-400 line-clamp-1 mt-0.5" title={pso.poDescription}>
                             {pso.poDescription}
                           </p>
                           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
                             <div
-                              className="h-full bg-[#E5A93C] rounded-full"
+                              className="h-full bg-[#F15A24] rounded-full"
                               style={{ width: `${Math.min(100, (pso.finalAttainment / 3.0) * 100)}%` }}
                             />
                           </div>
@@ -914,7 +914,7 @@ export default function PoAttainmentPage() {
                           <span
                             className={`px-2.5 py-1 rounded-lg text-xs ${
                               pso.finalAttainment >= pso.targetBenchmark
-                                ? 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20'
+                                ? 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/20'
                                 : 'bg-amber-100 text-amber-900 border border-amber-300'
                             }`}
                           >
@@ -926,7 +926,7 @@ export default function PoAttainmentPage() {
                         </td>
                         <td
                           className={`py-3.5 px-4 text-right font-mono font-bold ${
-                            pso.gap <= 0 ? 'text-[#0E382F]' : 'text-amber-700'
+                            pso.gap <= 0 ? 'text-[#233876]' : 'text-amber-700'
                           }`}
                         >
                           {pso.gap <= 0 ? `+${Math.abs(pso.gap).toFixed(2)}` : `-${pso.gap.toFixed(2)}`}
@@ -937,7 +937,7 @@ export default function PoAttainmentPage() {
                         <td className="py-3.5 px-5 text-center">
                           <button
                             onClick={() => setSelectedPoForCqi(pso)}
-                            className="px-3 py-1 text-xs font-semibold text-[#0E382F] hover:bg-[#E8F5EF] rounded-lg border border-[#0E382F]/20 transition-all cursor-pointer"
+                            className="px-3 py-1 text-xs font-semibold text-[#233876] hover:bg-[#F1F5F9] rounded-lg border border-[#233876]/20 transition-all cursor-pointer"
                           >
                             CQI Plan
                           </button>
@@ -953,7 +953,7 @@ export default function PoAttainmentPage() {
           {/* Tab 2: SAR Table 3.3.1 Course-PO Attainment Matrix */}
           {activeTab === 'course_matrix' && (
             <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-              <div className="p-6 bg-[#F8F9F5] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-6 bg-[#F8FAFC] border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
                     NBA SAR Table 3.3.1: Course-PO Articulation Matrix (Curriculum Rollup)
@@ -964,7 +964,7 @@ export default function PoAttainmentPage() {
                 </div>
                 <button
                   onClick={handleExportCSV}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0E382F] text-white rounded-xl text-xs font-semibold shadow-xs hover:bg-[#0E382F]/90 transition-all cursor-pointer self-start sm:self-auto"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#233876] text-white rounded-xl text-xs font-semibold shadow-xs hover:bg-[#233876]/90 transition-all cursor-pointer self-start sm:self-auto"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Table 3.3.1 CSV</span>
@@ -974,7 +974,7 @@ export default function PoAttainmentPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-center border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-700 border-b border-slate-200">
+                    <tr className="bg-slate-50 text-xs font-semibold font-bold uppercase tracking-wider text-slate-700 border-b border-slate-200">
                       <th className="py-3.5 px-4 text-left sticky left-0 bg-slate-50 z-10">Course</th>
                       <th className="py-3.5 px-2">Sem</th>
                       <th className="py-3.5 px-2">Cr</th>
@@ -984,7 +984,7 @@ export default function PoAttainmentPage() {
                         </th>
                       ))}
                       {summary.psoResults.map((pso) => (
-                        <th key={pso.poCode} className="py-3.5 px-2 font-mono text-[#0E382F] bg-[#E8F5EF]/60">
+                        <th key={pso.poCode} className="py-3.5 px-2 font-mono text-[#233876] bg-[#F1F5F9]/60">
                           {pso.poCode}
                         </th>
                       ))}
@@ -995,7 +995,7 @@ export default function PoAttainmentPage() {
                       <tr key={cr.courseCode} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-3 px-4 text-left font-bold font-mono text-slate-900 sticky left-0 bg-white shadow-xs">
                           {cr.courseCode}
-                          <span className="block text-[11px] font-normal text-slate-400 truncate max-w-[160px]">
+                          <span className="block text-xs font-semibold font-normal text-slate-400 truncate max-w-[160px]">
                             {cr.courseName}
                           </span>
                         </td>
@@ -1011,7 +1011,7 @@ export default function PoAttainmentPage() {
 
                         {/* PSO1 - PSO2 */}
                         {summary.psoResults.map((pso) => (
-                          <td key={pso.poCode} className="py-3 px-2 bg-[#E8F5EF]/20">
+                          <td key={pso.poCode} className="py-3 px-2 bg-[#F1F5F9]/20">
                             <AttainmentScoreBadge score={cr.psoContributions[pso.poCode]} />
                           </td>
                         ))}
@@ -1019,20 +1019,20 @@ export default function PoAttainmentPage() {
                     ))}
 
                     {/* Direct PO Average Row */}
-                    <tr className="bg-[#0E382F] font-bold text-white">
-                      <td className="py-3.5 px-4 text-left font-bold sticky left-0 bg-[#0E382F] z-10">
+                    <tr className="bg-[#233876] font-bold text-white">
+                      <td className="py-3.5 px-4 text-left font-bold sticky left-0 bg-[#233876] z-10">
                         DIRECT PO ATTAINMENT
                       </td>
                       <td className="py-3.5 px-2" colSpan={2}>
                         MEAN
                       </td>
                       {summary.poResults.map((po) => (
-                        <td key={po.poCode} className="py-3.5 px-2 font-mono font-bold text-[#E5A93C]">
+                        <td key={po.poCode} className="py-3.5 px-2 font-mono font-bold text-[#F15A24]">
                           {po.directAttainment.toFixed(2)}
                         </td>
                       ))}
                       {summary.psoResults.map((pso) => (
-                        <td key={pso.poCode} className="py-3.5 px-2 font-mono font-bold text-white bg-[#0E382F]/80">
+                        <td key={pso.poCode} className="py-3.5 px-2 font-mono font-bold text-white bg-[#233876]/80">
                           {pso.directAttainment.toFixed(2)}
                         </td>
                       ))}
@@ -1057,12 +1057,12 @@ export default function PoAttainmentPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-xs font-semibold">
-                    <span className="flex items-center gap-1.5 text-[#0E382F]">
-                      <span className="w-3 h-3 rounded-full bg-[#0E382F]" />
+                    <span className="flex items-center gap-1.5 text-[#233876]">
+                      <span className="w-3 h-3 rounded-full bg-[#233876]" />
                       Achieved Attainment
                     </span>
-                    <span className="flex items-center gap-1.5 text-[#E5A93C]">
-                      <span className="w-3 h-1 bg-[#E5A93C]" />
+                    <span className="flex items-center gap-1.5 text-[#F15A24]">
+                      <span className="w-3 h-1 bg-[#F15A24]" />
                       Target Benchmark (2.0)
                     </span>
                   </div>
@@ -1078,23 +1078,23 @@ export default function PoAttainmentPage() {
                     return (
                       <div key={outcome.poCode} className="flex items-center gap-3">
                         <div className="w-16 shrink-0 font-mono text-xs font-bold text-slate-700">
-                          <span className={isPSO ? 'text-[#E5A93C]' : 'text-[#0E382F]'}>{outcome.poCode}</span>
+                          <span className={isPSO ? 'text-[#F15A24]' : 'text-[#233876]'}>{outcome.poCode}</span>
                         </div>
                         <div className="flex-1 relative bg-slate-100 h-6 rounded-lg overflow-hidden flex items-center">
                           {/* Benchmark Target Indicator Line */}
                           <div
-                            className="absolute top-0 bottom-0 w-0.5 bg-[#E5A93C] z-10"
+                            className="absolute top-0 bottom-0 w-0.5 bg-[#F15A24] z-10"
                             style={{ left: `${benchmarkPct}%` }}
                             title="NBA Target Benchmark (2.0 / 3.0)"
                           />
                           {/* Attainment Fill */}
                           <div
                             className={`h-full rounded-lg transition-all duration-500 ${
-                              outcome.isTargetMet ? 'bg-[#0E382F]' : 'bg-amber-600'
+                              outcome.isTargetMet ? 'bg-[#233876]' : 'bg-amber-600'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
-                          <span className="absolute right-3 text-[11px] font-mono font-bold text-slate-600">
+                          <span className="absolute right-3 text-xs font-semibold font-mono font-bold text-slate-600">
                             {outcome.finalAttainment.toFixed(2)} / 3.00
                           </span>
                         </div>
@@ -1114,7 +1114,7 @@ export default function PoAttainmentPage() {
             <div className="space-y-4">
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
                 <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className="w-5 h-5 text-[#E5A93C]" />
+                  <Sparkles className="w-5 h-5 text-[#F15A24]" />
                   <h3 className="text-base font-bold text-slate-900">
                     Accreditation Continuous Quality Improvement (CQI) Matrix
                   </h3>
@@ -1140,8 +1140,8 @@ export default function PoAttainmentPage() {
                         <span
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono ${
                             outcome.poCode.startsWith('PSO')
-                              ? 'bg-[#E8F5EF] text-[#0E382F]'
-                              : 'bg-[#0E382F] text-white'
+                              ? 'bg-[#F1F5F9] text-[#233876]'
+                              : 'bg-[#233876] text-white'
                           }`}
                         >
                           {outcome.poCode}
@@ -1153,26 +1153,26 @@ export default function PoAttainmentPage() {
 
                     <div className="grid grid-cols-3 gap-2 my-4 p-3 bg-slate-50 rounded-2xl text-center text-xs">
                       <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Target</span>
+                        <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Target</span>
                         <span className="font-mono font-semibold text-slate-700">
                           {outcome.targetBenchmark.toFixed(1)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Achieved</span>
+                        <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Achieved</span>
                         <span
                           className={`font-mono font-bold ${
-                            outcome.isTargetMet ? 'text-[#0E382F]' : 'text-amber-700'
+                            outcome.isTargetMet ? 'text-[#233876]' : 'text-amber-700'
                           }`}
                         >
                           {outcome.finalAttainment.toFixed(2)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Gap</span>
+                        <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Gap</span>
                         <span
                           className={`font-mono font-bold ${
-                            outcome.gap <= 0 ? 'text-[#0E382F]' : 'text-amber-700'
+                            outcome.gap <= 0 ? 'text-[#233876]' : 'text-amber-700'
                           }`}
                         >
                           {outcome.gap <= 0 ? `+${Math.abs(outcome.gap).toFixed(2)}` : `-${outcome.gap.toFixed(2)}`}
@@ -1181,7 +1181,7 @@ export default function PoAttainmentPage() {
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                      <span className="text-xs font-semibold font-bold uppercase tracking-wider text-slate-500 block mb-1">
                         CQI Action / Pedagogical Intervention:
                       </span>
                       <p className="text-xs text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200">
@@ -1202,7 +1202,7 @@ export default function PoAttainmentPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 bg-[#0E382F] text-white rounded-lg font-mono font-bold text-xs">
+                <span className="px-2.5 py-1 bg-[#233876] text-white rounded-lg font-mono font-bold text-xs">
                   {selectedPoForCqi.poCode}
                 </span>
                 <h3 className="text-base font-bold text-slate-900">{selectedPoForCqi.poTitle}</h3>
@@ -1217,7 +1217,7 @@ export default function PoAttainmentPage() {
 
             <div className="space-y-4 py-5 text-xs">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-xs font-semibold font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   Outcome Description
                 </span>
                 <p className="text-slate-600 bg-slate-50 p-3.5 rounded-xl leading-relaxed">
@@ -1227,28 +1227,28 @@ export default function PoAttainmentPage() {
 
               <div className="grid grid-cols-3 gap-3 p-3 bg-slate-50 rounded-2xl text-center">
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase font-bold">Target</span>
+                  <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Target</span>
                   <span className="text-sm font-mono font-semibold text-slate-700">
                     {selectedPoForCqi.targetBenchmark.toFixed(1)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase font-bold">Attainment</span>
-                  <span className="text-sm font-mono font-bold text-[#0E382F]">
+                  <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Attainment</span>
+                  <span className="text-sm font-mono font-bold text-[#233876]">
                     {selectedPoForCqi.finalAttainment.toFixed(2)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase font-bold">Status</span>
+                  <span className="text-xs font-semibold text-slate-400 block uppercase font-bold">Status</span>
                   <StatusBadge isMet={selectedPoForCqi.isTargetMet} />
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-xs font-semibold font-bold uppercase tracking-wider text-slate-400 block mb-1">
                   NBA CQI Action Plan & Remedial Measure
                 </span>
-                <p className="text-slate-800 bg-[#E8F5EF]/60 border border-[#0E382F]/20 p-4 rounded-xl leading-relaxed font-medium">
+                <p className="text-slate-800 bg-[#F1F5F9]/60 border border-[#233876]/20 p-4 rounded-xl leading-relaxed font-medium">
                   {selectedPoForCqi.recommendedCqiAction}
                 </p>
               </div>
@@ -1257,7 +1257,7 @@ export default function PoAttainmentPage() {
             <div className="pt-4 border-t border-slate-100 flex justify-end">
               <button
                 onClick={() => setSelectedPoForCqi(null)}
-                className="px-5 py-2.5 bg-[#0E382F] hover:bg-[#0E382F]/90 text-white rounded-xl text-xs font-semibold"
+                className="px-5 py-2.5 bg-[#233876] hover:bg-[#233876]/90 text-white rounded-xl text-xs font-semibold"
               >
                 Close Drawer
               </button>
@@ -1270,9 +1270,9 @@ export default function PoAttainmentPage() {
       {showFreezeModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-3 text-[#0E382F] mb-4">
-              <div className="p-3 bg-[#E8F5EF] rounded-2xl">
-                <Lock className="w-6 h-6 text-[#0E382F]" />
+            <div className="flex items-center gap-3 text-[#233876] mb-4">
+              <div className="p-3 bg-[#F1F5F9] rounded-2xl">
+                <Lock className="w-6 h-6 text-[#233876]" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Freeze & Lock SAR Attainment Run</h3>
@@ -1299,7 +1299,7 @@ export default function PoAttainmentPage() {
               </div>
               <div className="flex justify-between">
                 <span>Overall PO Score:</span>
-                <span className="font-bold font-mono text-[#0E382F]">{summary?.overallPoAttainment.toFixed(2)} / 3.00</span>
+                <span className="font-bold font-mono text-[#233876]">{summary?.overallPoAttainment.toFixed(2)} / 3.00</span>
               </div>
             </div>
 
@@ -1313,7 +1313,7 @@ export default function PoAttainmentPage() {
               <button
                 onClick={handleFreezeSnapshot}
                 disabled={freezing}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#0E382F]/90 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#233876]/90 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer disabled:opacity-50"
               >
                 {freezing ? (
                   <>
@@ -1322,7 +1322,7 @@ export default function PoAttainmentPage() {
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#E5A93C]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#F15A24]" />
                     Confirm & Freeze Snapshot
                   </>
                 )}
@@ -1382,7 +1382,7 @@ export default function PoAttainmentPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-6 h-6 text-[#0E382F]" />
+                <ShieldCheck className="w-6 h-6 text-[#233876]" />
                 <h3 className="text-base font-bold text-slate-900">Cryptographic Seal Verification</h3>
               </div>
               <button
@@ -1394,9 +1394,9 @@ export default function PoAttainmentPage() {
             </div>
 
             <div className="space-y-4 py-5 text-xs">
-              <div className={`p-4 rounded-2xl flex items-center gap-3 ${verificationResult.verified ? 'bg-[#E8F5EF] text-[#0E382F]' : 'bg-red-50 text-red-900'}`}>
+              <div className={`p-4 rounded-2xl flex items-center gap-3 ${verificationResult.verified ? 'bg-[#F1F5F9] text-[#233876]' : 'bg-red-50 text-red-900'}`}>
                 {verificationResult.verified ? (
-                  <CheckCircle2 className="w-6 h-6 text-[#0E382F] shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-[#233876] shrink-0" />
                 ) : (
                   <AlertCircle className="w-6 h-6 text-red-600 shrink-0" />
                 )}
@@ -1412,26 +1412,26 @@ export default function PoAttainmentPage() {
                 </div>
               </div>
 
-              <div className="space-y-2 font-mono text-[11px] bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div className="space-y-2 font-mono text-xs font-semibold bg-slate-50 p-4 rounded-2xl border border-slate-200">
                 <div>
-                  <span className="text-slate-400 block font-sans text-[10px] uppercase font-bold">Algorithm</span>
+                  <span className="text-slate-400 block font-sans text-xs font-semibold uppercase font-bold">Algorithm</span>
                   <span className="font-semibold text-slate-800">{verificationResult.algorithm}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-sans text-[10px] uppercase font-bold">Stored Checksum</span>
+                  <span className="text-slate-400 block font-sans text-xs font-semibold uppercase font-bold">Stored Checksum</span>
                   <span className="font-semibold text-slate-800 break-all">{verificationResult.storedChecksum}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-sans text-[10px] uppercase font-bold">Calculated Checksum</span>
-                  <span className="font-semibold text-[#0E382F] break-all">{verificationResult.calculatedChecksum}</span>
+                  <span className="text-slate-400 block font-sans text-xs font-semibold uppercase font-bold">Calculated Checksum</span>
+                  <span className="font-semibold text-[#233876] break-all">{verificationResult.calculatedChecksum}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
                   <div>
-                    <span className="text-slate-400 block font-sans text-[10px] uppercase font-bold">Approved By</span>
+                    <span className="text-slate-400 block font-sans text-xs font-semibold uppercase font-bold">Approved By</span>
                     <span className="font-sans font-semibold text-slate-800">{verificationResult.approvedBy || 'System Admin'}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block font-sans text-[10px] uppercase font-bold">Audited By</span>
+                    <span className="text-slate-400 block font-sans text-xs font-semibold uppercase font-bold">Audited By</span>
                     <span className="font-sans font-semibold text-slate-800">{verificationResult.verifiedBy} ({verificationResult.verifiedByRole})</span>
                   </div>
                 </div>
@@ -1441,7 +1441,7 @@ export default function PoAttainmentPage() {
             <div className="pt-4 border-t border-slate-100 flex justify-end">
               <button
                 onClick={() => setShowVerifyModal(false)}
-                className="px-5 py-2.5 bg-[#0E382F] hover:bg-[#0E382F]/90 text-white rounded-xl text-xs font-semibold"
+                className="px-5 py-2.5 bg-[#233876] hover:bg-[#233876]/90 text-white rounded-xl text-xs font-semibold"
               >
                 Close Verification Audit
               </button>

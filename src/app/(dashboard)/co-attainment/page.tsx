@@ -344,12 +344,12 @@ function CoAttainmentContent() {
     <div className="space-y-6 animate-in fade-in">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="bg-[#E8F5EF] border border-[#0E382F]/20 text-[#0E382F] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
+        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-2xl flex items-center justify-between text-sm shadow-xs">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -370,15 +370,15 @@ function CoAttainmentContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#E8F5EF] border border-[#0E382F]/20 flex items-center justify-center text-[#0E382F] shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
             <BarChart4 className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-[#0E382F] tracking-tight">
+              <h1 className="text-2xl font-black text-[#233876] tracking-tight">
                 Course Outcome Attainment Engine
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                 Criterion 3.2
               </span>
             </div>
@@ -392,16 +392,16 @@ function CoAttainmentContent() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setShowConfig(!showConfig)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-[#0E382F] font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-[#233876] font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5 text-[#0E382F]" />
+            <Sliders className="w-3.5 h-3.5 text-[#233876]" />
             Weights ({directWeight}% / {100 - parseFloat(directWeight)}%)
           </button>
 
           <button
             onClick={handleExportCSV}
             disabled={!summary}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             Export Table 3.2.1
@@ -423,9 +423,9 @@ function CoAttainmentContent() {
                 <button
                   onClick={() => setShowFreezeModal(true)}
                   disabled={isLocking || !summary}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#E5A93C]" />
+                  <Lock className="w-3.5 h-3.5 text-[#F15A24]" />
                   Freeze Attainment Run
                 </button>
               )}
@@ -444,7 +444,7 @@ function CoAttainmentContent() {
           <select
             value={selectedOfferingId}
             onChange={(e) => setSelectedOfferingId(e.target.value)}
-            className="w-full sm:w-96 px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+            className="w-full sm:w-96 px-3.5 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
           >
             {offerings.map((o) => (
               <option key={o.id} value={o.id}>
@@ -456,7 +456,7 @@ function CoAttainmentContent() {
 
         {activeOffering && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-lg bg-[#E8F5EF] text-[#0E382F] font-bold border border-[#0E382F]/15">
+            <span className="px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#233876] font-bold border border-[#233876]/15">
               Credits: {activeOffering.course.credits.toFixed(1)}
             </span>
             <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
@@ -484,11 +484,11 @@ function CoAttainmentContent() {
 
       {/* Config Drawer */}
       {showConfig && (
-        <div className="bg-[#F8F9F5] p-5 rounded-2xl border border-slate-200 shadow-xs animate-in fade-in space-y-4">
+        <div className="bg-[#F8FAFC] p-5 rounded-2xl border border-slate-200 shadow-xs animate-in fade-in space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#0E382F]" />
-              <h3 className="font-bold text-sm text-[#0E382F]">
+              <Scale className="w-4 h-4 text-[#233876]" />
+              <h3 className="font-bold text-sm text-[#233876]">
                 Attainment Methodology &amp; Weightage Configuration
               </h3>
             </div>
@@ -499,7 +499,7 @@ function CoAttainmentContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#0E382F] mb-1">
+              <label className="block font-bold text-[#233876] mb-1">
                 Student Benchmark Score Threshold: {thresholdPct}%
               </label>
               <input
@@ -509,15 +509,15 @@ function CoAttainmentContent() {
                 step="5"
                 value={thresholdPct}
                 onChange={(e) => setThresholdPct(e.target.value)}
-                className="w-full accent-[#0E382F] cursor-pointer"
+                className="w-full accent-[#233876] cursor-pointer"
               />
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs font-semibold text-slate-500 font-medium">
                 Students must score &ge; {thresholdPct}% of question max marks to count as achieving the outcome.
               </span>
             </div>
 
             <div>
-              <label className="block font-bold text-[#0E382F] mb-1">
+              <label className="block font-bold text-[#233876] mb-1">
                 Direct Attainment Weight: {directWeight}%
               </label>
               <input
@@ -527,24 +527,24 @@ function CoAttainmentContent() {
                 step="5"
                 value={directWeight}
                 onChange={(e) => setDirectWeight(e.target.value)}
-                className="w-full accent-[#0E382F] cursor-pointer"
+                className="w-full accent-[#233876] cursor-pointer"
               />
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs font-semibold text-slate-500 font-medium">
                 Direct assessments contribution (CIE + SEE).
               </span>
             </div>
 
             <div>
-              <label className="block font-bold text-[#0E382F] mb-1">
+              <label className="block font-bold text-[#233876] mb-1">
                 Indirect Survey Weight: {100 - parseFloat(directWeight)}%
               </label>
               <input
                 type="range"
                 disabled
                 value={100 - parseFloat(directWeight)}
-                className="w-full accent-[#0E382F] opacity-70"
+                className="w-full accent-[#233876] opacity-70"
               />
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs font-semibold text-slate-500 font-medium">
                 Course End Survey (CES) exit survey contribution.
               </span>
             </div>
@@ -557,14 +557,14 @@ function CoAttainmentContent() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {/* Overall Score */}
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-            <div className="p-2.5 bg-[#E8F5EF] text-[#0E382F] rounded-xl border border-[#0E382F]/15">
+            <div className="p-2.5 bg-[#F1F5F9] text-[#233876] rounded-xl border border-[#233876]/15">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+              <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">
                 Overall Attainment
               </span>
-              <span className="text-xl font-black text-[#0E382F]">
+              <span className="text-xl font-black text-[#233876]">
                 {summary.overallCourseAttainment.toFixed(2)}{' '}
                 <span className="text-xs font-semibold text-slate-500">/ 3.0</span>
               </span>
@@ -577,7 +577,7 @@ function CoAttainmentContent() {
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+              <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">
                 Attainment Percentage
               </span>
               <span className="text-xl font-black text-emerald-900">
@@ -591,17 +591,17 @@ function CoAttainmentContent() {
             <div
               className={`p-2.5 rounded-xl border ${
                 summary.targetsMissedCount === 0
-                  ? 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/15'
-                  : 'bg-[#E5A93C]/15 text-[#8C5D00] border-[#E5A93C]/30'
+                  ? 'bg-[#F1F5F9] text-[#233876] border-[#233876]/15'
+                  : 'bg-[#F15A24]/15 text-[#C04113] border-[#F15A24]/30'
               }`}
             >
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+              <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">
                 Targets Met
               </span>
-              <span className="text-base font-black text-[#0E382F]">
+              <span className="text-base font-black text-[#233876]">
                 {summary.targetsMetCount} / {summary.coResults.length} COs
               </span>
             </div>
@@ -619,7 +619,7 @@ function CoAttainmentContent() {
               {isSnapshotFrozen ? <Lock className="w-5 h-5 text-amber-700" /> : <ShieldCheck className="w-5 h-5" />}
             </div>
             <div>
-              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+              <span className="text-xs font-semibold font-bold text-slate-400 block uppercase tracking-wider">
                 Audit Integrity Seal
               </span>
               {isSnapshotFrozen ? (
@@ -628,7 +628,7 @@ function CoAttainmentContent() {
                   className="text-xs font-mono font-bold text-amber-900 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   {snapshot.checksumSha256.substring(0, 10)}...
-                  <Sparkles className="w-3 h-3 text-[#E5A93C]" />
+                  <Sparkles className="w-3 h-3 text-[#F15A24]" />
                 </button>
               ) : (
                 <span className="text-xs font-bold text-slate-500">Unfrozen Snapshot</span>
@@ -641,7 +641,7 @@ function CoAttainmentContent() {
       {/* Main Course Outcome Attainment Table (NBA Table 3.2.1 & 3.2.2) */}
       {isLoading ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold text-slate-500">Computing attainment pipeline from student marks...</p>
         </div>
       ) : !summary ? (
@@ -653,17 +653,17 @@ function CoAttainmentContent() {
           </p>
           <Link
             href="/student-marks"
-            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] text-white rounded-xl text-xs font-bold hover:bg-[#124238] transition-all"
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-xs font-bold hover:bg-[#1A2B5C] transition-all"
           >
             Go to Student Marks Ledger
-            <ArrowRight className="w-4 h-4 text-[#E5A93C]" />
+            <ArrowRight className="w-4 h-4 text-[#F15A24]" />
           </Link>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div className="p-4 bg-linear-to-r from-white via-white to-[#F8F9F5] border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 bg-linear-to-r from-white via-white to-[#F8FAFC] border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-black text-[#0E382F]">
+              <h2 className="text-base font-black text-[#233876]">
                 Course Outcome Attainment Matrix (NBA Criterion 3 &bull; Table 3.2.1)
               </h2>
               <p className="text-xs text-slate-500 font-medium">
@@ -673,7 +673,7 @@ function CoAttainmentContent() {
 
             <button
               onClick={() => setShowQuestionAudit(!showQuestionAudit)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/20 font-bold text-xs rounded-xl transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl transition-all cursor-pointer"
             >
               {showQuestionAudit ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               {showQuestionAudit ? 'Hide Question Breakdown' : 'Show Question Breakdown (Table 3.2.3)'}
@@ -683,23 +683,23 @@ function CoAttainmentContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#0E382F] text-white font-bold">
-                  <th className="px-4 py-3.5 w-24 border-r border-[#0E382F]/30">CO Code</th>
-                  <th className="px-3 py-3.5 w-32 border-r border-[#0E382F]/30">Bloom&apos;s Level</th>
-                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#0E382F]/30">CIE (0-3)</th>
-                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#0E382F]/30">SEE (0-3)</th>
-                  <th className="px-3 py-3.5 w-28 text-center border-r border-[#0E382F]/30">Direct (80%)</th>
-                  <th className="px-3 py-3.5 w-28 text-center border-r border-[#0E382F]/30">Indirect (20%)</th>
-                  <th className="px-4 py-3.5 w-28 text-center border-r border-[#0E382F]/30">Overall (0-3)</th>
-                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#0E382F]/30">Target Level</th>
-                  <th className="px-3 py-3.5 w-32 text-center border-r border-[#0E382F]/30">Attainment Status</th>
+                <tr className="bg-[#233876] text-white font-bold">
+                  <th className="px-4 py-3.5 w-24 border-r border-[#233876]/30">CO Code</th>
+                  <th className="px-3 py-3.5 w-32 border-r border-[#233876]/30">Bloom&apos;s Level</th>
+                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#233876]/30">CIE (0-3)</th>
+                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#233876]/30">SEE (0-3)</th>
+                  <th className="px-3 py-3.5 w-28 text-center border-r border-[#233876]/30">Direct (80%)</th>
+                  <th className="px-3 py-3.5 w-28 text-center border-r border-[#233876]/30">Indirect (20%)</th>
+                  <th className="px-4 py-3.5 w-28 text-center border-r border-[#233876]/30">Overall (0-3)</th>
+                  <th className="px-3 py-3.5 w-24 text-center border-r border-[#233876]/30">Target Level</th>
+                  <th className="px-3 py-3.5 w-32 text-center border-r border-[#233876]/30">Attainment Status</th>
                   <th className="px-4 py-3.5">CQI Continuous Improvement Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {summary.coResults.map((co) => (
-                  <tr key={co.coCode} className="hover:bg-[#E8F5EF]/10 transition-colors">
-                    <td className="px-4 py-3.5 font-mono font-black text-[#0E382F] border-r border-slate-100">
+                  <tr key={co.coCode} className="hover:bg-[#F1F5F9]/10 transition-colors">
+                    <td className="px-4 py-3.5 font-mono font-black text-[#233876] border-r border-slate-100">
                       {co.coCode}
                     </td>
                     <td className="px-3 py-3.5 font-bold text-slate-600 border-r border-slate-100">
@@ -711,13 +711,13 @@ function CoAttainmentContent() {
                     <td className="px-3 py-3.5 text-center font-mono font-bold text-slate-800 border-r border-slate-100">
                       {co.seeLevel.toFixed(2)}
                     </td>
-                    <td className="px-3 py-3.5 text-center font-mono font-black text-[#0E382F] bg-[#E8F5EF]/30 border-r border-slate-100">
+                    <td className="px-3 py-3.5 text-center font-mono font-black text-[#233876] bg-[#F1F5F9]/30 border-r border-slate-100">
                       {co.directAttainment.toFixed(2)}
                     </td>
                     <td className="px-3 py-3.5 text-center font-mono font-semibold text-slate-700 border-r border-slate-100">
                       {co.indirectAttainment.toFixed(2)}
                     </td>
-                    <td className="px-4 py-3.5 text-center font-mono font-black text-sm text-[#0E382F] bg-[#E8F5EF]/50 border-r border-slate-100">
+                    <td className="px-4 py-3.5 text-center font-mono font-black text-sm text-[#233876] bg-[#F1F5F9]/50 border-r border-slate-100">
                       {co.finalAttainment.toFixed(2)}
                     </td>
                     <td className="px-3 py-3.5 text-center font-mono font-bold text-slate-500 border-r border-slate-100">
@@ -727,7 +727,7 @@ function CoAttainmentContent() {
                       <span
                         className={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold ${
                           co.isTargetMet
-                            ? 'bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20'
+                            ? 'bg-[#F1F5F9] text-[#233876] border border-[#233876]/20'
                             : 'bg-amber-100 text-amber-900 border border-amber-300'
                         }`}
                       >
@@ -743,18 +743,18 @@ function CoAttainmentContent() {
                 ))}
 
                 {/* Overall Summary Row */}
-                <tr className="bg-[#F8F9F5] font-bold text-slate-900 border-t-2 border-[#0E382F]/20">
-                  <td colSpan={6} className="px-4 py-4 text-xs font-black uppercase tracking-wider text-[#0E382F] border-r border-slate-200">
+                <tr className="bg-[#F8FAFC] font-bold text-slate-900 border-t-2 border-[#233876]/20">
+                  <td colSpan={6} className="px-4 py-4 text-xs font-black uppercase tracking-wider text-[#233876] border-r border-slate-200">
                     Average Course Outcome Attainment (Criterion 3.2 Summary)
                   </td>
-                  <td className="px-4 py-4 text-center font-mono font-black text-base text-[#0E382F] bg-[#E8F5EF] border-r border-slate-200">
+                  <td className="px-4 py-4 text-center font-mono font-black text-base text-[#233876] bg-[#F1F5F9] border-r border-slate-200">
                     {summary.overallCourseAttainment.toFixed(2)}
                   </td>
                   <td className="px-3 py-4 text-center font-mono font-bold text-slate-500 border-r border-slate-200">
                     2.0
                   </td>
                   <td className="px-3 py-4 text-center border-r border-slate-200">
-                    <span className="inline-block px-2.5 py-1 rounded-lg text-xs font-black bg-[#0E382F] text-white">
+                    <span className="inline-block px-2.5 py-1 rounded-lg text-xs font-black bg-[#233876] text-white">
                       {summary.percentageScore.toFixed(1)}% Attained
                     </span>
                   </td>
@@ -771,8 +771,8 @@ function CoAttainmentContent() {
       {/* Question-Level Attainment Breakdown (Table 3.2.3) */}
       {showQuestionAudit && questionAudit.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden animate-in fade-in">
-          <div className="p-4 bg-[#F8F9F5] border-b border-slate-100">
-            <h3 className="text-sm font-black text-[#0E382F]">
+          <div className="p-4 bg-[#F8FAFC] border-b border-slate-100">
+            <h3 className="text-sm font-black text-[#233876]">
               Question-Level Attainment Audit Trail (Table 3.2.3)
             </h3>
             <p className="text-xs text-slate-500 font-medium">
@@ -798,17 +798,17 @@ function CoAttainmentContent() {
               <tbody className="divide-y divide-slate-100 font-medium">
                 {questionAudit.map((q, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50">
-                    <td className="px-4 py-2.5 font-mono font-bold text-[#0E382F]">{q.questionNumber}</td>
+                    <td className="px-4 py-2.5 font-mono font-bold text-[#233876]">{q.questionNumber}</td>
                     <td className="px-3 py-2.5 font-black text-slate-800">{q.maxMarks}M</td>
                     <td className="px-3 py-2.5 font-bold text-slate-600">{q.targetMark.toFixed(1)}M</td>
                     <td className="px-3 py-2.5 text-center text-slate-600">{q.totalEnrolled}</td>
                     <td className="px-3 py-2.5 text-center text-emerald-800 font-bold">{q.totalPresent}</td>
-                    <td className="px-3 py-2.5 text-center font-black text-[#0E382F]">{q.achievedCount}</td>
+                    <td className="px-3 py-2.5 text-center font-black text-[#233876]">{q.achievedCount}</td>
                     <td className="px-3 py-2.5 text-center font-bold">
                       <span
                         className={`inline-block px-1.5 py-0.5 rounded ${
                           q.achievedPercentage >= 70
-                            ? 'bg-[#E8F5EF] text-[#0E382F]'
+                            ? 'bg-[#F1F5F9] text-[#233876]'
                             : q.achievedPercentage >= 50
                             ? 'bg-amber-100 text-amber-900'
                             : 'bg-red-100 text-red-800'
@@ -817,10 +817,10 @@ function CoAttainmentContent() {
                         {q.achievedPercentage}%
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-center font-mono font-black text-[#0E382F]">
+                    <td className="px-3 py-2.5 text-center font-mono font-black text-[#233876]">
                       Level {q.attainmentLevel}
                     </td>
-                    <td className="px-4 py-2.5 font-mono font-bold text-[#0E382F]">
+                    <td className="px-4 py-2.5 font-mono font-bold text-[#233876]">
                       {q.courseOutcomeCode}
                     </td>
                   </tr>
@@ -840,7 +840,7 @@ function CoAttainmentContent() {
                 <Lock className="w-5 h-5 text-amber-700" />
               </div>
               <div>
-                <h3 className="font-black text-[#0E382F] text-base">
+                <h3 className="font-black text-[#233876] text-base">
                   Freeze Attainment Run
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
@@ -873,7 +873,7 @@ function CoAttainmentContent() {
                 type="button"
                 onClick={handleFreezeAttainment}
                 disabled={isLocking}
-                className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
                 {isLocking ? 'Sealing...' : 'Confirm & Freeze Run'}
               </button>
@@ -888,11 +888,11 @@ function CoAttainmentContent() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#0E382F] text-base">Cryptographic Audit Seal</h3>
+                  <h3 className="font-black text-[#233876] text-base">Cryptographic Audit Seal</h3>
                   <p className="text-xs text-slate-500 font-medium">NBA Criterion 3 Compliance Proof</p>
                 </div>
               </div>
@@ -905,35 +905,35 @@ function CoAttainmentContent() {
             </div>
 
             <div className="space-y-4 mt-4 text-xs">
-              <div className="bg-[#E8F5EF] border border-[#0E382F]/20 p-4 rounded-2xl flex items-center gap-3">
-                <CheckCircle2 className="w-6 h-6 text-[#0E382F] shrink-0" />
+              <div className="bg-[#F1F5F9] border border-[#233876]/20 p-4 rounded-2xl flex items-center gap-3">
+                <CheckCircle2 className="w-6 h-6 text-[#233876] shrink-0" />
                 <div>
-                  <span className="font-bold text-[#0E382F] block">SHA-256 Tamper-Free Integrity Verified</span>
-                  <span className="text-[11px] text-[#0E382F]/80">
+                  <span className="font-bold text-[#233876] block">SHA-256 Tamper-Free Integrity Verified</span>
+                  <span className="text-xs font-semibold text-[#233876]/80">
                     The recalculation hash matches the frozen immutable snapshot exactly.
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-[#0E382F] mb-1">Cryptographic Checksum (SHA-256):</label>
-                <div className="p-3 bg-slate-900 text-[#E5A93C] font-mono text-[11px] rounded-xl break-all">
+                <label className="block font-bold text-[#233876] mb-1">Cryptographic Checksum (SHA-256):</label>
+                <div className="p-3 bg-slate-900 text-[#F15A24] font-mono text-xs font-semibold rounded-xl break-all">
                   {verificationResult?.computedHash || snapshot?.checksumSha256}
                 </div>
               </div>
 
-              <div className="bg-[#F8F9F5] p-3 rounded-xl border border-slate-200 text-slate-600 space-y-1 text-[11px]">
+              <div className="bg-[#F8FAFC] p-3 rounded-xl border border-slate-200 text-slate-600 space-y-1 text-xs font-semibold">
                 <div>
-                  <strong className="text-[#0E382F]">Approved By:</strong> {snapshot?.approvedBy || 'Academic Authority'}
+                  <strong className="text-[#233876]">Approved By:</strong> {snapshot?.approvedBy || 'Academic Authority'}
                 </div>
                 <div>
-                  <strong className="text-[#0E382F]">Academic Year:</strong> {snapshot?.academicYear}
+                  <strong className="text-[#233876]">Academic Year:</strong> {snapshot?.academicYear}
                 </div>
                 <div>
-                  <strong className="text-[#0E382F]">Attainment Score:</strong> {snapshot?.overallScore?.toFixed(2)} / 3.0
+                  <strong className="text-[#233876]">Attainment Score:</strong> {snapshot?.overallScore?.toFixed(2)} / 3.0
                 </div>
                 <div>
-                  <strong className="text-[#0E382F]">Sealed At:</strong> {snapshot?.createdAt ? new Date(snapshot.createdAt).toLocaleString() : '—'}
+                  <strong className="text-[#233876]">Sealed At:</strong> {snapshot?.createdAt ? new Date(snapshot.createdAt).toLocaleString() : '—'}
                 </div>
               </div>
 
@@ -941,7 +941,7 @@ function CoAttainmentContent() {
                 <button
                   type="button"
                   onClick={() => setShowVerifyModal(false)}
-                  className="px-5 py-2 bg-[#0E382F] text-white rounded-xl text-xs font-bold hover:bg-[#124238] transition-all cursor-pointer"
+                  className="px-5 py-2 bg-[#233876] text-white rounded-xl text-xs font-bold hover:bg-[#1A2B5C] transition-all cursor-pointer"
                 >
                   Close Proof
                 </button>
@@ -959,8 +959,8 @@ export default function CoAttainmentPage() {
     <Suspense
       fallback={
         <div className="py-24 text-center space-y-3">
-          <div className="w-10 h-10 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-xs font-bold text-[#52665C]">Loading Course Outcome Attainment Engine...</p>
+          <div className="w-10 h-10 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-xs font-bold text-[#64748B]">Loading Course Outcome Attainment Engine...</p>
         </div>
       }
     >
