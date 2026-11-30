@@ -567,13 +567,13 @@ function CoPoMappingContent() {
   const getCellBadgeClass = (level: number) => {
     switch (level) {
       case 3:
-        return 'bg-[#0E382F] text-white font-black shadow-xs hover:bg-[#124238] border border-[#0E382F] relative';
+        return 'bg-[#233876] text-white font-black shadow-xs hover:bg-[#1A2B5C] border border-[#233876] relative';
       case 2:
         return 'bg-emerald-100 text-emerald-950 font-bold border border-emerald-300 hover:bg-emerald-200';
       case 1:
-        return 'bg-[#E8F5EF] text-[#0E382F] font-semibold border border-[#0E382F]/20 hover:bg-[#d8ece2]';
+        return 'bg-[#F1F5F9] text-[#233876] font-semibold border border-[#233876]/20 hover:bg-[#d8ece2]';
       default:
-        return 'bg-[#F8F9F5] text-slate-400 hover:bg-slate-100 border border-slate-200/60';
+        return 'bg-[#F8FAFC] text-slate-400 hover:bg-slate-100 border border-slate-200/60';
     }
   };
 
@@ -581,12 +581,12 @@ function CoPoMappingContent() {
     <div className="space-y-6">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="bg-[#E8F5EF] border border-[#0E382F]/20 text-[#0E382F] px-4 py-3 rounded-xl flex items-center justify-between text-sm shadow-xs animate-in fade-in">
+        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-xl flex items-center justify-between text-sm shadow-xs animate-in fade-in">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#0E382F] shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
             <span>{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#0E382F]/70 hover:text-[#0E382F]">
+          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -617,15 +617,15 @@ function CoPoMappingContent() {
       {/* Header with FutureSelector Theme */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-[#E8F5EF] border border-[#0E382F]/20 flex items-center justify-center text-[#0E382F] shadow-xs">
+          <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
             <PieChart className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-[#0E382F] tracking-tight">
+              <h1 className="text-2xl font-black text-[#233876] tracking-tight">
                 Outcome Correlation Engine
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                 NBA Criterion 3
               </span>
             </div>
@@ -645,7 +645,7 @@ function CoPoMappingContent() {
           )}
 
           {hasUnsavedChanges && !isLocked && (
-            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#E5A93C]/20 text-[#8C5D00] border border-[#E5A93C]/40 animate-pulse">
+            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F15A24]/20 text-[#C04113] border border-[#F15A24]/40 animate-pulse">
               ● Unsaved Changes
             </span>
           )}
@@ -655,9 +655,9 @@ function CoPoMappingContent() {
             <button
               onClick={handleSaveMatrix}
               disabled={isSaving || !selectedCourseId || courseOutcomes.length === 0}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-sm rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-sm rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4 text-[#E5A93C]" />
+              <Save className="w-4 h-4 text-[#F15A24]" />
               {isSaving ? 'Saving Matrix...' : 'Save Articulation Matrix'}
             </button>
           )}
@@ -679,10 +679,10 @@ function CoPoMappingContent() {
                 <button
                   onClick={() => setShowLockModal(true)}
                   disabled={isLocking || courseOutcomes.length === 0}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/25 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/25 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
                   title="Formally approve and lock this course matrix for NBA accreditation"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#0E382F]" />
+                  <Lock className="w-3.5 h-3.5 text-[#233876]" />
                   Approve &amp; Lock Matrix
                 </button>
               )}
@@ -697,7 +697,7 @@ function CoPoMappingContent() {
           onClick={() => setActiveTab('course-matrix')}
           className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'course-matrix'
-              ? 'border-[#0E382F] text-[#0E382F]'
+              ? 'border-[#233876] text-[#233876]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -709,7 +709,7 @@ function CoPoMappingContent() {
           onClick={() => setActiveTab('program-matrix')}
           className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'program-matrix'
-              ? 'border-[#0E382F] text-[#0E382F]'
+              ? 'border-[#233876] text-[#233876]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -721,7 +721,7 @@ function CoPoMappingContent() {
           onClick={() => setActiveTab('reference')}
           className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'reference'
-              ? 'border-[#0E382F] text-[#0E382F]'
+              ? 'border-[#233876] text-[#233876]'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -742,7 +742,7 @@ function CoPoMappingContent() {
               <select
                 value={selectedCourseId}
                 onChange={(e) => setSelectedCourseId(e.target.value)}
-                className="w-full md:w-96 px-3.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-[#F8F9F5] focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 text-[#0E382F] cursor-pointer"
+                className="w-full md:w-96 px-3.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
               >
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -754,7 +754,7 @@ function CoPoMappingContent() {
 
             {activeCourse && (
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-[#E8F5EF] text-[#0E382F] font-bold border border-[#0E382F]/15">
+                <span className="px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#233876] font-bold border border-[#233876]/15">
                   Program: {activeCourse.program.code}
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
@@ -763,7 +763,7 @@ function CoPoMappingContent() {
                 <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
                   Semester {activeCourse.semester}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#0E382F]/10 text-[#0E382F] font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-[#233876]/10 text-[#233876] font-bold">
                   {courseOutcomes.length} COs
                 </span>
                 {isLocked ? (
@@ -783,12 +783,12 @@ function CoPoMappingContent() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Density */}
             <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-              <div className="p-2.5 bg-[#E8F5EF] text-[#0E382F] rounded-xl border border-[#0E382F]/15">
+              <div className="p-2.5 bg-[#F1F5F9] text-[#233876] rounded-xl border border-[#233876]/15">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">Matrix Coverage</span>
-                <span className="text-lg font-black text-[#0E382F]">
+                <span className="text-lg font-black text-[#233876]">
                   {auditInsights.density}% <span className="text-xs font-semibold text-slate-500">({auditInsights.totalMappedCells}/{auditInsights.totalCells} cells)</span>
                 </span>
               </div>
@@ -799,7 +799,7 @@ function CoPoMappingContent() {
               <div
                 className={`p-2.5 rounded-xl border ${
                   auditInsights.unmappedCOs.length === 0
-                    ? 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/15'
+                    ? 'bg-[#F1F5F9] text-[#233876] border-[#233876]/15'
                     : 'bg-red-50 text-red-600 border-red-200'
                 }`}
               >
@@ -813,7 +813,7 @@ function CoPoMappingContent() {
                 <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">Unmapped Outcomes</span>
                 <span
                   className={`text-sm font-black ${
-                    auditInsights.unmappedCOs.length === 0 ? 'text-[#0E382F]' : 'text-red-700'
+                    auditInsights.unmappedCOs.length === 0 ? 'text-[#233876]' : 'text-red-700'
                   }`}
                 >
                   {auditInsights.unmappedCOs.length === 0
@@ -828,8 +828,8 @@ function CoPoMappingContent() {
               <div
                 className={`p-2.5 rounded-xl border ${
                   auditInsights.highCorrelationWithoutJustification === 0
-                    ? 'bg-[#E8F5EF] text-[#0E382F] border-[#0E382F]/15'
-                    : 'bg-[#E5A93C]/15 text-[#8C5D00] border-[#E5A93C]/30'
+                    ? 'bg-[#F1F5F9] text-[#233876] border-[#233876]/15'
+                    : 'bg-[#F15A24]/15 text-[#C04113] border-[#F15A24]/30'
                 }`}
               >
                 <FileText className="w-5 h-5" />
@@ -839,7 +839,7 @@ function CoPoMappingContent() {
                 <span
                   className={`text-sm font-black ${
                     auditInsights.highCorrelationWithoutJustification === 0
-                      ? 'text-[#0E382F]'
+                      ? 'text-[#233876]'
                       : 'text-amber-800'
                   }`}
                 >
@@ -854,15 +854,15 @@ function CoPoMappingContent() {
           {/* Interactive Legend Bar */}
           <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-4 flex-wrap">
-              <span className="font-bold text-[#0E382F]">Correlation Scale:</span>
+              <span className="font-bold text-[#233876]">Correlation Scale:</span>
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold text-slate-400 bg-[#F8F9F5] border border-slate-200">
+                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold text-slate-400 bg-[#F8FAFC] border border-slate-200">
                   —
                 </span>
                 <span className="text-slate-600 font-medium">0: None</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   1
                 </span>
                 <span className="text-slate-600 font-medium">1: Low / Slight</span>
@@ -874,15 +874,15 @@ function CoPoMappingContent() {
                 <span className="text-slate-600 font-medium">2: Medium / Moderate</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-black bg-[#0E382F] text-white relative">
+                <span className="w-6 h-6 rounded-md flex items-center justify-center font-black bg-[#233876] text-white relative">
                   3
-                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-[#E5A93C] rounded-full" />
+                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-[#F15A24] rounded-full" />
                 </span>
                 <span className="text-slate-600 font-medium">3: High / Substantial (NBA Justification Required)</span>
               </div>
             </div>
 
-            <div className="text-slate-500 text-[11px] font-medium">
+            <div className="text-slate-500 text-xs font-semibold font-medium">
               💡 Click cell to cycle <strong>0 → 1 → 2 → 3</strong>. Click <Info className="w-3 h-3 inline mx-0.5 text-slate-400" /> to attach NBA justification statement.
             </div>
           </div>
@@ -890,7 +890,7 @@ function CoPoMappingContent() {
           {/* Articulation Matrix Table */}
           {isMatrixLoading ? (
             <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-              <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-sm font-semibold text-slate-500">Loading articulation matrix from database...</p>
             </div>
           ) : courseOutcomes.length === 0 ? (
@@ -902,10 +902,10 @@ function CoPoMappingContent() {
               </p>
               <Link
                 href={`/course-outcomes?courseId=${selectedCourseId}`}
-                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E382F] text-white rounded-xl text-sm font-bold hover:bg-[#124238] transition-all"
+                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-sm font-bold hover:bg-[#1A2B5C] transition-all"
               >
                 Create Course Outcomes First
-                <ArrowRight className="w-4 h-4 text-[#E5A93C]" />
+                <ArrowRight className="w-4 h-4 text-[#F15A24]" />
               </Link>
             </div>
           ) : (
@@ -913,17 +913,17 @@ function CoPoMappingContent() {
               <div className="overflow-x-auto">
                 <table className="w-full text-center border-collapse">
                   <thead>
-                    <tr className="bg-[#0E382F] text-white text-xs font-bold">
-                      <th className="px-4 py-3.5 text-left w-28 sticky left-0 bg-[#0E382F] z-10 border-r border-[#0E382F]/30">
+                    <tr className="bg-[#233876] text-white text-xs font-bold">
+                      <th className="px-4 py-3.5 text-left w-28 sticky left-0 bg-[#233876] z-10 border-r border-[#233876]/30">
                         Course Outcome
                       </th>
-                      <th className="px-3 py-3.5 w-24 text-left border-r border-[#0E382F]/30">
+                      <th className="px-3 py-3.5 w-24 text-left border-r border-[#233876]/30">
                         Bloom&apos;s
                       </th>
                       {programOutcomes.map((po) => (
                         <th
                           key={po.id}
-                          className="px-2 py-3.5 w-12 hover:bg-[#14473c] cursor-pointer transition-colors border-r border-[#0E382F]/30"
+                          className="px-2 py-3.5 w-12 hover:bg-[#1A2B5C] cursor-pointer transition-colors border-r border-[#233876]/30"
                           title={`${po.code}: ${po.title}`}
                         >
                           <span className="block font-mono font-bold text-slate-100">{po.code}</span>
@@ -932,32 +932,32 @@ function CoPoMappingContent() {
                       {programSpecificOutcomes.map((pso) => (
                         <th
                           key={pso.id}
-                          className="px-2 py-3.5 w-12 bg-[#092620] hover:bg-[#0c312a] cursor-pointer transition-colors border-r border-[#0E382F]/30"
+                          className="px-2 py-3.5 w-12 bg-[#121E42] hover:bg-[#121E42] cursor-pointer transition-colors border-r border-[#233876]/30"
                           title={`${pso.code}: ${pso.title}`}
                         >
-                          <span className="block font-mono font-bold text-[#E5A93C]">{pso.code}</span>
+                          <span className="block font-mono font-bold text-[#F15A24]">{pso.code}</span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {courseOutcomes.map((co) => (
-                      <tr key={co.id} className="hover:bg-[#E8F5EF]/20 transition-colors">
+                      <tr key={co.id} className="hover:bg-[#F1F5F9]/20 transition-colors">
                         {/* CO Code and Tooltip */}
-                        <td className="px-4 py-3 text-left font-mono font-bold text-[#0E382F] sticky left-0 bg-white z-10 border-r border-slate-100">
+                        <td className="px-4 py-3 text-left font-mono font-bold text-[#233876] sticky left-0 bg-white z-10 border-r border-slate-100">
                           <div className="group relative">
                             <span className="cursor-help underline decoration-dotted decoration-slate-300">
                               {co.code}
                             </span>
-                            <div className="hidden group-hover:block absolute left-full top-0 ml-2 w-72 p-3 bg-[#0E382F] text-white text-[11px] rounded-xl shadow-xl z-30 font-sans font-normal leading-relaxed">
-                              <span className="font-bold text-[#E5A93C] block mb-1">{co.code} Outcome:</span>
+                            <div className="hidden group-hover:block absolute left-full top-0 ml-2 w-72 p-3 bg-[#233876] text-white text-xs font-semibold rounded-xl shadow-xl z-30 font-sans font-normal leading-relaxed">
+                              <span className="font-bold text-[#F15A24] block mb-1">{co.code} Outcome:</span>
                               {co.description}
                             </div>
                           </div>
                         </td>
 
                         {/* Bloom's Level */}
-                        <td className="px-3 py-3 text-left text-[11px] font-bold text-slate-600 whitespace-nowrap border-r border-slate-100">
+                        <td className="px-3 py-3 text-left text-xs font-semibold font-bold text-slate-600 whitespace-nowrap border-r border-slate-100">
                           {co.bloomLevel.replace('L', 'Level ').replace('_', ': ')}
                         </td>
 
@@ -983,7 +983,7 @@ function CoPoMappingContent() {
                                   {cell.level === 3 && (
                                     <span
                                       className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${
-                                        hasJust ? 'bg-[#E5A93C]' : 'bg-red-400 animate-pulse'
+                                        hasJust ? 'bg-[#F15A24]' : 'bg-red-400 animate-pulse'
                                       }`}
                                       title={hasJust ? 'Justification attached' : 'Justification missing!'}
                                     />
@@ -1004,7 +1004,7 @@ function CoPoMappingContent() {
                                   }
                                   className={`absolute -top-1 -right-1 p-0.5 rounded-full ${
                                     hasJust
-                                      ? 'bg-[#0E382F] text-white opacity-100'
+                                      ? 'bg-[#233876] text-white opacity-100'
                                       : 'bg-slate-200 text-slate-600 opacity-0 group-hover:opacity-100'
                                   } transition-opacity shadow-xs cursor-pointer`}
                                   title={hasJust ? `Justification: ${cell.justification}` : 'Add Justification'}
@@ -1022,7 +1022,7 @@ function CoPoMappingContent() {
                           const hasJust = Boolean(cell.justification && cell.justification.trim().length > 0);
 
                           return (
-                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#E8F5EF]/10">
+                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#F1F5F9]/10">
                               <div className="relative group flex items-center justify-center">
                                 <button
                                   type="button"
@@ -1037,7 +1037,7 @@ function CoPoMappingContent() {
                                   {cell.level === 3 && (
                                     <span
                                       className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${
-                                        hasJust ? 'bg-[#E5A93C]' : 'bg-red-400 animate-pulse'
+                                        hasJust ? 'bg-[#F15A24]' : 'bg-red-400 animate-pulse'
                                       }`}
                                     />
                                   )}
@@ -1056,7 +1056,7 @@ function CoPoMappingContent() {
                                   }
                                   className={`absolute -top-1 -right-1 p-0.5 rounded-full ${
                                     hasJust
-                                      ? 'bg-[#0E382F] text-[#E5A93C] opacity-100'
+                                      ? 'bg-[#233876] text-[#F15A24] opacity-100'
                                       : 'bg-slate-200 text-slate-600 opacity-0 group-hover:opacity-100'
                                   } transition-opacity shadow-xs cursor-pointer`}
                                   title={hasJust ? `Justification: ${cell.justification}` : 'Add Justification'}
@@ -1071,11 +1071,11 @@ function CoPoMappingContent() {
                     ))}
 
                     {/* BOTTOM SUMMARY ROW: NBA Articulation Matrix Average */}
-                    <tr className="bg-[#F8F9F5] font-bold text-slate-900 border-t-2 border-[#0E382F]/20">
-                      <td className="px-4 py-3.5 text-left sticky left-0 bg-[#F8F9F5] z-10 text-xs font-black uppercase tracking-wider text-[#0E382F] border-r border-slate-200">
+                    <tr className="bg-[#F8FAFC] font-bold text-slate-900 border-t-2 border-[#233876]/20">
+                      <td className="px-4 py-3.5 text-left sticky left-0 bg-[#F8FAFC] z-10 text-xs font-black uppercase tracking-wider text-[#233876] border-r border-slate-200">
                         Course Articulation Avg
                       </td>
-                      <td className="px-3 py-3.5 text-left text-[11px] text-slate-500 font-semibold border-r border-slate-200">
+                      <td className="px-3 py-3.5 text-left text-xs font-semibold text-slate-500 font-semibold border-r border-slate-200">
                         (Σ L / Count)
                       </td>
 
@@ -1089,7 +1089,7 @@ function CoPoMappingContent() {
                                 avgData.avg === '-'
                                   ? 'text-slate-400'
                                   : numVal >= 2.5
-                                  ? 'text-[#0E382F] bg-[#E8F5EF] border border-[#0E382F]/20'
+                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/20'
                                   : numVal >= 1.5
                                   ? 'text-emerald-900 bg-emerald-100'
                                   : 'text-amber-900 bg-amber-100'
@@ -1105,14 +1105,14 @@ function CoPoMappingContent() {
                         const avgData = psoAverages[pso.id];
                         const numVal = parseFloat(avgData?.avg || '0');
                         return (
-                          <td key={pso.id} className="px-1 py-3 text-center bg-[#E8F5EF]/20 border-r border-slate-200">
+                          <td key={pso.id} className="px-1 py-3 text-center bg-[#F1F5F9]/20 border-r border-slate-200">
                             <span
                               className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
                                 avgData.avg === '-'
                                   ? 'text-slate-400'
                                   : numVal >= 2.5
-                                  ? 'text-[#0E382F] bg-[#E8F5EF] border border-[#0E382F]/30'
-                                  : 'text-[#0E382F] bg-slate-100'
+                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/30'
+                                  : 'text-[#233876] bg-slate-100'
                               }`}
                             >
                               {avgData.avg}
@@ -1135,12 +1135,12 @@ function CoPoMappingContent() {
           {/* Program Overview & Filter Bar */}
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#0E382F]">
+              <h2 className="text-lg font-black text-[#233876]">
                 Program Articulation Matrix (NBA Criterion 3 &bull; Table 3.1.2)
               </h2>
               <p className="text-xs text-slate-500 font-medium">
                 Comprehensive rollup of course contribution averages across all courses in{' '}
-                <strong className="text-[#0E382F]">{activeCourse?.program?.name || 'Program'}</strong>.
+                <strong className="text-[#233876]">{activeCourse?.program?.name || 'Program'}</strong>.
               </p>
             </div>
 
@@ -1151,7 +1151,7 @@ function CoPoMappingContent() {
                 <select
                   value={programSemesterFilter}
                   onChange={(e) => setProgramSemesterFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8F9F5] text-[#0E382F] focus:outline-none"
+                  className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] text-[#233876] focus:outline-none"
                 >
                   <option value="ALL">All Semesters (1 - 8)</option>
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
@@ -1166,7 +1166,7 @@ function CoPoMappingContent() {
               <button
                 onClick={exportProgramMatrixCSV}
                 disabled={!programMatrixData || programMatrixData.courses.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export Table 3.1.2 (CSV)
@@ -1177,7 +1177,7 @@ function CoPoMappingContent() {
           {/* Program Matrix Table */}
           {isProgramMatrixLoading ? (
             <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-              <div className="w-8 h-8 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
               <p className="text-sm font-semibold text-slate-500">Calculating program-level articulation rollup...</p>
             </div>
           ) : !programMatrixData || programMatrixData.courses.length === 0 ? (
@@ -1193,23 +1193,23 @@ function CoPoMappingContent() {
               <div className="overflow-x-auto">
                 <table className="w-full text-center border-collapse">
                   <thead>
-                    <tr className="bg-[#0E382F] text-white text-xs font-bold">
-                      <th className="px-3 py-3.5 text-left w-20 sticky left-0 bg-[#0E382F] z-10 border-r border-[#0E382F]/30">
+                    <tr className="bg-[#233876] text-white text-xs font-bold">
+                      <th className="px-3 py-3.5 text-left w-20 sticky left-0 bg-[#233876] z-10 border-r border-[#233876]/30">
                         Code
                       </th>
-                      <th className="px-4 py-3.5 text-left w-64 border-r border-[#0E382F]/30">
+                      <th className="px-4 py-3.5 text-left w-64 border-r border-[#233876]/30">
                         Course Name
                       </th>
-                      <th className="px-2 py-3.5 w-12 border-r border-[#0E382F]/30">
+                      <th className="px-2 py-3.5 w-12 border-r border-[#233876]/30">
                         Sem
                       </th>
-                      <th className="px-2 py-3.5 w-12 border-r border-[#0E382F]/30">
+                      <th className="px-2 py-3.5 w-12 border-r border-[#233876]/30">
                         Cr
                       </th>
                       {programMatrixData.programOutcomes.map((po) => (
                         <th
                           key={po.id}
-                          className="px-2 py-3.5 w-12 hover:bg-[#14473c] border-r border-[#0E382F]/30"
+                          className="px-2 py-3.5 w-12 hover:bg-[#1A2B5C] border-r border-[#233876]/30"
                           title={`${po.code}: ${po.title}`}
                         >
                           <span className="block font-mono font-bold text-slate-100">{po.code}</span>
@@ -1218,24 +1218,24 @@ function CoPoMappingContent() {
                       {programMatrixData.programSpecificOutcomes.map((pso) => (
                         <th
                           key={pso.id}
-                          className="px-2 py-3.5 w-12 bg-[#092620] hover:bg-[#0c312a] border-r border-[#0E382F]/30"
+                          className="px-2 py-3.5 w-12 bg-[#121E42] hover:bg-[#121E42] border-r border-[#233876]/30"
                           title={`${pso.code}: ${pso.title}`}
                         >
-                          <span className="block font-mono font-bold text-[#E5A93C]">{pso.code}</span>
+                          <span className="block font-mono font-bold text-[#F15A24]">{pso.code}</span>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {programMatrixData.courses.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#E8F5EF]/20 transition-colors">
-                        <td className="px-3 py-3 text-left font-mono font-black text-[#0E382F] sticky left-0 bg-white z-10 border-r border-slate-100">
+                      <tr key={c.id} className="hover:bg-[#F1F5F9]/20 transition-colors">
+                        <td className="px-3 py-3 text-left font-mono font-black text-[#233876] sticky left-0 bg-white z-10 border-r border-slate-100">
                           <button
                             onClick={() => {
                               setSelectedCourseId(c.id);
                               setActiveTab('course-matrix');
                             }}
-                            className="text-[#0E382F] hover:underline cursor-pointer"
+                            className="text-[#233876] hover:underline cursor-pointer"
                             title="Click to view course articulation matrix"
                           >
                             {c.code}
@@ -1261,7 +1261,7 @@ function CoPoMappingContent() {
                                   val === null
                                     ? 'text-slate-300'
                                     : val >= 2.5
-                                    ? 'text-[#0E382F] bg-[#E8F5EF] font-black'
+                                    ? 'text-[#233876] bg-[#F1F5F9] font-black'
                                     : val >= 1.5
                                     ? 'text-emerald-900 bg-emerald-50'
                                     : 'text-amber-900 bg-amber-50'
@@ -1277,14 +1277,14 @@ function CoPoMappingContent() {
                         {programMatrixData.programSpecificOutcomes.map((pso) => {
                           const val = c.psoAverages[pso.id];
                           return (
-                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#E8F5EF]/10">
+                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#F1F5F9]/10">
                               <span
                                 className={`inline-block px-1.5 py-0.5 rounded text-xs font-mono font-bold ${
                                   val === null
                                     ? 'text-slate-300'
                                     : val >= 2.5
-                                    ? 'text-[#0E382F] bg-[#E8F5EF] font-black'
-                                    : 'text-[#0E382F] bg-slate-100'
+                                    ? 'text-[#233876] bg-[#F1F5F9] font-black'
+                                    : 'text-[#233876] bg-slate-100'
                                 }`}
                               >
                                 {val !== null ? val.toFixed(2) : '—'}
@@ -1296,10 +1296,10 @@ function CoPoMappingContent() {
                     ))}
 
                     {/* PROGRAM TOTAL AVERAGE ROW */}
-                    <tr className="bg-[#F8F9F5] font-bold text-slate-900 border-t-2 border-[#0E382F]/20">
+                    <tr className="bg-[#F8FAFC] font-bold text-slate-900 border-t-2 border-[#233876]/20">
                       <td
                         colSpan={4}
-                        className="px-4 py-3.5 text-left sticky left-0 bg-[#F8F9F5] z-10 text-xs font-black uppercase tracking-wider text-[#0E382F] border-r border-slate-200"
+                        className="px-4 py-3.5 text-left sticky left-0 bg-[#F8FAFC] z-10 text-xs font-black uppercase tracking-wider text-[#233876] border-r border-slate-200"
                       >
                         Program Level Articulation Average (Table 3.1.2)
                       </td>
@@ -1313,7 +1313,7 @@ function CoPoMappingContent() {
                                 ppo?.avg === null
                                   ? 'text-slate-400'
                                   : ppo.avg >= 2.5
-                                  ? 'text-[#0E382F] bg-[#E8F5EF] border border-[#0E382F]/20'
+                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/20'
                                   : 'text-emerald-900 bg-emerald-100'
                               }`}
                             >
@@ -1326,14 +1326,14 @@ function CoPoMappingContent() {
                       {programMatrixData.programSpecificOutcomes.map((pso) => {
                         const ppso = programMatrixData.programPsoAverages[pso.id];
                         return (
-                          <td key={pso.id} className="px-1 py-3 text-center bg-[#E8F5EF]/20 border-r border-slate-200">
+                          <td key={pso.id} className="px-1 py-3 text-center bg-[#F1F5F9]/20 border-r border-slate-200">
                             <span
                               className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
                                 ppso?.avg === null
                                   ? 'text-slate-400'
                                   : ppso.avg >= 2.5
-                                  ? 'text-[#0E382F] bg-[#E8F5EF] border border-[#0E382F]/30'
-                                  : 'text-[#0E382F] bg-slate-100'
+                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/30'
+                                  : 'text-[#233876] bg-slate-100'
                               }`}
                             >
                               {ppso?.avg !== null ? ppso.avg.toFixed(2) : '—'}
@@ -1355,7 +1355,7 @@ function CoPoMappingContent() {
         <div className="space-y-6 animate-in fade-in">
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#0E382F]">
+              <h2 className="text-lg font-black text-[#233876]">
                 National Board of Accreditation (NBA) Graduate Attributes &amp; Outcomes
               </h2>
               <p className="text-xs text-slate-500 font-medium">
@@ -1365,17 +1365,17 @@ function CoPoMappingContent() {
             <div className="flex items-center gap-2">
               <Link
                 href="/program-outcomes"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E8F5EF] hover:bg-[#d8ece2] text-[#0E382F] border border-[#0E382F]/20 font-bold text-xs rounded-xl shadow-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all"
               >
                 PO Target Settings
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/program-specific-outcomes"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0E382F] hover:bg-[#124238] text-white font-bold text-xs rounded-xl shadow-xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all"
               >
                 Manage PSOs
-                <ArrowRight className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#F15A24]" />
               </Link>
             </div>
           </div>
@@ -1384,18 +1384,18 @@ function CoPoMappingContent() {
             {programOutcomes.map((po) => (
               <div
                 key={po.id}
-                className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#0E382F]/30 transition-all flex flex-col justify-between"
+                className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#233876]/30 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                       {po.code}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-400">
+                    <span className="text-xs font-semibold font-bold text-slate-400">
                       Target: {po.targetScore ? po.targetScore.toFixed(1) : '2.0'} / 3.0
                     </span>
                   </div>
-                  <h3 className="font-bold text-sm text-[#0E382F] mb-1.5">{po.title}</h3>
+                  <h3 className="font-bold text-sm text-[#233876] mb-1.5">{po.title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-medium">{po.description}</p>
                 </div>
               </div>
@@ -1404,24 +1404,24 @@ function CoPoMappingContent() {
 
           {/* PSOs Section */}
           <div className="mt-8">
-            <h3 className="text-base font-black text-[#0E382F] mb-3">
+            <h3 className="text-base font-black text-[#233876] mb-3">
               Program Specific Outcomes (PSOs)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {programSpecificOutcomes.map((pso) => (
                 <div
                   key={pso.id}
-                  className="bg-white p-4 rounded-2xl border border-[#0E382F]/20 shadow-xs bg-linear-to-br from-white to-[#E8F5EF]/30"
+                  className="bg-white p-4 rounded-2xl border border-[#233876]/20 shadow-xs bg-linear-to-br from-white to-[#F1F5F9]/30"
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#0E382F] text-[#E5A93C]">
+                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#233876] text-[#F15A24]">
                       {pso.code}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-500">
+                    <span className="text-xs font-semibold font-bold text-slate-500">
                       Target: {pso.targetScore ? pso.targetScore.toFixed(1) : '2.0'} / 3.0
                     </span>
                   </div>
-                  <h4 className="font-bold text-sm text-[#0E382F] mb-1">{pso.title}</h4>
+                  <h4 className="font-bold text-sm text-[#233876] mb-1">{pso.title}</h4>
                   <p className="text-xs text-slate-600 leading-relaxed font-medium">{pso.description}</p>
                 </div>
               ))}
@@ -1436,11 +1436,11 @@ function CoPoMappingContent() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#E8F5EF] text-[#0E382F] border border-[#0E382F]/20">
+                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#0E382F] text-base">
+                  <h3 className="font-black text-[#233876] text-base">
                     NBA Audit Justification: {activeJustification.co.code} &rarr; {activeJustification.targetOutcome.code}
                   </h3>
                   <p className="text-xs font-semibold text-slate-500">
@@ -1458,13 +1458,13 @@ function CoPoMappingContent() {
 
             <div className="space-y-4 mt-4">
               {/* Context Summary */}
-              <div className="bg-[#F8F9F5] p-3.5 rounded-2xl border border-slate-200/80 text-xs space-y-2">
+              <div className="bg-[#F8FAFC] p-3.5 rounded-2xl border border-slate-200/80 text-xs space-y-2">
                 <div>
-                  <span className="font-bold text-[#0E382F]">{activeJustification.co.code} Statement:</span>
+                  <span className="font-bold text-[#233876]">{activeJustification.co.code} Statement:</span>
                   <p className="text-slate-600 mt-0.5 italic">{activeJustification.co.description}</p>
                 </div>
                 <div className="pt-2 border-t border-slate-200">
-                  <span className="font-bold text-[#0E382F]">
+                  <span className="font-bold text-[#233876]">
                     {activeJustification.targetOutcome.code} &ndash; {activeJustification.targetOutcome.title}:
                   </span>
                   <p className="text-slate-600 mt-0.5">{activeJustification.targetOutcome.description}</p>
@@ -1473,7 +1473,7 @@ function CoPoMappingContent() {
 
               {/* Justification Textarea */}
               <div>
-                <label className="block text-xs font-bold text-[#0E382F] mb-1">
+                <label className="block text-xs font-bold text-[#233876] mb-1">
                   Accreditation Rationale / Justification Statement:
                 </label>
                 <textarea
@@ -1486,7 +1486,7 @@ function CoPoMappingContent() {
                     })
                   }
                   placeholder="Explain why this CO maps to this outcome with this strength (e.g., Direct hands-on problem solving using dynamic programming algorithms)..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20 resize-none font-medium"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 resize-none font-medium"
                 />
               </div>
 
@@ -1533,7 +1533,7 @@ function CoPoMappingContent() {
                     setHasUnsavedChanges(true);
                     setActiveJustification(null);
                   }}
-                  className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
                   Save Justification
                 </button>
@@ -1552,7 +1552,7 @@ function CoPoMappingContent() {
                 <Lock className="w-5 h-5 text-amber-700" />
               </div>
               <div>
-                <h3 className="font-black text-[#0E382F] text-base">
+                <h3 className="font-black text-[#233876] text-base">
                   Formally Approve &amp; Lock Matrix
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
@@ -1581,7 +1581,7 @@ function CoPoMappingContent() {
                   value={lockReason}
                   onChange={(e) => setLockReason(e.target.value)}
                   placeholder="e.g. Approved in Department Academic Committee (DAC) Meeting #4"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0E382F]/20"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
                 />
               </div>
             </div>
@@ -1598,7 +1598,7 @@ function CoPoMappingContent() {
                 type="button"
                 onClick={() => handleToggleLock('LOCK')}
                 disabled={isLocking}
-                className="px-5 py-2 bg-[#0E382F] hover:bg-[#124238] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
                 {isLocking ? 'Locking...' : 'Confirm Formal Lock'}
               </button>
@@ -1615,8 +1615,8 @@ export default function CoPoMappingPage() {
     <Suspense
       fallback={
         <div className="py-24 text-center space-y-3">
-          <div className="w-10 h-10 border-3 border-[#0E382F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-xs font-bold text-[#52665C]">Loading Outcome Articulation Matrix...</p>
+          <div className="w-10 h-10 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-xs font-bold text-[#64748B]">Loading Outcome Articulation Matrix...</p>
         </div>
       }
     >
