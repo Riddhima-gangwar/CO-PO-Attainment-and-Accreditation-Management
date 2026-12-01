@@ -1,43 +1,29 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
-  PieChart,
+  Grid3X3,
   Save,
+  Sparkles,
   CheckCircle2,
   AlertCircle,
-  X,
-  FileText,
-  Info,
-  ShieldCheck,
-  AlertTriangle,
-  RotateCcw,
-  Sparkles,
-  ArrowRight,
-  Lock,
-  Unlock,
-  Layers,
   BookOpen,
-  Download,
-  Filter,
-  Check,
-  Award,
+  Target,
+  Layers,
+  TrendingUp,
+  Info,
+  ArrowRight,
+  RefreshCw,
 } from 'lucide-react';
-import Link from 'next/link';
 
 interface CourseOption {
   id: string;
   code: string;
-  name: string;
+  title: string;
   semester: number;
-  credits: number;
-  type: string;
-  program: {
-    id: string;
-    code: string;
-    name: string;
-  };
+  coCount: number;
 }
 
 interface CourseOutcomeItem {
@@ -45,1567 +31,646 @@ interface CourseOutcomeItem {
   code: string;
   description: string;
   bloomLevel: string;
-  targetPercentage: number;
-  status: string;
 }
 
-interface OutcomeDefinition {
+interface OutcomeTarget {
   id: string;
   code: string;
   title: string;
-  description?: string;
-  targetScore?: number;
 }
 
-interface MappingRecord {
-  level: number;
-  justification?: string;
+interface ApiMappingItem {
+  courseOutcomeId: string;
+  targetId: string;
+  targetType: 'PO' | 'PSO';
+  correlationLevel: 1 | 2 | 3;
 }
 
-interface ProgramCourseRow {
-  id: string;
-  code: string;
-  name: string;
-  semester: number;
-  credits: number;
-  type: string;
-  regulationCode: string;
-  coCount: number;
-  mappedPoCount: number;
-  mappedPsoCount: number;
-  hasMappings: boolean;
-  poAverages: Record<string, number | null>;
-  psoAverages: Record<string, number | null>;
+function formatBloomLevel(level?: string | null): string {
+  if (!level) return '—';
+  const map: Record<string, string> = {
+    L1_REMEMBER: 'Remember (L1)',
+    L2_UNDERSTAND: 'Understand (L2)',
+    L3_APPLY: 'Apply (L3)',
+    L4_ANALYZE: 'Analyze (L4)',
+    L5_EVALUATE: 'Evaluate (L5)',
+    L6_CREATE: 'Create (L6)',
+  };
+  return map[level.toUpperCase()] || level;
+}
+
+function getBloomRank(level?: string | null): number {
+  const map: Record<string, number> = {
+    L1_REMEMBER: 1,
+    L2_UNDERSTAND: 2,
+    L3_APPLY: 3,
+    L4_ANALYZE: 4,
+    L5_EVALUATE: 5,
+    L6_CREATE: 6,
+  };
+  return map[(level || '').toUpperCase()] || 3;
+}
+
+function suggestCorrelationFromBloom(bloomLevel: string, targetCode: string): 0 | 1 | 2 | 3 {
+  const rank = getBloomRank(bloomLevel);
+  const code = targetCode.toUpperCase();
+
+  if (code === 'PO1') return rank <= 2 ? 3 : 2;
+  if (code === 'PO2') return rank >= 4 ? 3 : rank >= 3 ? 2 : 1;
+  if (code === 'PO3') return rank >= 5 ? 3 : rank >= 3 ? 2 : 0;
+  if (code === 'PO4') return rank >= 4 ? 2 : 0;
+  if (code === 'PO5') return rank >= 3 ? 2 : 1;
+  if (code === 'PO6' || code === 'PO7' || code === 'PO8') return rank >= 5 ? 2 : rank >= 3 ? 1 : 0;
+  if (code === 'PO9' || code === 'PO10') return rank >= 4 ? 2 : 1;
+  if (code === 'PO11') return rank >= 5 ? 2 : 0;
+  if (code === 'PO12') return rank >= 4 ? 2 : 1;
+  if (code === 'PSO1') return rank >= 3 ? 3 : 2;
+  if (code === 'PSO2') return rank >= 4 ? 3 : rank >= 2 ? 2 : 1;
+  return rank >= 4 ? 2 : 1;
+}
+
+function getCellStyle(level: number): string {
+  switch (level) {
+    case 1:
+      return 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100';
+    case 2:
+      return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
+    case 3:
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+    default:
+      return 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100 hover:text-slate-600';
+  }
 }
 
 function CoPoMappingContent() {
   const searchParams = useSearchParams();
-  const initialCourseId = searchParams.get('courseId');
+  const initialCourseId = searchParams.get('courseId') || '';
 
-  // User & Role State
-  const [userRole, setUserRole] = useState<string>('FACULTY');
-  const [userName, setUserName] = useState<string>('');
-
-  // Active View Tab: 'course-matrix' | 'program-matrix' | 'reference'
-  const [activeTab, setActiveTab] = useState<'course-matrix' | 'program-matrix' | 'reference'>('course-matrix');
-
-  // Course Matrix State
   const [courses, setCourses] = useState<CourseOption[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState<string>(initialCourseId || '');
-  const [courseOutcomes, setCourseOutcomes] = useState<CourseOutcomeItem[]>([]);
-  const [programOutcomes, setProgramOutcomes] = useState<OutcomeDefinition[]>([]);
-  const [programSpecificOutcomes, setProgramSpecificOutcomes] = useState<OutcomeDefinition[]>([]);
-  const [isLocked, setIsLocked] = useState<boolean>(false);
-  const [lockInfo, setLockInfo] = useState<{ isLocked: boolean; lockedBy: string | null; lockedAt: string | null; reason: string | null } | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(initialCourseId);
+  const [outcomes, setOutcomes] = useState<CourseOutcomeItem[]>([]);
+  const [programOutcomes, setProgramOutcomes] = useState<OutcomeTarget[]>([]);
+  const [programSpecificOutcomes, setProgramSpecificOutcomes] = useState<OutcomeTarget[]>([]);
 
-  // Cell States: matrix[coId][poId] = { level: 0..3, justification: '' }
-  const [copoGrid, setCopoGrid] = useState<Record<string, Record<string, MappingRecord>>>({});
-  const [copsoGrid, setCopsoGrid] = useState<Record<string, Record<string, MappingRecord>>>({});
-
-  // Loading & Action States
-  const [isLoading, setIsLoading] = useState(true);
-  const [isMatrixLoading, setIsMatrixLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isLocking, setIsLocking] = useState(false);
+  // grid[coId][targetId] = 0 | 1 | 2 | 3
+  const [matrixGrid, setMatrixGrid] = useState<Record<string, Record<string, 0 | 1 | 2 | 3>>>({});
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
-  // Notifications
-  const [successMsg, setSuccessMsg] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Justification Modal
-  const [activeJustification, setActiveJustification] = useState<{
-    co: CourseOutcomeItem;
-    targetOutcome: OutcomeDefinition;
-    type: 'PO' | 'PSO';
-    level: number;
-    text: string;
-  } | null>(null);
-
-  // Lock Confirmation Modal
-  const [showLockModal, setShowLockModal] = useState<boolean>(false);
-  const [lockReason, setLockReason] = useState<string>('');
-
-  // Program Matrix State
-  const [programMatrixData, setProgramMatrixData] = useState<{
-    program: { id: string; code: string; name: string };
-    programOutcomes: OutcomeDefinition[];
-    programSpecificOutcomes: OutcomeDefinition[];
-    courses: ProgramCourseRow[];
-    programPoAverages: Record<string, { avg: number | null; contributingCourses: number }>;
-    programPsoAverages: Record<string, { avg: number | null; contributingCourses: number }>;
-    summary: { totalCourses: number; mappedCourses: number; completenessPercentage: number };
-  } | null>(null);
-  const [isProgramMatrixLoading, setIsProgramMatrixLoading] = useState(false);
-  const [programSemesterFilter, setProgramSemesterFilter] = useState<string>('ALL');
-
-  useEffect(() => {
-    fetchSession();
-    loadCourses();
-  }, []);
-
-  useEffect(() => {
-    if (selectedCourseId) {
-      loadMatrixData(selectedCourseId);
-    }
-  }, [selectedCourseId]);
-
-  const activeCourse = courses.find((c) => c.id === selectedCourseId);
-
-  useEffect(() => {
-    if (activeTab === 'program-matrix' && activeCourse?.program?.id) {
-      loadProgramMatrix(activeCourse.program.id, programSemesterFilter);
-    }
-  }, [activeTab, activeCourse?.program?.id, programSemesterFilter]);
-
-  const fetchSession = async () => {
-    try {
-      const res = await fetch('/api/auth/me');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.user) {
-          setUserRole(data.user.role || 'FACULTY');
-          setUserName(data.user.fullName || '');
-        }
-      }
-    } catch {
-      // fallback default
-    }
+  const showToast = (type: 'success' | 'error', message: string) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 4000);
   };
 
-  const loadCourses = async () => {
+  const loadMatrix = async (courseId?: string) => {
     try {
       setIsLoading(true);
-      const res = await fetch('/api/courses');
+      const query = courseId ? `?courseId=${encodeURIComponent(courseId)}` : '';
+      const res = await fetch(`/api/co-po-mapping${query}`, { cache: 'no-store' });
       const data = await res.json();
-      if (res.ok && data.courses?.length > 0) {
-        setCourses(data.courses);
-        if (!selectedCourseId) {
-          setSelectedCourseId(data.courses[0].id);
+
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load articulation matrix.');
+      }
+
+      const loadedCourses: CourseOption[] = data.courses || [];
+      const loadedOutcomes: CourseOutcomeItem[] = data.outcomes || [];
+      const loadedPos: OutcomeTarget[] = data.programOutcomes || [];
+      const loadedPsos: OutcomeTarget[] = data.programSpecificOutcomes || [];
+      const loadedMappings: ApiMappingItem[] = data.mappings || [];
+
+      setCourses(loadedCourses);
+      if (data.selectedCourseId) {
+        setSelectedCourseId(data.selectedCourseId);
+      }
+      setOutcomes(loadedOutcomes);
+      setProgramOutcomes(loadedPos);
+      setProgramSpecificOutcomes(loadedPsos);
+
+      const nextGrid: Record<string, Record<string, 0 | 1 | 2 | 3>> = {};
+      for (const co of loadedOutcomes) {
+        nextGrid[co.id] = {};
+        for (const po of loadedPos) nextGrid[co.id][po.id] = 0;
+        for (const pso of loadedPsos) nextGrid[co.id][pso.id] = 0;
+      }
+
+      for (const m of loadedMappings) {
+        if (nextGrid[m.courseOutcomeId] && m.targetId in nextGrid[m.courseOutcomeId]) {
+          nextGrid[m.courseOutcomeId][m.targetId] = m.correlationLevel;
         }
       }
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Failed to load courses from institutional catalog');
+
+      setMatrixGrid(nextGrid);
+      setHasUnsavedChanges(false);
+    } catch (err: any) {
+      showToast('error', err?.message || 'Error loading CO-PO matrix');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const loadMatrixData = async (courseId: string) => {
-    try {
-      setIsMatrixLoading(true);
-      setHasUnsavedChanges(false);
-      const res = await fetch(`/api/mappings?courseId=${courseId}`);
-      const data = await res.json();
+  useEffect(() => {
+    loadMatrix(initialCourseId || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Failed to load mapping matrix');
-        return;
-      }
-
-      setCourseOutcomes(data.courseOutcomes || []);
-      setProgramOutcomes(data.programOutcomes || []);
-      setProgramSpecificOutcomes(data.programSpecificOutcomes || []);
-      setIsLocked(data.isLocked || false);
-      setLockInfo(data.lockInfo || null);
-
-      // Build CO-PO grid lookup
-      const newCopo: Record<string, Record<string, MappingRecord>> = {};
-      data.courseOutcomes.forEach((co: CourseOutcomeItem) => {
-        newCopo[co.id] = {};
-        data.programOutcomes.forEach((po: OutcomeDefinition) => {
-          newCopo[co.id][po.id] = { level: 0, justification: '' };
-        });
-      });
-
-      data.copoMappings.forEach((m: any) => {
-        if (newCopo[m.courseOutcomeId] && newCopo[m.courseOutcomeId][m.programOutcomeId]) {
-          newCopo[m.courseOutcomeId][m.programOutcomeId] = {
-            level: m.correlationLevel,
-            justification: m.justification || '',
-          };
-        }
-      });
-      setCopoGrid(newCopo);
-
-      // Build CO-PSO grid lookup
-      const newCopso: Record<string, Record<string, MappingRecord>> = {};
-      data.courseOutcomes.forEach((co: CourseOutcomeItem) => {
-        newCopso[co.id] = {};
-        data.programSpecificOutcomes.forEach((pso: OutcomeDefinition) => {
-          newCopso[co.id][pso.id] = { level: 0, justification: '' };
-        });
-      });
-
-      data.copsoMappings.forEach((m: any) => {
-        if (newCopso[m.courseOutcomeId] && newCopso[m.courseOutcomeId][m.programSpecificOutcomeId]) {
-          newCopso[m.courseOutcomeId][m.programSpecificOutcomeId] = {
-            level: m.correlationLevel,
-            justification: m.justification || '',
-          };
-        }
-      });
-      setCopsoGrid(newCopso);
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Network error loading mapping matrix');
-    } finally {
-      setIsMatrixLoading(false);
-    }
+  const handleCourseChange = (nextId: string) => {
+    setSelectedCourseId(nextId);
+    loadMatrix(nextId);
   };
 
-  const loadProgramMatrix = async (programId: string, semester: string) => {
-    try {
-      setIsProgramMatrixLoading(true);
-      const url = `/api/mappings/program?programId=${programId}${semester !== 'ALL' ? `&semester=${semester}` : ''}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (res.ok) {
-        setProgramMatrixData(data);
-      } else {
-        setErrorMsg(data.error || 'Failed to load Program Articulation Matrix');
-      }
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Network error loading Program Articulation Matrix');
-    } finally {
-      setIsProgramMatrixLoading(false);
-    }
-  };
-
-  const isReadOnlyRole = userRole === 'AUDITOR' || userRole === 'ACCREDITATION_COORDINATOR';
-  const canEditMatrix = !isReadOnlyRole && !isLocked;
-  const canLockMatrix = userRole === 'SUPER_ADMIN' || userRole === 'HOD';
-
-  // Cycle level 0 -> 1 -> 2 -> 3 -> 0
-  const cycleCopoLevel = (coId: string, poId: string) => {
-    if (!canEditMatrix) return;
-    setCopoGrid((prev) => {
-      const currentLevel = prev[coId]?.[poId]?.level || 0;
-      const nextLevel = (currentLevel + 1) % 4;
-      setHasUnsavedChanges(true);
+  const handleCycleCell = (coId: string, targetId: string) => {
+    setMatrixGrid((prev) => {
+      const current = prev[coId]?.[targetId] ?? 0;
+      const next = ((current + 1) % 4) as 0 | 1 | 2 | 3;
       return {
         ...prev,
         [coId]: {
           ...prev[coId],
-          [poId]: {
-            ...prev[coId][poId],
-            level: nextLevel,
-          },
+          [targetId]: next,
         },
       };
     });
-  };
-
-  const cycleCopsoLevel = (coId: string, psoId: string) => {
-    if (!canEditMatrix) return;
-    setCopsoGrid((prev) => {
-      const currentLevel = prev[coId]?.[psoId]?.level || 0;
-      const nextLevel = (currentLevel + 1) % 4;
-      setHasUnsavedChanges(true);
-      return {
-        ...prev,
-        [coId]: {
-          ...prev[coId],
-          [psoId]: {
-            ...prev[coId][psoId],
-            level: nextLevel,
-          },
-        },
-      };
-    });
-  };
-
-  // Direct set level
-  const setDirectLevel = (type: 'PO' | 'PSO', coId: string, outcomeId: string, level: number) => {
-    if (!canEditMatrix) return;
     setHasUnsavedChanges(true);
-    if (type === 'PO') {
-      setCopoGrid((prev) => ({
-        ...prev,
-        [coId]: {
-          ...prev[coId],
-          [outcomeId]: {
-            ...prev[coId]?.[outcomeId],
-            level,
-          },
-        },
-      }));
-    } else {
-      setCopsoGrid((prev) => ({
-        ...prev,
-        [coId]: {
-          ...prev[coId],
-          [outcomeId]: {
-            ...prev[coId]?.[outcomeId],
-            level,
-          },
-        },
-      }));
-    }
   };
 
-  // Save full matrix
+  const handleAutoFillFromBloom = () => {
+    if (outcomes.length === 0) return;
+    const suggestedGrid: Record<string, Record<string, 0 | 1 | 2 | 3>> = {};
+    for (const co of outcomes) {
+      suggestedGrid[co.id] = {};
+      for (const po of programOutcomes) {
+        suggestedGrid[co.id][po.id] = suggestCorrelationFromBloom(co.bloomLevel, po.code);
+      }
+      for (const pso of programSpecificOutcomes) {
+        suggestedGrid[co.id][pso.id] = suggestCorrelationFromBloom(co.bloomLevel, pso.code);
+      }
+    }
+    setMatrixGrid(suggestedGrid);
+    setHasUnsavedChanges(true);
+    showToast('success', 'Suggested weights filled from CO Bloom levels. Review and save.');
+  };
+
   const handleSaveMatrix = async () => {
-    if (!canEditMatrix) return;
+    if (!selectedCourseId || outcomes.length === 0) return;
+    setIsSaving(true);
     try {
-      setIsSaving(true);
+      const mappings: Array<{
+        courseOutcomeId: string;
+        targetId: string;
+        targetType: 'PO' | 'PSO';
+        correlationLevel: 0 | 1 | 2 | 3;
+      }> = [];
 
-      const copoPayload: any[] = [];
-      Object.keys(copoGrid).forEach((coId) => {
-        Object.keys(copoGrid[coId]).forEach((poId) => {
-          const item = copoGrid[coId][poId];
-          copoPayload.push({
-            courseOutcomeId: coId,
-            programOutcomeId: poId,
-            correlationLevel: item.level,
-            justification: item.justification,
+      for (const co of outcomes) {
+        for (const po of programOutcomes) {
+          mappings.push({
+            courseOutcomeId: co.id,
+            targetId: po.id,
+            targetType: 'PO',
+            correlationLevel: matrixGrid[co.id]?.[po.id] ?? 0,
           });
-        });
-      });
-
-      const copsoPayload: any[] = [];
-      Object.keys(copsoGrid).forEach((coId) => {
-        Object.keys(copsoGrid[coId]).forEach((psoId) => {
-          const item = copsoGrid[coId][psoId];
-          copsoPayload.push({
-            courseOutcomeId: coId,
-            programSpecificOutcomeId: psoId,
-            correlationLevel: item.level,
-            justification: item.justification,
+        }
+        for (const pso of programSpecificOutcomes) {
+          mappings.push({
+            courseOutcomeId: co.id,
+            targetId: pso.id,
+            targetType: 'PSO',
+            correlationLevel: matrixGrid[co.id]?.[pso.id] ?? 0,
           });
-        });
-      });
+        }
+      }
 
-      const res = await fetch('/api/mappings', {
+      const res = await fetch('/api/co-po-mapping', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          courseId: selectedCourseId,
-          copo: copoPayload,
-          copso: copsoPayload,
-        }),
+        body: JSON.stringify({ courseId: selectedCourseId, mappings }),
       });
-
       const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Failed to save mappings');
-        return;
-      }
+      if (!res.ok) throw new Error(data?.error || 'Failed to save matrix.');
 
-      setSuccessMsg('CO-PO and CO-PSO Articulation Matrix saved successfully!');
       setHasUnsavedChanges(false);
-      setTimeout(() => setSuccessMsg(''), 5000);
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Network error while saving matrix');
+      showToast('success', 'Articulation matrix saved to Prisma DB.');
+    } catch (err: any) {
+      showToast('error', err?.message || 'Error saving articulation matrix');
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Handle Lock / Unlock
-  const handleToggleLock = async (action: 'LOCK' | 'UNLOCK') => {
-    if (!canLockMatrix) return;
-    try {
-      setIsLocking(true);
-      const res = await fetch('/api/mappings/lock', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          courseId: selectedCourseId,
-          action,
-          reason: lockReason || undefined,
-        }),
-      });
+  const allTargets = useMemo(
+    () => [
+      ...programOutcomes.map((p) => ({ ...p, targetType: 'PO' as const })),
+      ...programSpecificOutcomes.map((p) => ({ ...p, targetType: 'PSO' as const })),
+    ],
+    [programOutcomes, programSpecificOutcomes]
+  );
 
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || `Failed to ${action.toLowerCase()} matrix`);
-        return;
+  // Live KPI & Row/Column Average computations
+  const stats = useMemo(() => {
+    const rowAvgs: Record<string, string> = {};
+    const colAvgs: Record<string, string> = {};
+
+    let totalNonZeroSum = 0;
+    let totalNonZeroCount = 0;
+
+    for (const co of outcomes) {
+      let rowSum = 0;
+      let rowCount = 0;
+      for (const t of allTargets) {
+        const val = matrixGrid[co.id]?.[t.id] ?? 0;
+        if (val > 0) {
+          rowSum += val;
+          rowCount += 1;
+          totalNonZeroSum += val;
+          totalNonZeroCount += 1;
+        }
       }
-
-      setIsLocked(data.isLocked);
-      setShowLockModal(false);
-      setLockReason('');
-      setSuccessMsg(data.message);
-      loadMatrixData(selectedCourseId);
-      setTimeout(() => setSuccessMsg(''), 5000);
-    } catch (err) {
-      console.error(err);
-      setErrorMsg('Network error during matrix lock update');
-    } finally {
-      setIsLocking(false);
+      rowAvgs[co.id] = rowCount > 0 ? (rowSum / rowCount).toFixed(2) : '—';
     }
-  };
 
-  // Calculate Averages dynamically for bottom row
-  const poAverages = useMemo(() => {
-    const avgs: Record<string, { avg: string; count: number; sum: number }> = {};
-    programOutcomes.forEach((po) => {
+    let coveredPoCount = 0;
+    for (const po of programOutcomes) {
       let sum = 0;
       let count = 0;
-      courseOutcomes.forEach((co) => {
-        const lvl = copoGrid[co.id]?.[po.id]?.level || 0;
-        if (lvl > 0) {
-          sum += lvl;
+      for (const co of outcomes) {
+        const val = matrixGrid[co.id]?.[po.id] ?? 0;
+        if (val > 0) {
+          sum += val;
           count += 1;
         }
-      });
-      avgs[po.id] = {
-        avg: count > 0 ? (sum / count).toFixed(2) : '-',
-        count,
-        sum,
-      };
-    });
-    return avgs;
-  }, [programOutcomes, courseOutcomes, copoGrid]);
-
-  const psoAverages = useMemo(() => {
-    const avgs: Record<string, { avg: string; count: number; sum: number }> = {};
-    programSpecificOutcomes.forEach((pso) => {
-      let sum = 0;
-      let count = 0;
-      courseOutcomes.forEach((co) => {
-        const lvl = copsoGrid[co.id]?.[pso.id]?.level || 0;
-        if (lvl > 0) {
-          sum += lvl;
-          count += 1;
-        }
-      });
-      avgs[pso.id] = {
-        avg: count > 0 ? (sum / count).toFixed(2) : '-',
-        count,
-        sum,
-      };
-    });
-    return avgs;
-  }, [programSpecificOutcomes, courseOutcomes, copsoGrid]);
-
-  // Accreditation Quality Auditing
-  const auditInsights = useMemo(() => {
-    const unmappedCOs: string[] = [];
-    let highCorrelationWithoutJustification = 0;
-    let totalMappedCells = 0;
-    const totalCells = courseOutcomes.length * (programOutcomes.length + programSpecificOutcomes.length);
-
-    courseOutcomes.forEach((co) => {
-      let coTotalMappings = 0;
-      programOutcomes.forEach((po) => {
-        const cell = copoGrid[co.id]?.[po.id];
-        if (cell && cell.level > 0) {
-          coTotalMappings += 1;
-          totalMappedCells += 1;
-          if (cell.level === 3 && (!cell.justification || cell.justification.trim().length === 0)) {
-            highCorrelationWithoutJustification += 1;
-          }
-        }
-      });
-      programSpecificOutcomes.forEach((pso) => {
-        const cell = copsoGrid[co.id]?.[pso.id];
-        if (cell && cell.level > 0) {
-          coTotalMappings += 1;
-          totalMappedCells += 1;
-          if (cell.level === 3 && (!cell.justification || cell.justification.trim().length === 0)) {
-            highCorrelationWithoutJustification += 1;
-          }
-        }
-      });
-
-      if (coTotalMappings === 0) {
-        unmappedCOs.push(co.code);
       }
-    });
+      if (count > 0) coveredPoCount += 1;
+      colAvgs[po.id] = count > 0 ? (sum / count).toFixed(2) : '—';
+    }
 
-    const density = totalCells > 0 ? Math.round((totalMappedCells / totalCells) * 100) : 0;
+    let coveredPsoCount = 0;
+    for (const pso of programSpecificOutcomes) {
+      let sum = 0;
+      let count = 0;
+      for (const co of outcomes) {
+        const val = matrixGrid[co.id]?.[pso.id] ?? 0;
+        if (val > 0) {
+          sum += val;
+          count += 1;
+        }
+      }
+      if (count > 0) coveredPsoCount += 1;
+      colAvgs[pso.id] = count > 0 ? (sum / count).toFixed(2) : '—';
+    }
+
+    const avgStrength =
+      totalNonZeroCount > 0 ? (totalNonZeroSum / totalNonZeroCount).toFixed(2) : '0.00';
 
     return {
-      unmappedCOs,
-      highCorrelationWithoutJustification,
-      totalMappedCells,
-      totalCells,
-      density,
+      rowAvgs,
+      colAvgs,
+      coveredPoCount,
+      coveredPsoCount,
+      avgStrength,
     };
-  }, [courseOutcomes, programOutcomes, programSpecificOutcomes, copoGrid, copsoGrid]);
+  }, [outcomes, programOutcomes, programSpecificOutcomes, allTargets, matrixGrid]);
 
-  // Export Program Articulation Matrix to CSV
-  const exportProgramMatrixCSV = () => {
-    if (!programMatrixData) return;
-    const { program, programOutcomes: pos, programSpecificOutcomes: psos, courses: crs, programPoAverages: ppo, programPsoAverages: ppso } = programMatrixData;
-
-    const headers = ['Course Code', 'Course Title', 'Semester', 'Credits', ...pos.map((p) => p.code), ...psos.map((p) => p.code)];
-    const rows = crs.map((c) => [
-      c.code,
-      `"${c.name.replace(/"/g, '""')}"`,
-      c.semester,
-      c.credits,
-      ...pos.map((p) => (c.poAverages[p.id] !== null ? c.poAverages[p.id] : '-')),
-      ...psos.map((p) => (c.psoAverages[p.id] !== null ? c.psoAverages[p.id] : '-')),
-    ]);
-
-    const summaryRow = [
-      'AVERAGE',
-      'Program Level Correlation Average',
-      '—',
-      '—',
-      ...pos.map((p) => (ppo[p.id]?.avg !== null ? ppo[p.id].avg : '-')),
-      ...psos.map((p) => (ppso[p.id]?.avg !== null ? ppso[p.id].avg : '-')),
-    ];
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(',')), summaryRow.join(',')].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Program_Articulation_Matrix_${program.code}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  // FutureSelector Color Palette helper for heatmap cells
-  const getCellBadgeClass = (level: number) => {
-    switch (level) {
-      case 3:
-        return 'bg-[#233876] text-white font-black shadow-xs hover:bg-[#1A2B5C] border border-[#233876] relative';
-      case 2:
-        return 'bg-emerald-100 text-emerald-950 font-bold border border-emerald-300 hover:bg-emerald-200';
-      case 1:
-        return 'bg-[#F1F5F9] text-[#233876] font-semibold border border-[#233876]/20 hover:bg-[#d8ece2]';
-      default:
-        return 'bg-[#F8FAFC] text-slate-400 hover:bg-slate-100 border border-slate-200/60';
-    }
-  };
+  const activeCourse = courses.find((c) => c.id === selectedCourseId) || null;
 
   return (
-    <div className="space-y-6">
-      {/* Toast Notifications */}
-      {successMsg && (
-        <div className="bg-[#F1F5F9] border border-[#233876]/20 text-[#233876] px-4 py-3 rounded-xl flex items-center justify-between text-sm shadow-xs animate-in fade-in">
-          <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-5 h-5 text-[#233876] shrink-0" />
-            <span>{successMsg}</span>
-          </div>
-          <button onClick={() => setSuccessMsg('')} className="text-[#233876]/70 hover:text-[#233876]">
-            <X className="w-4 h-4" />
-          </button>
+    <div className="space-y-6 pt-4 pb-16 font-sans">
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-3 border animate-in fade-in slide-in-from-bottom-2 duration-150 ${
+            toast.type === 'success'
+              ? 'bg-[#1E293B] text-white border-slate-700'
+              : 'bg-rose-900 text-white border-rose-700'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
 
-      {errorMsg && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-center justify-between text-sm shadow-xs">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
-            <span>{errorMsg}</span>
+      {/* 1. Command Header */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#233876]/10 text-[#233876] flex items-center justify-center shrink-0">
+              <Grid3X3 className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                CO–PO &amp; CO–PSO Articulation Matrix
+              </h1>
+              <div className="text-xs font-medium text-slate-500 mt-0.5">
+                {activeCourse
+                  ? `${activeCourse.code} — ${activeCourse.title} (Sem ${activeCourse.semester})`
+                  : 'Select a department course to configure NBA articulation weights'}
+              </div>
+            </div>
           </div>
-          <button onClick={() => setErrorMsg('')} className="text-red-700 hover:text-red-900">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
-      {/* Read-Only Notice for Auditor & Accreditation Coordinator */}
-      {isReadOnlyRole && (
-        <div className="bg-purple-50/80 border border-purple-200/80 text-purple-900 px-4 py-2.5 rounded-xl flex items-center gap-2 text-xs font-medium">
-          <ShieldCheck className="w-4 h-4 text-purple-700 shrink-0" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              value={selectedCourseId}
+              onChange={(e) => handleCourseChange(e.target.value)}
+              disabled={isLoading || courses.length === 0}
+              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#233876]/20 min-w-[240px] cursor-pointer"
+            >
+              {courses.length === 0 ? (
+                <option value="">No active courses</option>
+              ) : (
+                courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} — {c.title} (Sem {c.semester} • {c.coCount} COs)
+                  </option>
+                ))
+              )}
+            </select>
+
+            <button
+              type="button"
+              onClick={handleAutoFillFromBloom}
+              disabled={isLoading || outcomes.length === 0}
+              className="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F15A24] border border-orange-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Auto-Fill from Bloom Levels</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSaveMatrix}
+              disabled={isLoading || isSaving || outcomes.length === 0}
+              className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {isSaving ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>{isSaving ? 'Saving...' : 'Save Articulation Matrix'}</span>
+              {hasUnsavedChanges && !isSaving && (
+                <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black">
+                  Unsaved
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* 1-Line Plain-English Guide Strip */}
+        <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs font-medium text-slate-700">
+          <Info className="w-4 h-4 text-[#233876] shrink-0" />
           <span>
-            <strong>Read-Only Inspection Mode:</strong> You are signed in as an {userRole.replace('_', ' ')}. Matrix correlation editing and formal locks are restricted to course faculty and HOD.
+            Click any cell to cycle correlation strength: 1 (Low), 2 (Medium), 3 (High), or — (None). Save to update NBA SAR Criterion 3 rollups.
           </span>
         </div>
-      )}
+      </div>
 
-      {/* Header with FutureSelector Theme */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] border border-[#233876]/20 flex items-center justify-center text-[#233876] shadow-xs">
-            <PieChart className="w-6 h-6" />
+      {/* 2. 4 Vital KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl border-t-4 border-t-[#233876] border-x border-b border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+              Active Course COs
+            </span>
+            <span className="p-2 rounded-xl bg-blue-50 text-[#233876]">
+              <BookOpen className="w-4 h-4" />
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-[#233876] tracking-tight">
-                Outcome Correlation Engine
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
-                NBA Criterion 3
-              </span>
-            </div>
-            <p className="text-sm text-slate-500 font-medium">
-              Lovely Professional University &bull; CO-PO &amp; CO-PSO Articulation Matrices
-            </p>
-          </div>
+          <div className="text-3xl font-black text-slate-900 mt-2">{outcomes.length}</div>
+          <div className="text-xs font-medium text-slate-500 mt-1">Bloom-leveled outcomes</div>
         </div>
 
-        {/* Global Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {isLocked && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
-              <Lock className="w-3.5 h-3.5 text-amber-700" />
-              Matrix Formally Locked
+        <div className="bg-white rounded-2xl border-t-4 border-t-emerald-500 border-x border-b border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+              POs Covered
             </span>
-          )}
-
-          {hasUnsavedChanges && !isLocked && (
-            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F15A24]/20 text-[#C04113] border border-[#F15A24]/40 animate-pulse">
-              ● Unsaved Changes
+            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+              <Target className="w-4 h-4" />
             </span>
-          )}
+          </div>
+          <div className="text-3xl font-black text-emerald-700 mt-2">
+            {stats.coveredPoCount}{' '}
+            <span className="text-base font-bold text-slate-500">/ {programOutcomes.length || 12}</span>
+          </div>
+          <div className="text-xs font-medium text-slate-500 mt-1">Program Outcomes mapped</div>
+        </div>
 
-          {/* Save Button (For Faculty & HOD) */}
-          {canEditMatrix && (
-            <button
-              onClick={handleSaveMatrix}
-              disabled={isSaving || !selectedCourseId || courseOutcomes.length === 0}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-sm rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
-            >
-              <Save className="w-4 h-4 text-[#F15A24]" />
-              {isSaving ? 'Saving Matrix...' : 'Save Articulation Matrix'}
-            </button>
-          )}
+        <div className="bg-white rounded-2xl border-t-4 border-t-[#F15A24] border-x border-b border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+              PSOs Covered
+            </span>
+            <span className="p-2 rounded-xl bg-orange-50 text-[#F15A24]">
+              <Layers className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="text-3xl font-black text-slate-900 mt-2">
+            {stats.coveredPsoCount}{' '}
+            <span className="text-base font-bold text-slate-500">
+              / {programSpecificOutcomes.length || 2}
+            </span>
+          </div>
+          <div className="text-xs font-medium text-slate-500 mt-1">Program Specific Outcomes</div>
+        </div>
 
-          {/* Lock / Unlock Authority Button (For HOD & Super Admin) */}
-          {canLockMatrix && (
-            <>
-              {isLocked ? (
-                <button
-                  onClick={() => handleToggleLock('UNLOCK')}
-                  disabled={isLocking}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
-                  title="Unlock this matrix for curriculum revision"
-                >
-                  <Unlock className="w-3.5 h-3.5 text-slate-600" />
-                  {isLocking ? 'Unlocking...' : 'Unlock for Revision'}
-                </button>
-              ) : (
-                <button
-                  onClick={() => setShowLockModal(true)}
-                  disabled={isLocking || courseOutcomes.length === 0}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/25 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
-                  title="Formally approve and lock this course matrix for NBA accreditation"
-                >
-                  <Lock className="w-3.5 h-3.5 text-[#233876]" />
-                  Approve &amp; Lock Matrix
-                </button>
-              )}
-            </>
-          )}
+        <div className="bg-white rounded-2xl border-t-4 border-t-sky-500 border-x border-b border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+              Avg Correlation Strength
+            </span>
+            <span className="p-2 rounded-xl bg-sky-50 text-sky-700">
+              <TrendingUp className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="text-3xl font-black text-slate-900 mt-2">
+            {stats.avgStrength} <span className="text-base font-bold text-slate-500">/ 3.00</span>
+          </div>
+          <div className="text-xs font-medium text-slate-500 mt-1">Mean non-zero alignment</div>
         </div>
       </div>
 
-      {/* Navigation Tabs: FutureSelector Pill Switcher */}
-      <div className="flex border-b border-slate-200 gap-2">
-        <button
-          onClick={() => setActiveTab('course-matrix')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            activeTab === 'course-matrix'
-              ? 'border-[#233876] text-[#233876]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <PieChart className="w-4 h-4" />
-          Course Articulation Matrix (Table 3.1.1)
-        </button>
-
-        <button
-          onClick={() => setActiveTab('program-matrix')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            activeTab === 'program-matrix'
-              ? 'border-[#233876] text-[#233876]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          Program Articulation Matrix (Table 3.1.2)
-        </button>
-
-        <button
-          onClick={() => setActiveTab('reference')}
-          className={`pb-3 px-4 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
-            activeTab === 'reference'
-              ? 'border-[#233876] text-[#233876]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          PO &amp; PSO Competency Guide
-        </button>
-      </div>
-
-      {/* TAB 1: COURSE ARTICULATION MATRIX (TABLE 3.1.1) */}
-      {activeTab === 'course-matrix' && (
-        <div className="space-y-6 animate-in fade-in">
-          {/* Course Selector & Context Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
-                Course:
-              </span>
-              <select
-                value={selectedCourseId}
-                onChange={(e) => setSelectedCourseId(e.target.value)}
-                className="w-full md:w-96 px-3.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#233876]/20 text-[#233876] cursor-pointer"
-              >
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} - {c.name} (Sem {c.semester})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {activeCourse && (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2.5 py-1 rounded-lg bg-[#F1F5F9] text-[#233876] font-bold border border-[#233876]/15">
-                  Program: {activeCourse.program.code}
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
-                  Credits: {activeCourse.credits.toFixed(1)}
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
-                  Semester {activeCourse.semester}
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#233876]/10 text-[#233876] font-bold">
-                  {courseOutcomes.length} COs
-                </span>
-                {isLocked ? (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold border border-amber-300">
-                    🔒 Locked
-                  </span>
-                ) : (
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold">
-                    ✏️ Editable
-                  </span>
-                )}
-              </div>
-            )}
+      {/* 3. Interactive Visual Matrix Grid */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        {/* Legend Bar */}
+        <div className="px-6 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="text-slate-500 mr-1">Correlation Legend:</span>
+            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+              — None
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
+              1 Low
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
+              2 Medium
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              3 High
+            </span>
           </div>
 
-          {/* Audit Insights Metrics Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Density */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-              <div className="p-2.5 bg-[#F1F5F9] text-[#233876] rounded-xl border border-[#233876]/15">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">Matrix Coverage</span>
-                <span className="text-lg font-black text-[#233876]">
-                  {auditInsights.density}% <span className="text-xs font-semibold text-slate-500">({auditInsights.totalMappedCells}/{auditInsights.totalCells} cells)</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Unmapped COs */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-              <div
-                className={`p-2.5 rounded-xl border ${
-                  auditInsights.unmappedCOs.length === 0
-                    ? 'bg-[#F1F5F9] text-[#233876] border-[#233876]/15'
-                    : 'bg-red-50 text-red-600 border-red-200'
-                }`}
-              >
-                {auditInsights.unmappedCOs.length === 0 ? (
-                  <ShieldCheck className="w-5 h-5" />
-                ) : (
-                  <AlertTriangle className="w-5 h-5" />
-                )}
-              </div>
-              <div>
-                <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">Unmapped Outcomes</span>
-                <span
-                  className={`text-sm font-black ${
-                    auditInsights.unmappedCOs.length === 0 ? 'text-[#233876]' : 'text-red-700'
-                  }`}
-                >
-                  {auditInsights.unmappedCOs.length === 0
-                    ? 'All COs Mapped to POs'
-                    : `Missing: ${auditInsights.unmappedCOs.join(', ')}`}
-                </span>
-              </div>
-            </div>
-
-            {/* Level 3 Justifications */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-3">
-              <div
-                className={`p-2.5 rounded-xl border ${
-                  auditInsights.highCorrelationWithoutJustification === 0
-                    ? 'bg-[#F1F5F9] text-[#233876] border-[#233876]/15'
-                    : 'bg-[#F15A24]/15 text-[#C04113] border-[#F15A24]/30'
-                }`}
-              >
-                <FileText className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">NBA Level 3 Justifications</span>
-                <span
-                  className={`text-sm font-black ${
-                    auditInsights.highCorrelationWithoutJustification === 0
-                      ? 'text-[#233876]'
-                      : 'text-amber-800'
-                  }`}
-                >
-                  {auditInsights.highCorrelationWithoutJustification === 0
-                    ? 'All Substantial Links Justified'
-                    : `${auditInsights.highCorrelationWithoutJustification} Need Statements`}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Legend Bar */}
-          <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="font-bold text-[#233876]">Correlation Scale:</span>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold text-slate-400 bg-[#F8FAFC] border border-slate-200">
-                  —
-                </span>
-                <span className="text-slate-600 font-medium">0: None</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
-                  1
-                </span>
-                <span className="text-slate-600 font-medium">1: Low / Slight</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-bold bg-emerald-100 text-emerald-950 border border-emerald-300">
-                  2
-                </span>
-                <span className="text-slate-600 font-medium">2: Medium / Moderate</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-6 h-6 rounded-md flex items-center justify-center font-black bg-[#233876] text-white relative">
-                  3
-                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-[#F15A24] rounded-full" />
-                </span>
-                <span className="text-slate-600 font-medium">3: High / Substantial (NBA Justification Required)</span>
-              </div>
-            </div>
-
-            <div className="text-slate-500 text-xs font-semibold font-medium">
-              💡 Click cell to cycle <strong>0 → 1 → 2 → 3</strong>. Click <Info className="w-3 h-3 inline mx-0.5 text-slate-400" /> to attach NBA justification statement.
-            </div>
-          </div>
-
-          {/* Articulation Matrix Table */}
-          {isMatrixLoading ? (
-            <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-              <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-sm font-semibold text-slate-500">Loading articulation matrix from database...</p>
-            </div>
-          ) : courseOutcomes.length === 0 ? (
-            <div className="bg-white p-12 text-center rounded-2xl border border-dashed border-slate-300">
-              <PieChart className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-slate-800">No Course Outcomes Defined</h3>
-              <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto font-medium">
-                You must define Course Outcomes (COs) for this subject before building the NBA Articulation Matrix.
-              </p>
-              <Link
-                href={`/course-outcomes?courseId=${selectedCourseId}`}
-                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#233876] text-white rounded-xl text-sm font-bold hover:bg-[#1A2B5C] transition-all"
-              >
-                Create Course Outcomes First
-                <ArrowRight className="w-4 h-4 text-[#F15A24]" />
-              </Link>
-            </div>
-          ) : (
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-center border-collapse">
-                  <thead>
-                    <tr className="bg-[#233876] text-white text-xs font-bold">
-                      <th className="px-4 py-3.5 text-left w-28 sticky left-0 bg-[#233876] z-10 border-r border-[#233876]/30">
-                        Course Outcome
-                      </th>
-                      <th className="px-3 py-3.5 w-24 text-left border-r border-[#233876]/30">
-                        Bloom&apos;s
-                      </th>
-                      {programOutcomes.map((po) => (
-                        <th
-                          key={po.id}
-                          className="px-2 py-3.5 w-12 hover:bg-[#1A2B5C] cursor-pointer transition-colors border-r border-[#233876]/30"
-                          title={`${po.code}: ${po.title}`}
-                        >
-                          <span className="block font-mono font-bold text-slate-100">{po.code}</span>
-                        </th>
-                      ))}
-                      {programSpecificOutcomes.map((pso) => (
-                        <th
-                          key={pso.id}
-                          className="px-2 py-3.5 w-12 bg-[#121E42] hover:bg-[#121E42] cursor-pointer transition-colors border-r border-[#233876]/30"
-                          title={`${pso.code}: ${pso.title}`}
-                        >
-                          <span className="block font-mono font-bold text-[#F15A24]">{pso.code}</span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    {courseOutcomes.map((co) => (
-                      <tr key={co.id} className="hover:bg-[#F1F5F9]/20 transition-colors">
-                        {/* CO Code and Tooltip */}
-                        <td className="px-4 py-3 text-left font-mono font-bold text-[#233876] sticky left-0 bg-white z-10 border-r border-slate-100">
-                          <div className="group relative">
-                            <span className="cursor-help underline decoration-dotted decoration-slate-300">
-                              {co.code}
-                            </span>
-                            <div className="hidden group-hover:block absolute left-full top-0 ml-2 w-72 p-3 bg-[#233876] text-white text-xs font-semibold rounded-xl shadow-xl z-30 font-sans font-normal leading-relaxed">
-                              <span className="font-bold text-[#F15A24] block mb-1">{co.code} Outcome:</span>
-                              {co.description}
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Bloom's Level */}
-                        <td className="px-3 py-3 text-left text-xs font-semibold font-bold text-slate-600 whitespace-nowrap border-r border-slate-100">
-                          {co.bloomLevel.replace('L', 'Level ').replace('_', ': ')}
-                        </td>
-
-                        {/* PO1 to PO12 Interactive Cells */}
-                        {programOutcomes.map((po) => {
-                          const cell = copoGrid[co.id]?.[po.id] || { level: 0, justification: '' };
-                          const hasJust = Boolean(cell.justification && cell.justification.trim().length > 0);
-                          const isHighWithoutJust = cell.level === 3 && !hasJust;
-
-                          return (
-                            <td key={po.id} className="p-1 border border-slate-100/80">
-                              <div className="relative group flex items-center justify-center">
-                                <button
-                                  type="button"
-                                  onClick={() => cycleCopoLevel(co.id, po.id)}
-                                  disabled={!canEditMatrix}
-                                  className={`w-9 h-9 rounded-xl text-xs transition-all flex items-center justify-center select-none ${
-                                    canEditMatrix ? 'cursor-pointer' : 'cursor-default'
-                                  } ${getCellBadgeClass(cell.level)}`}
-                                  title={`${co.code} → ${po.code}: Level ${cell.level}`}
-                                >
-                                  {cell.level > 0 ? cell.level : '—'}
-                                  {cell.level === 3 && (
-                                    <span
-                                      className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${
-                                        hasJust ? 'bg-[#F15A24]' : 'bg-red-400 animate-pulse'
-                                      }`}
-                                      title={hasJust ? 'Justification attached' : 'Justification missing!'}
-                                    />
-                                  )}
-                                </button>
-
-                                {/* Justification trigger button */}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setActiveJustification({
-                                      co,
-                                      targetOutcome: po,
-                                      type: 'PO',
-                                      level: cell.level,
-                                      text: cell.justification || '',
-                                    })
-                                  }
-                                  className={`absolute -top-1 -right-1 p-0.5 rounded-full ${
-                                    hasJust
-                                      ? 'bg-[#233876] text-white opacity-100'
-                                      : 'bg-slate-200 text-slate-600 opacity-0 group-hover:opacity-100'
-                                  } transition-opacity shadow-xs cursor-pointer`}
-                                  title={hasJust ? `Justification: ${cell.justification}` : 'Add Justification'}
-                                >
-                                  <Info className="w-2.5 h-2.5" />
-                                </button>
-                              </div>
-                            </td>
-                          );
-                        })}
-
-                        {/* PSO1, PSO2 Cells */}
-                        {programSpecificOutcomes.map((pso) => {
-                          const cell = copsoGrid[co.id]?.[pso.id] || { level: 0, justification: '' };
-                          const hasJust = Boolean(cell.justification && cell.justification.trim().length > 0);
-
-                          return (
-                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#F1F5F9]/10">
-                              <div className="relative group flex items-center justify-center">
-                                <button
-                                  type="button"
-                                  onClick={() => cycleCopsoLevel(co.id, pso.id)}
-                                  disabled={!canEditMatrix}
-                                  className={`w-9 h-9 rounded-xl text-xs transition-all flex items-center justify-center select-none ${
-                                    canEditMatrix ? 'cursor-pointer' : 'cursor-default'
-                                  } ${getCellBadgeClass(cell.level)}`}
-                                  title={`${co.code} → ${pso.code}: Level ${cell.level}`}
-                                >
-                                  {cell.level > 0 ? cell.level : '—'}
-                                  {cell.level === 3 && (
-                                    <span
-                                      className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${
-                                        hasJust ? 'bg-[#F15A24]' : 'bg-red-400 animate-pulse'
-                                      }`}
-                                    />
-                                  )}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setActiveJustification({
-                                      co,
-                                      targetOutcome: pso,
-                                      type: 'PSO',
-                                      level: cell.level,
-                                      text: cell.justification || '',
-                                    })
-                                  }
-                                  className={`absolute -top-1 -right-1 p-0.5 rounded-full ${
-                                    hasJust
-                                      ? 'bg-[#233876] text-[#F15A24] opacity-100'
-                                      : 'bg-slate-200 text-slate-600 opacity-0 group-hover:opacity-100'
-                                  } transition-opacity shadow-xs cursor-pointer`}
-                                  title={hasJust ? `Justification: ${cell.justification}` : 'Add Justification'}
-                                >
-                                  <Info className="w-2.5 h-2.5" />
-                                </button>
-                              </div>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-
-                    {/* BOTTOM SUMMARY ROW: NBA Articulation Matrix Average */}
-                    <tr className="bg-[#F8FAFC] font-bold text-slate-900 border-t-2 border-[#233876]/20">
-                      <td className="px-4 py-3.5 text-left sticky left-0 bg-[#F8FAFC] z-10 text-xs font-black uppercase tracking-wider text-[#233876] border-r border-slate-200">
-                        Course Articulation Avg
-                      </td>
-                      <td className="px-3 py-3.5 text-left text-xs font-semibold text-slate-500 font-semibold border-r border-slate-200">
-                        (Σ L / Count)
-                      </td>
-
-                      {programOutcomes.map((po) => {
-                        const avgData = poAverages[po.id];
-                        const numVal = parseFloat(avgData?.avg || '0');
-                        return (
-                          <td key={po.id} className="px-1 py-3 text-center border-r border-slate-200">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
-                                avgData.avg === '-'
-                                  ? 'text-slate-400'
-                                  : numVal >= 2.5
-                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/20'
-                                  : numVal >= 1.5
-                                  ? 'text-emerald-900 bg-emerald-100'
-                                  : 'text-amber-900 bg-amber-100'
-                              }`}
-                            >
-                              {avgData.avg}
-                            </span>
-                          </td>
-                        );
-                      })}
-
-                      {programSpecificOutcomes.map((pso) => {
-                        const avgData = psoAverages[pso.id];
-                        const numVal = parseFloat(avgData?.avg || '0');
-                        return (
-                          <td key={pso.id} className="px-1 py-3 text-center bg-[#F1F5F9]/20 border-r border-slate-200">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
-                                avgData.avg === '-'
-                                  ? 'text-slate-400'
-                                  : numVal >= 2.5
-                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/30'
-                                  : 'text-[#233876] bg-slate-100'
-                              }`}
-                            >
-                              {avgData.avg}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          {hasUnsavedChanges && (
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+              Unsaved changes — click Save Articulation Matrix
+            </span>
           )}
         </div>
-      )}
 
-      {/* TAB 2: PROGRAM ARTICULATION MATRIX (TABLE 3.1.2) */}
-      {activeTab === 'program-matrix' && (
-        <div className="space-y-6 animate-in fade-in">
-          {/* Program Overview & Filter Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black text-[#233876]">
-                Program Articulation Matrix (NBA Criterion 3 &bull; Table 3.1.2)
-              </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Comprehensive rollup of course contribution averages across all courses in{' '}
-                <strong className="text-[#233876]">{activeCourse?.program?.name || 'Program'}</strong>.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {/* Semester Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="w-3.5 h-3.5 text-slate-400" />
-                <select
-                  value={programSemesterFilter}
-                  onChange={(e) => setProgramSemesterFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs font-bold border border-slate-200 rounded-xl bg-[#F8FAFC] text-[#233876] focus:outline-none"
-                >
-                  <option value="ALL">All Semesters (1 - 8)</option>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <option key={s} value={s.toString()}>
-                      Semester {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* CSV Export Button */}
-              <button
-                onClick={exportProgramMatrixCSV}
-                disabled={!programMatrixData || programMatrixData.courses.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Export Table 3.1.2 (CSV)
-              </button>
-            </div>
-          </div>
-
-          {/* Program Matrix Table */}
-          {isProgramMatrixLoading ? (
-            <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 shadow-xs">
-              <div className="w-8 h-8 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-sm font-semibold text-slate-500">Calculating program-level articulation rollup...</p>
-            </div>
-          ) : !programMatrixData || programMatrixData.courses.length === 0 ? (
-            <div className="bg-white p-12 text-center rounded-2xl border border-dashed border-slate-300">
-              <Layers className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-slate-800">No Program Courses Found</h3>
-              <p className="text-sm text-slate-500 mt-1 font-medium">
-                No active courses available under this program or semester selection.
-              </p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-center border-collapse">
-                  <thead>
-                    <tr className="bg-[#233876] text-white text-xs font-bold">
-                      <th className="px-3 py-3.5 text-left w-20 sticky left-0 bg-[#233876] z-10 border-r border-[#233876]/30">
-                        Code
-                      </th>
-                      <th className="px-4 py-3.5 text-left w-64 border-r border-[#233876]/30">
-                        Course Name
-                      </th>
-                      <th className="px-2 py-3.5 w-12 border-r border-[#233876]/30">
-                        Sem
-                      </th>
-                      <th className="px-2 py-3.5 w-12 border-r border-[#233876]/30">
-                        Cr
-                      </th>
-                      {programMatrixData.programOutcomes.map((po) => (
-                        <th
-                          key={po.id}
-                          className="px-2 py-3.5 w-12 hover:bg-[#1A2B5C] border-r border-[#233876]/30"
-                          title={`${po.code}: ${po.title}`}
-                        >
-                          <span className="block font-mono font-bold text-slate-100">{po.code}</span>
-                        </th>
-                      ))}
-                      {programMatrixData.programSpecificOutcomes.map((pso) => (
-                        <th
-                          key={pso.id}
-                          className="px-2 py-3.5 w-12 bg-[#121E42] hover:bg-[#121E42] border-r border-[#233876]/30"
-                          title={`${pso.code}: ${pso.title}`}
-                        >
-                          <span className="block font-mono font-bold text-[#F15A24]">{pso.code}</span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    {programMatrixData.courses.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#F1F5F9]/20 transition-colors">
-                        <td className="px-3 py-3 text-left font-mono font-black text-[#233876] sticky left-0 bg-white z-10 border-r border-slate-100">
-                          <button
-                            onClick={() => {
-                              setSelectedCourseId(c.id);
-                              setActiveTab('course-matrix');
-                            }}
-                            className="text-[#233876] hover:underline cursor-pointer"
-                            title="Click to view course articulation matrix"
-                          >
-                            {c.code}
-                          </button>
-                        </td>
-                        <td className="px-4 py-3 text-left font-semibold text-slate-800 border-r border-slate-100 truncate max-w-xs">
-                          {c.name}
-                        </td>
-                        <td className="px-2 py-3 font-semibold text-slate-600 border-r border-slate-100">
-                          {c.semester}
-                        </td>
-                        <td className="px-2 py-3 font-semibold text-slate-600 border-r border-slate-100">
-                          {c.credits.toFixed(1)}
-                        </td>
-
-                        {/* PO Averages for Course */}
-                        {programMatrixData.programOutcomes.map((po) => {
-                          const val = c.poAverages[po.id];
-                          return (
-                            <td key={po.id} className="p-1 border border-slate-100/80">
-                              <span
-                                className={`inline-block px-1.5 py-0.5 rounded text-xs font-mono font-bold ${
-                                  val === null
-                                    ? 'text-slate-300'
-                                    : val >= 2.5
-                                    ? 'text-[#233876] bg-[#F1F5F9] font-black'
-                                    : val >= 1.5
-                                    ? 'text-emerald-900 bg-emerald-50'
-                                    : 'text-amber-900 bg-amber-50'
-                                }`}
-                              >
-                                {val !== null ? val.toFixed(2) : '—'}
-                              </span>
-                            </td>
-                          );
-                        })}
-
-                        {/* PSO Averages for Course */}
-                        {programMatrixData.programSpecificOutcomes.map((pso) => {
-                          const val = c.psoAverages[pso.id];
-                          return (
-                            <td key={pso.id} className="p-1 border border-slate-100/80 bg-[#F1F5F9]/10">
-                              <span
-                                className={`inline-block px-1.5 py-0.5 rounded text-xs font-mono font-bold ${
-                                  val === null
-                                    ? 'text-slate-300'
-                                    : val >= 2.5
-                                    ? 'text-[#233876] bg-[#F1F5F9] font-black'
-                                    : 'text-[#233876] bg-slate-100'
-                                }`}
-                              >
-                                {val !== null ? val.toFixed(2) : '—'}
-                              </span>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-
-                    {/* PROGRAM TOTAL AVERAGE ROW */}
-                    <tr className="bg-[#F8FAFC] font-bold text-slate-900 border-t-2 border-[#233876]/20">
-                      <td
-                        colSpan={4}
-                        className="px-4 py-3.5 text-left sticky left-0 bg-[#F8FAFC] z-10 text-xs font-black uppercase tracking-wider text-[#233876] border-r border-slate-200"
-                      >
-                        Program Level Articulation Average (Table 3.1.2)
-                      </td>
-
-                      {programMatrixData.programOutcomes.map((po) => {
-                        const ppo = programMatrixData.programPoAverages[po.id];
-                        return (
-                          <td key={po.id} className="px-1 py-3 text-center border-r border-slate-200">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
-                                ppo?.avg === null
-                                  ? 'text-slate-400'
-                                  : ppo.avg >= 2.5
-                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/20'
-                                  : 'text-emerald-900 bg-emerald-100'
-                              }`}
-                            >
-                              {ppo?.avg !== null ? ppo.avg.toFixed(2) : '—'}
-                            </span>
-                          </td>
-                        );
-                      })}
-
-                      {programMatrixData.programSpecificOutcomes.map((pso) => {
-                        const ppso = programMatrixData.programPsoAverages[pso.id];
-                        return (
-                          <td key={pso.id} className="px-1 py-3 text-center bg-[#F1F5F9]/20 border-r border-slate-200">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 rounded-lg text-xs font-mono font-black ${
-                                ppso?.avg === null
-                                  ? 'text-slate-400'
-                                  : ppso.avg >= 2.5
-                                  ? 'text-[#233876] bg-[#F1F5F9] border border-[#233876]/30'
-                                  : 'text-[#233876] bg-slate-100'
-                              }`}
-                            >
-                              {ppso?.avg !== null ? ppso.avg.toFixed(2) : '—'}
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: PO & PSO COMPETENCY GUIDE */}
-      {activeTab === 'reference' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black text-[#233876]">
-                National Board of Accreditation (NBA) Graduate Attributes &amp; Outcomes
-              </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Official Program Outcomes (PO1 &ndash; PO12) and Program Specific Outcomes (PSOs) applicable for Lovely Professional University.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/program-outcomes"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F1F5F9] hover:bg-[#d8ece2] text-[#233876] border border-[#233876]/20 font-bold text-xs rounded-xl shadow-xs transition-all"
-              >
-                PO Target Settings
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="/program-specific-outcomes"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#233876] hover:bg-[#1A2B5C] text-white font-bold text-xs rounded-xl shadow-xs transition-all"
-              >
-                Manage PSOs
-                <ArrowRight className="w-3.5 h-3.5 text-[#F15A24]" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {programOutcomes.map((po) => (
-              <div
-                key={po.id}
-                className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:border-[#233876]/30 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
-                      {po.code}
-                    </span>
-                    <span className="text-xs font-semibold font-bold text-slate-400">
-                      Target: {po.targetScore ? po.targetScore.toFixed(1) : '2.0'} / 3.0
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-sm text-[#233876] mb-1.5">{po.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed font-medium">{po.description}</p>
-                </div>
-              </div>
+        {isLoading ? (
+          <div className="p-6 space-y-3 animate-pulse">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="h-14 bg-slate-100 rounded-xl" />
             ))}
           </div>
+        ) : outcomes.length === 0 ? (
+          <div className="py-16 px-6 text-center space-y-3">
+            <BookOpen className="w-9 h-9 text-slate-400 mx-auto" />
+            <div className="text-sm font-black text-slate-900">
+              No Course Outcomes defined for {activeCourse?.code || 'this course'}
+            </div>
+            <div className="text-xs font-medium text-slate-500">
+              Generate CO1–CO5 on the Courses page before mapping POs and PSOs.
+            </div>
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition mt-2"
+            >
+              <span>Go to Courses</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="sticky left-0 z-10 bg-slate-50 px-5 py-3.5 min-w-[230px] border-r border-slate-200">
+                    Course Outcome
+                  </th>
+                  {programOutcomes.map((po) => (
+                    <th
+                      key={po.id}
+                      title={`${po.code}: ${po.title}`}
+                      className="px-2 py-3.5 text-center min-w-[58px] cursor-help"
+                    >
+                      <div className="text-slate-800 font-black">{po.code}</div>
+                    </th>
+                  ))}
+                  {programSpecificOutcomes.map((pso) => (
+                    <th
+                      key={pso.id}
+                      title={`${pso.code}: ${pso.title}`}
+                      className="px-2 py-3.5 text-center min-w-[60px] bg-orange-50/40 cursor-help"
+                    >
+                      <div className="text-[#F15A24] font-black">{pso.code}</div>
+                    </th>
+                  ))}
+                  <th className="px-4 py-3.5 text-right min-w-[84px] border-l border-slate-200">
+                    Row Avg
+                  </th>
+                </tr>
+              </thead>
 
-          {/* PSOs Section */}
-          <div className="mt-8">
-            <h3 className="text-base font-black text-[#233876] mb-3">
-              Program Specific Outcomes (PSOs)
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {programSpecificOutcomes.map((pso) => (
-                <div
-                  key={pso.id}
-                  className="bg-white p-4 rounded-2xl border border-[#233876]/20 shadow-xs bg-linear-to-br from-white to-[#F1F5F9]/30"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#233876] text-[#F15A24]">
-                      {pso.code}
+              <tbody className="divide-y divide-slate-100">
+                {outcomes.map((co) => (
+                  <tr key={co.id} className="hover:bg-slate-50/50 transition">
+                    <td
+                      title={co.description}
+                      className="sticky left-0 z-10 bg-white px-5 py-3.5 border-r border-slate-200"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#233876] text-white text-xs font-black">
+                          {co.code}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">
+                          {formatBloomLevel(co.bloomLevel)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-medium truncate max-w-[200px] mt-1">
+                        {co.description}
+                      </div>
+                    </td>
+
+                    {allTargets.map((target) => {
+                      const level = matrixGrid[co.id]?.[target.id] ?? 0;
+                      const isPso = target.targetType === 'PSO';
+                      return (
+                        <td
+                          key={target.id}
+                          className={`p-1.5 text-center ${isPso ? 'bg-orange-50/20' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleCycleCell(co.id, target.id)}
+                            title={`${co.code} → ${target.code} (${target.title}): Click to cycle`}
+                            className={`w-11 h-10 rounded-xl border text-xs font-black transition cursor-pointer inline-flex items-center justify-center ${getCellStyle(
+                              level
+                            )}`}
+                          >
+                            {level === 0 ? '—' : level}
+                          </button>
+                        </td>
+                      );
+                    })}
+
+                    <td className="px-4 py-3.5 text-right border-l border-slate-200">
+                      <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 text-xs font-black font-mono">
+                        {stats.rowAvgs[co.id]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+
+              <tfoot>
+                <tr className="bg-slate-50/90 border-t-2 border-slate-200">
+                  <td className="sticky left-0 z-10 bg-slate-50 px-5 py-3.5 text-xs font-black text-slate-800 uppercase tracking-wider border-r border-slate-200">
+                    Column Average
+                  </td>
+                  {allTargets.map((target) => {
+                    const avg = stats.colAvgs[target.id];
+                    const isPso = target.targetType === 'PSO';
+                    return (
+                      <td
+                        key={target.id}
+                        className={`px-1.5 py-3.5 text-center ${isPso ? 'bg-orange-50/40' : ''}`}
+                      >
+                        <span
+                          className={`inline-block px-2 py-1 rounded-lg text-[11px] font-black font-mono ${
+                            avg === '—'
+                              ? 'text-slate-400'
+                              : Number(avg) >= 2.5
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : Number(avg) >= 1.5
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-sky-100 text-sky-800'
+                          }`}
+                        >
+                          {avg}
+                        </span>
+                      </td>
+                    );
+                  })}
+                  <td className="px-4 py-3.5 text-right border-l border-slate-200">
+                    <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-[#233876] text-white text-xs font-black font-mono">
+                      {stats.avgStrength}
                     </span>
-                    <span className="text-xs font-semibold font-bold text-slate-500">
-                      Target: {pso.targetScore ? pso.targetScore.toFixed(1) : '2.0'} / 3.0
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-sm text-[#233876] mb-1">{pso.title}</h4>
-                  <p className="text-xs text-slate-600 leading-relaxed font-medium">{pso.description}</p>
-                </div>
-              ))}
-            </div>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
-        </div>
-      )}
-
-      {/* Justification Modal */}
-      {activeJustification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#F1F5F9] text-[#233876] border border-[#233876]/20">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-black text-[#233876] text-base">
-                    NBA Audit Justification: {activeJustification.co.code} &rarr; {activeJustification.targetOutcome.code}
-                  </h3>
-                  <p className="text-xs font-semibold text-slate-500">
-                    Correlation Strength: Level {activeJustification.level} {activeJustification.level === 3 ? '(Substantial)' : activeJustification.level === 2 ? '(Moderate)' : activeJustification.level === 1 ? '(Slight)' : '(None)'}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setActiveJustification(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-xl hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 mt-4">
-              {/* Context Summary */}
-              <div className="bg-[#F8FAFC] p-3.5 rounded-2xl border border-slate-200/80 text-xs space-y-2">
-                <div>
-                  <span className="font-bold text-[#233876]">{activeJustification.co.code} Statement:</span>
-                  <p className="text-slate-600 mt-0.5 italic">{activeJustification.co.description}</p>
-                </div>
-                <div className="pt-2 border-t border-slate-200">
-                  <span className="font-bold text-[#233876]">
-                    {activeJustification.targetOutcome.code} &ndash; {activeJustification.targetOutcome.title}:
-                  </span>
-                  <p className="text-slate-600 mt-0.5">{activeJustification.targetOutcome.description}</p>
-                </div>
-              </div>
-
-              {/* Justification Textarea */}
-              <div>
-                <label className="block text-xs font-bold text-[#233876] mb-1">
-                  Accreditation Rationale / Justification Statement:
-                </label>
-                <textarea
-                  rows={4}
-                  value={activeJustification.text}
-                  onChange={(e) =>
-                    setActiveJustification({
-                      ...activeJustification,
-                      text: e.target.value,
-                    })
-                  }
-                  placeholder="Explain why this CO maps to this outcome with this strength (e.g., Direct hands-on problem solving using dynamic programming algorithms)..."
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233876]/20 resize-none font-medium"
-                />
-              </div>
-
-              {/* Modal Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setActiveJustification(null)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const coId = activeJustification.co.id;
-                    const targetId = activeJustification.targetOutcome.id;
-                    const text = activeJustification.text;
-
-                    if (activeJustification.type === 'PO') {
-                      setCopoGrid((prev) => ({
-                        ...prev,
-                        [coId]: {
-                          ...prev[coId],
-                          [targetId]: {
-                            ...prev[coId][targetId],
-                            justification: text,
-                          },
-                        },
-                      }));
-                    } else {
-                      setCopsoGrid((prev) => ({
-                        ...prev,
-                        [coId]: {
-                          ...prev[coId],
-                          [targetId]: {
-                            ...prev[coId][targetId],
-                            justification: text,
-                          },
-                        },
-                      }));
-                    }
-
-                    setHasUnsavedChanges(true);
-                    setActiveJustification(null);
-                  }}
-                  className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-                >
-                  Save Justification
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Lock Confirmation Modal for HOD & Super Admin */}
-      {showLockModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center">
-                <Lock className="w-5 h-5 text-amber-700" />
-              </div>
-              <div>
-                <h3 className="font-black text-[#233876] text-base">
-                  Formally Approve &amp; Lock Matrix
-                </h3>
-                <p className="text-xs text-slate-500 font-medium">
-                  {activeCourse?.code} &ndash; {activeCourse?.name}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-3 text-xs text-slate-600">
-              <p>
-                Locking this course articulation matrix signifies formal academic approval by the Department/Academic Authority. Once locked:
-              </p>
-              <ul className="list-disc pl-4 space-y-1 font-medium text-slate-700">
-                <li>Faculty cannot modify correlation levels or justification text.</li>
-                <li>All Course Outcomes are marked as controlled records.</li>
-                <li>This matrix is locked for the active semester attainment calculation.</li>
-                <li>An official audit event is logged with your institutional credentials.</li>
-              </ul>
-
-              <div className="mt-3">
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Approval Notes / Rationale (Optional):
-                </label>
-                <input
-                  type="text"
-                  value={lockReason}
-                  onChange={(e) => setLockReason(e.target.value)}
-                  placeholder="e.g. Approved in Department Academic Committee (DAC) Meeting #4"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#233876]/20"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 mt-6 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setShowLockModal(false)}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleToggleLock('LOCK')}
-                disabled={isLocking}
-                className="px-5 py-2 bg-[#233876] hover:bg-[#1A2B5C] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-              >
-                {isLocking ? 'Locking...' : 'Confirm Formal Lock'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -1614,9 +679,8 @@ export default function CoPoMappingPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-24 text-center space-y-3">
-          <div className="w-10 h-10 border-3 border-[#233876] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-xs font-bold text-[#64748B]">Loading Outcome Articulation Matrix...</p>
+        <div className="p-8 text-xs font-bold text-slate-500">
+          Loading CO–PO Articulation Matrix...
         </div>
       }
     >
