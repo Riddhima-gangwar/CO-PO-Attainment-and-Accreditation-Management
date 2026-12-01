@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { 
   FolderTree, 
@@ -47,15 +47,172 @@ import {
   Info
 } from 'lucide-react';
 
-interface SuggestionItem {
-  type: 'STUDENT' | 'FACULTY';
+interface OmnisearchStudentItem {
+  type: 'STUDENT';
   id: string;
-  uid: string;
-  registerNumber?: string;
-  name: string;
-  department: string;
-  departmentCode: string;
-  subtitle: string;
+  rollNumber: string;
+  registrationNo: string;
+  fullName: string;
+  semester: number;
+  section: string;
+  overallMarksPercent: number | null;
+  isAtRisk: boolean;
+}
+
+interface OmnisearchFacultyItem {
+  type: 'FACULTY';
+  id: string;
+  fullName: string;
+  email: string;
+  assignedCourses: Array<{
+    offeringId: string;
+    courseCode: string;
+    courseName: string;
+    section: string;
+    semester: number;
+    attainmentPercent: number | null;
+  }>;
+  marksCompletionPercent: number;
+  avgCoAttainment: number | null;
+  status: 'MET' | 'GAP' | 'PENDING';
+}
+
+interface OmnisearchCourseItem {
+  type: 'COURSE';
+  id: string;
+  code: string;
+  title: string;
+  credits: number;
+  semester: number;
+  mappedCoCount: number;
+  latestScore: number | null;
+  attainmentPercent: number | null;
+  status: 'MET' | 'GAP' | 'PENDING';
+}
+
+interface OmnisearchResults {
+  students: OmnisearchStudentItem[];
+  faculty: OmnisearchFacultyItem[];
+  courses: OmnisearchCourseItem[];
+}
+
+interface RosterCoItem {
+  id: string;
+  code: string;
+  bloomLevel: string;
+  description: string;
+  attainmentPercent: number | null;
+  status: 'MET' | 'GAP' | 'PENDING';
+}
+
+interface RosterOffering {
+  offeringId: string;
+  course: {
+    id: string;
+    code: string;
+    title: string;
+    semester: number;
+    credits: number;
+  };
+  section: string;
+  academicYear: string;
+  faculty: {
+    id: string;
+    fullName: string;
+    email: string;
+  } | null;
+  enrolledCount: number;
+  marksCompletionPercent: number;
+  overallAttainmentPercent: number | null;
+  overallStatus: 'MET' | 'GAP' | 'PENDING';
+  coBreakdown: RosterCoItem[];
+}
+
+interface CoLedgerItem {
+  coId: string;
+  coCode: string;
+  bloomLevel: string;
+  courseCode: string;
+  courseTitle: string;
+  section: string;
+  facultyName: string;
+  directPercent: number | null;
+  indirectPercent: number | null;
+  finalPercent: number | null;
+  attainmentLevel: 'L3' | 'L2' | 'L1' | 'L0' | 'PENDING';
+  status: 'MET' | 'GAP' | 'PENDING';
+  rootCauseTag: string;
+  hasActiveCqi: boolean;
+}
+
+interface CqiDirectiveRecord {
+  id: string;
+  departmentId: string | null;
+  courseId: string | null;
+  courseCode: string;
+  coCode: string | null;
+  section: string;
+  facultyId: string | null;
+  facultyName: string;
+  studentId: string | null;
+  interventionType: string;
+  dueDate: string | null;
+  notes: string;
+  status: 'OPEN' | 'RESOLVED';
+  issuedBy: string;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+}
+
+interface AtRiskApiStudent {
+  studentId: string;
+  rollNumber: string;
+  fullName: string;
+  semester: number;
+  section: string;
+  overallPercent: number;
+  riskLevel: 'CRITICAL' | 'AT_RISK';
+  weakestCourses: Array<{
+    courseId: string;
+    courseCode: string;
+    facultyId: string | null;
+    facultyName: string;
+    percent: number;
+  }>;
+  laggingCos: Array<{
+    courseCode: string;
+    coCode: string;
+    percent: number;
+  }>;
+  hasActiveIntervention: boolean;
+}
+
+interface SarMatrixOutcome {
+  id: string;
+  code: string;
+  type: 'PO' | 'PSO';
+  title: string;
+  target: number;
+  attainedScore: number | null;
+  attainedPercent: number | null;
+  mappedCoursesCount: number;
+  status: 'MET' | 'GAP' | 'PENDING';
+  contributingCourses: Array<{
+    courseCode: string;
+    courseTitle: string;
+    weight: number;
+    scoreOutOf3: number | null;
+  }>;
+}
+
+interface SarMatrixSummary {
+  totalOutcomes: number;
+  metCount: number;
+  gapCount: number;
+  pendingCount: number;
+  targetBenchmark: number;
+  overallAvgScore: number;
 }
 
 interface AtRiskStudent {
@@ -72,29 +229,112 @@ interface AtRiskStudent {
   remedialStatus: 'PENDING_DIRECTIVE' | 'CLINIC_SCHEDULED' | 'MENTOR_ASSIGNED';
 }
 
+interface HodOverviewResponse {
+  success: boolean;
+  viewerRole: string;
+  canSwitchDepartment: boolean;
+  department: {
+    id: string;
+    name: string;
+    code: string;
+    school: string;
+    hodName: string;
+    hodEmail: string | null;
+  };
+  availableDepartments: Array<{
+    id: string;
+    code: string;
+    name: string;
+    hodName: string;
+  }>;
+  kpis: {
+    studentCohort: {
+      totalStudents: number;
+      activeSections: number;
+      activeCourses: number;
+      totalCredits: number;
+    };
+    deptAttainment: {
+      scoreOutOf3: number;
+      percentage: number;
+      benchmarkPercentage: number;
+      benchmarkScore: number;
+      coursesMet: number;
+      totalEvaluatedCourses: number;
+    };
+    sarReadiness: {
+      percentage: number;
+      mappedCourses: number;
+      attainmentCourses: number;
+      readyCourses: number;
+      totalCourses: number;
+      poCount: number;
+      psoCount: number;
+    };
+    cqiAlerts: {
+      totalAlerts: number;
+      laggingCoCount: number;
+      atRiskStudentsCount: number;
+      detail: string;
+    };
+  };
+  isLocked: boolean;
+  lockedAt: string | null;
+  lockedBy: string | null;
+}
+
 export default function HodDashboardPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Omnisearch State
   const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+  const [searchResults, setSearchResults] = useState<OmnisearchResults>({
+    students: [],
+    faculty: [],
+    courses: [],
+  });
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Active Dossier State (null = default department view)
-  const [selectedEntity, setSelectedEntity] = useState<{ type: 'STUDENT' | 'FACULTY'; data: any } | null>(null);
+  const [selectedEntity, setSelectedEntity] = useState<{
+    type: 'STUDENT' | 'FACULTY' | 'COURSE';
+    data: any;
+  } | null>(null);
   const [isLoadingDossier, setIsLoadingDossier] = useState(false);
   const [activeStudentSem, setActiveStudentSem] = useState<number>(3);
   const [studentViewTab, setStudentViewTab] = useState<'courses' | 'pos'>('courses');
   const [expandedCourseCo, setExpandedCourseCo] = useState<string | null>('CS301');
 
-  // Multi-Discipline / Course HOD Perspective State
+  // Live HOD Overview State (from Prisma DB via /api/hod/overview)
+  const [overview, setOverview] = useState<HodOverviewResponse | null>(null);
+  const [isLoadingOverview, setIsLoadingOverview] = useState(true);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
+
+  // Multi-Discipline / Course HOD Perspective State (kept for existing tabs until wired)
   const [selectedDiscipline, setSelectedDiscipline] = useState<'PHY' | 'CSE' | 'MTH' | 'ECE'>('CSE');
   const [hodTab, setHodTab] = useState<'faculties' | 'courses' | 'at_risk' | 'nba_matrix'>('faculties');
   const [expandedClassCo, setExpandedClassCo] = useState<string | null>('CS301-SecA');
 
-  // Interactive Filters
+  // Live Tab 1 Roster State (from Prisma DB via /api/hod/roster)
+  const [rosterItems, setRosterItems] = useState<RosterOffering[]>([]);
+  const [isLoadingRoster, setIsLoadingRoster] = useState(true);
+  const [rosterError, setRosterError] = useState<string | null>(null);
+  const [rosterFilter, setRosterFilter] = useState<'ALL' | 'GAP' | 'PENDING'>('ALL');
+  const [rosterSearch, setRosterSearch] = useState('');
+  const [expandedRosterCoKey, setExpandedRosterCoKey] = useState<string | null>(null);
+
+  // Live Tab 2 CO Ledger State (from Prisma DB via /api/hod/co-ledger)
+  const [coLedgerItems, setCoLedgerItems] = useState<CoLedgerItem[]>([]);
+  const [isLoadingCoLedger, setIsLoadingCoLedger] = useState(true);
+  const [coLedgerError, setCoLedgerError] = useState<string | null>(null);
+  const [coLedgerFilter, setCoLedgerFilter] = useState<'ALL' | 'GAP' | 'MET' | 'PENDING'>('ALL');
+  const [coLedgerCourseFilter, setCoLedgerCourseFilter] = useState<string>('ALL');
+
+  // Interactive Filters (for remaining tabs until wired)
   const [facultyFilter, setFacultyFilter] = useState<'ALL' | 'MET' | 'GAP'>('ALL');
   const [courseFilter, setCourseFilter] = useState<'ALL' | 'MET' | 'GAP'>('ALL');
   const [facultySearch, setFacultySearch] = useState('');
@@ -103,15 +343,45 @@ export default function HodDashboardPage() {
   const [isLockModalOpen, setIsLockModalOpen] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [lockTimestamp, setLockTimestamp] = useState<string | null>(null);
+  const [lockSha256, setLockSha256] = useState<string | null>(null);
+  const [copiedSha256, setCopiedSha256] = useState(false);
   const [isProcessingLock, setIsProcessingLock] = useState(false);
+  const [isExportingSar, setIsExportingSar] = useState(false);
 
   const [isDirectiveModalOpen, setIsDirectiveModalOpen] = useState(false);
-  const [directiveCourse, setDirectiveCourse] = useState('CS303');
-  const [directiveSection, setDirectiveSection] = useState('Section D');
-  const [directiveFaculty, setDirectiveFaculty] = useState('Prof. Vikram Joshi');
-  const [directiveActionType, setDirectiveActionType] = useState('6-Hour Remedial Problem Clinic');
-  const [directiveNotes, setDirectiveNotes] = useState('Focus on 1D/2D thread synchronization and Peterson semaphore algorithms. Mandatory attendance for students with CIA < 60%.');
+  const [directiveCourse, setDirectiveCourse] = useState('CS301');
+  const [directiveCoCode, setDirectiveCoCode] = useState('');
+  const [directiveSection, setDirectiveSection] = useState('Section A');
+  const [directiveFaculty, setDirectiveFaculty] = useState('Prof. David Chen');
+  const [directiveActionType, setDirectiveActionType] = useState('Problem Clinic');
+  const [directiveDueDate, setDirectiveDueDate] = useState('');
+  const [directiveNotes, setDirectiveNotes] = useState('');
   const [isDispatchingDirective, setIsDispatchingDirective] = useState(false);
+
+  // Live CQI Directives Tracker State (from Prisma DB via /api/hod/cqi)
+  const [cqiDirectives, setCqiDirectives] = useState<CqiDirectiveRecord[]>([]);
+  const [cqiOpenCount, setCqiOpenCount] = useState(0);
+  const [cqiResolvedCount, setCqiResolvedCount] = useState(0);
+  const [isLoadingCqi, setIsLoadingCqi] = useState(true);
+  const [isCqiDrawerOpen, setIsCqiDrawerOpen] = useState(false);
+  const [resolvingCqiId, setResolvingCqiId] = useState<string | null>(null);
+
+  // Live Tab 3 At-Risk Students State (from Prisma DB via /api/hod/at-risk)
+  const [atRiskItems, setAtRiskItems] = useState<AtRiskApiStudent[]>([]);
+  const [isLoadingAtRisk, setIsLoadingAtRisk] = useState(true);
+  const [atRiskError, setAtRiskError] = useState<string | null>(null);
+  const [atRiskFilter, setAtRiskFilter] = useState<'ALL' | 'CRITICAL' | 'NEEDS_INTERVENTION'>('ALL');
+  const [atRiskCourseFilter, setAtRiskCourseFilter] = useState<string>('ALL');
+  const [selectedAtRiskIds, setSelectedAtRiskIds] = useState<string[]>([]);
+  const [isSchedulingClinic, setIsSchedulingClinic] = useState(false);
+
+  // Live Tab 4 SAR Criterion 3 Matrix State (from Prisma DB via /api/hod/sar-matrix)
+  const [sarOutcomes, setSarOutcomes] = useState<SarMatrixOutcome[]>([]);
+  const [sarSummary, setSarSummary] = useState<SarMatrixSummary | null>(null);
+  const [isLoadingSar, setIsLoadingSar] = useState(true);
+  const [sarError, setSarError] = useState<string | null>(null);
+  const [sarFilter, setSarFilter] = useState<'ALL' | 'PO' | 'PSO' | 'GAP'>('ALL');
+  const [expandedSarOutcomeId, setExpandedSarOutcomeId] = useState<string | null>(null);
 
   // At-Risk Student State
   const [atRiskStudents, setAtRiskStudents] = useState<AtRiskStudent[]>([
@@ -161,6 +431,172 @@ export default function HodDashboardPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  // Fetch Live Department Context & 4 Vital KPIs from Prisma DB
+  const fetchOverview = useCallback(async (deptId?: string | null) => {
+    setIsLoadingOverview(true);
+    setOverviewError(null);
+    try {
+      const url = deptId
+        ? `/api/hod/overview?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/overview';
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load HOD overview');
+      }
+      setOverview(data);
+      setIsLocked(Boolean(data.isLocked));
+      if (data.lockedAt) {
+        setLockTimestamp(
+          new Date(data.lockedAt).toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        );
+      } else {
+        setLockTimestamp(null);
+      }
+      const deptCode = data.department?.code;
+      if (deptCode === 'CSE' || deptCode === 'PHY' || deptCode === 'MTH' || deptCode === 'ECE') {
+        setSelectedDiscipline(deptCode);
+      }
+    } catch (err: any) {
+      setOverviewError(err?.message || 'Unable to connect to department overview service.');
+    } finally {
+      setIsLoadingOverview(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOverview(selectedDepartmentId);
+  }, [fetchOverview, selectedDepartmentId]);
+
+  // Fetch Live Tab 1 Faculty & Section Roster from Prisma DB
+  const fetchRoster = useCallback(async (deptId?: string | null) => {
+    setIsLoadingRoster(true);
+    setRosterError(null);
+    try {
+      const url = deptId
+        ? `/api/hod/roster?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/roster';
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load faculty roster');
+      }
+      setRosterItems(data.roster || []);
+    } catch (err: any) {
+      setRosterError(err?.message || 'Unable to load teaching roster.');
+    } finally {
+      setIsLoadingRoster(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRoster(selectedDepartmentId);
+  }, [fetchRoster, selectedDepartmentId]);
+
+  // Fetch Live Tab 2 CO Attainment & CQI Ledger from Prisma DB
+  const fetchCoLedger = useCallback(async (deptId?: string | null) => {
+    setIsLoadingCoLedger(true);
+    setCoLedgerError(null);
+    try {
+      const url = deptId
+        ? `/api/hod/co-ledger?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/co-ledger';
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load CO ledger');
+      }
+      setCoLedgerItems(data.ledger || []);
+    } catch (err: any) {
+      setCoLedgerError(err?.message || 'Unable to load CO attainment ledger.');
+    } finally {
+      setIsLoadingCoLedger(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCoLedger(selectedDepartmentId);
+  }, [fetchCoLedger, selectedDepartmentId]);
+
+  // Fetch Live CQI Directives from Prisma DB
+  const fetchCqiDirectives = useCallback(async (deptId?: string | null) => {
+    setIsLoadingCqi(true);
+    try {
+      const url = deptId
+        ? `/api/hod/cqi?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/cqi';
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setCqiDirectives(data.directives || []);
+        setCqiOpenCount(data.openCount ?? 0);
+        setCqiResolvedCount(data.resolvedCount ?? 0);
+      }
+    } catch (err) {
+      console.error('Failed to load CQI directives:', err);
+    } finally {
+      setIsLoadingCqi(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCqiDirectives(selectedDepartmentId);
+  }, [fetchCqiDirectives, selectedDepartmentId]);
+
+  // Fetch Live Tab 3 At-Risk Students from Prisma DB
+  const fetchAtRisk = useCallback(async (deptId?: string | null) => {
+    setIsLoadingAtRisk(true);
+    setAtRiskError(null);
+    try {
+      const url = deptId
+        ? `/api/hod/at-risk?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/at-risk';
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load at-risk students');
+      }
+      setAtRiskItems(data.students || []);
+    } catch (err: any) {
+      setAtRiskError(err?.message || 'Unable to load at-risk cohort.');
+    } finally {
+      setIsLoadingAtRisk(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAtRisk(selectedDepartmentId);
+  }, [fetchAtRisk, selectedDepartmentId]);
+
+  // Fetch Live Tab 4 NBA SAR Criterion 3 Matrix from Prisma DB
+  const fetchSarMatrix = useCallback(async (deptId?: string | null) => {
+    setIsLoadingSar(true);
+    setSarError(null);
+    try {
+      const url = deptId
+        ? `/api/hod/sar-matrix?departmentId=${encodeURIComponent(deptId)}`
+        : '/api/hod/sar-matrix';
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to load SAR compliance matrix');
+      }
+      setSarOutcomes(data.outcomes || []);
+      setSarSummary(data.summary || null);
+    } catch (err: any) {
+      setSarError(err?.message || 'Unable to load SAR matrix.');
+    } finally {
+      setIsLoadingSar(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSarMatrix(selectedDepartmentId);
+  }, [fetchSarMatrix, selectedDepartmentId]);
+
   // Click outside to dismiss suggestions dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -172,10 +608,29 @@ export default function HodDashboardPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Debounced search suggestions
+  // Keyboard shortcut: '/' focuses HOD Omnisearch without conflicting with global Ctrl+K
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (!isTyping && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Debounced grouped search across Students, Faculty, and Courses
   useEffect(() => {
     if (!searchQuery.trim() || searchQuery.length < 2) {
-      setSuggestions([]);
+      setSearchResults({ students: [], faculty: [], courses: [] });
       setShowDropdown(false);
       return;
     }
@@ -183,28 +638,45 @@ export default function HodDashboardPage() {
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const res = await fetch(`/api/hod/omnisearch?q=${encodeURIComponent(searchQuery.trim())}`);
+        const deptParam = selectedDepartmentId
+          ? `&departmentId=${encodeURIComponent(selectedDepartmentId)}`
+          : '';
+        const res = await fetch(
+          `/api/hod/omnisearch?q=${encodeURIComponent(searchQuery.trim())}${deptParam}`
+        );
         if (res.ok) {
           const data = await res.json();
-          setSuggestions(data.suggestions || []);
+          setSearchResults({
+            students: data.students || [],
+            faculty: data.faculty || [],
+            courses: data.courses || [],
+          });
           setShowDropdown(true);
         }
       } catch (err) {
-        console.error('Failed to fetch suggestions:', err);
+        console.error('Failed to fetch omnisearch results:', err);
       } finally {
         setIsSearching(false);
       }
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, selectedDepartmentId]);
 
-  // Load Full Dossier for selected entity
-  const handleSelectEntity = async (type: 'STUDENT' | 'FACULTY', id: string) => {
+  // Load Full 360° Dossier for selected entity (Student, Faculty, or Course)
+  const handleSelectEntity = async (
+    type: 'STUDENT' | 'FACULTY' | 'COURSE',
+    id: string
+  ) => {
     setShowDropdown(false);
     setIsLoadingDossier(true);
     try {
-      const res = await fetch(`/api/hod/omnisearch?entityType=${type}&id=${id}`);
+      const deptParam = selectedDepartmentId
+        ? `&departmentId=${encodeURIComponent(selectedDepartmentId)}`
+        : '';
+      const res = await fetch(
+        `/api/hod/omnisearch?entityType=${type}&id=${encodeURIComponent(id)}${deptParam}`
+      );
       if (res.ok) {
         const data = await res.json();
         setSelectedEntity({ type, data });
@@ -213,11 +685,38 @@ export default function HodDashboardPage() {
           setActiveStudentSem(maxSem);
         }
       } else {
-        showToast('Failed to load dossier');
+        const err = await res.json().catch(() => ({}));
+        showToast(err?.error || 'Failed to load dossier');
       }
     } catch (err) {
       console.error('Failed to load dossier:', err);
       showToast('Error loading dossier');
+    } finally {
+      setIsLoadingDossier(false);
+    }
+  };
+
+  // Quick lookup helper for Faculty chip by name
+  const handleQuickFacultyLookup = async (nameQuery: string) => {
+    setIsLoadingDossier(true);
+    try {
+      const deptParam = selectedDepartmentId
+        ? `&departmentId=${encodeURIComponent(selectedDepartmentId)}`
+        : '';
+      const res = await fetch(
+        `/api/hod/omnisearch?q=${encodeURIComponent(nameQuery)}${deptParam}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const firstFaculty = data.faculty?.[0];
+        if (firstFaculty) {
+          await handleSelectEntity('FACULTY', firstFaculty.id);
+          return;
+        }
+      }
+      showToast('No matching faculty found in department');
+    } catch {
+      showToast('Error looking up faculty');
     } finally {
       setIsLoadingDossier(false);
     }
@@ -232,90 +731,178 @@ export default function HodDashboardPage() {
     setSearchQuery('');
   };
 
-  // Execute snapshot lock
-  const handleConfirmLock = () => {
+  // Execute SHA-256 cryptographic snapshot lock via POST /api/hod/lock
+  const handleConfirmLock = async () => {
     setIsProcessingLock(true);
-    setTimeout(() => {
-      setIsProcessingLock(false);
+    try {
+      const res = await fetch('/api/hod/lock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          departmentId: selectedDepartmentId || overview?.department.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to lock department attainment');
+      }
       setIsLocked(true);
-      const now = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-      setLockTimestamp(now);
-      setIsLockModalOpen(false);
-      showToast(`Department Attainment Snapshot for AY 2026-27 (Spring) LOCKED successfully on ${now}.`);
-    }, 1000);
+      setLockSha256(data.sha256Hash || null);
+      if (data.lockedAt) {
+        setLockTimestamp(
+          new Date(data.lockedAt).toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        );
+      }
+      showToast('Department Attainment sealed with SHA-256 cryptographic hash.');
+      await fetchOverview(selectedDepartmentId);
+    } catch (err: any) {
+      showToast(err?.message || 'Error locking department attainment');
+    } finally {
+      setIsProcessingLock(false);
+    }
   };
 
-  // Dispatch CQI Remediation Directive
-  const handleDispatchDirective = () => {
+  const handleCopySha256 = async () => {
+    if (!lockSha256) return;
+    try {
+      await navigator.clipboard.writeText(lockSha256);
+      setCopiedSha256(true);
+      showToast('SHA-256 hash copied to clipboard.');
+      setTimeout(() => setCopiedSha256(false), 2000);
+    } catch {
+      showToast('Unable to copy hash.');
+    }
+  };
+
+  // Dispatch CQI Remediation Directive (Persists to Prisma DB via POST /api/hod/cqi)
+  const handleDispatchDirective = async () => {
+    if (!directiveCourse.trim()) {
+      showToast('Please select a target course.');
+      return;
+    }
     setIsDispatchingDirective(true);
-    setTimeout(() => {
-      setIsDispatchingDirective(false);
+    try {
+      const matchedRoster = rosterItems.find(
+        (r) => r.course.code === directiveCourse
+      );
+      const res = await fetch('/api/hod/cqi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          departmentId: selectedDepartmentId || overview?.department.id,
+          courseId: matchedRoster?.course.id || null,
+          courseCode: directiveCourse,
+          coCode: directiveCoCode || null,
+          section: directiveSection || 'All Sections',
+          facultyId: matchedRoster?.faculty?.id || null,
+          facultyName: directiveFaculty || 'Course Faculty',
+          interventionType: directiveActionType,
+          dueDate: directiveDueDate || null,
+          notes: directiveNotes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to issue CQI directive');
+      }
       setIsDirectiveModalOpen(false);
-      // Update at-risk student statuses
-      setAtRiskStudents(prev => prev.map(s => ({ ...s, remedialStatus: 'CLINIC_SCHEDULED' })));
-      showToast(`CQI Directive dispatched to ${directiveFaculty} (${directiveCourse} - ${directiveSection}). Scheduled: ${directiveActionType}.`);
-    }, 800);
+      setDirectiveNotes('');
+      setDirectiveCoCode('');
+      showToast(
+        `CQI Directive (${directiveActionType}) issued for ${directiveCourse}${directiveCoCode ? ` • ${directiveCoCode}` : ''}.`
+      );
+      await Promise.all([
+        fetchCqiDirectives(selectedDepartmentId),
+        fetchOverview(selectedDepartmentId),
+        fetchCoLedger(selectedDepartmentId),
+      ]);
+    } catch (err: any) {
+      showToast(err?.message || 'Error dispatching CQI directive');
+    } finally {
+      setIsDispatchingDirective(false);
+    }
+  };
+
+  // Resolve CQI Directive (Persists via PATCH /api/hod/cqi)
+  const handleResolveDirective = async (id: string) => {
+    setResolvingCqiId(id);
+    try {
+      const res = await fetch('/api/hod/cqi', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          departmentId: selectedDepartmentId || overview?.department.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to resolve directive');
+      }
+      showToast('CQI Directive marked as RESOLVED.');
+      await Promise.all([
+        fetchCqiDirectives(selectedDepartmentId),
+        fetchOverview(selectedDepartmentId),
+        fetchCoLedger(selectedDepartmentId),
+      ]);
+    } catch (err: any) {
+      showToast(err?.message || 'Error resolving directive');
+    } finally {
+      setResolvingCqiId(null);
+    }
   };
 
   // Open Directive modal prefilled for a course/faculty
-  const handleOpenDirectiveFor = (courseCode: string, section: string, facultyName: string) => {
+  const handleOpenDirectiveFor = (
+    courseCode: string,
+    section: string,
+    facultyName: string,
+    coCode = ''
+  ) => {
     setDirectiveCourse(courseCode);
     setDirectiveSection(section);
     setDirectiveFaculty(facultyName);
+    setDirectiveCoCode(coCode);
     setIsDirectiveModalOpen(true);
   };
 
-  // Export NBA SAR Criterion 3 Report as CSV
-  const handleExportSarDossier = () => {
-    const dept = departmentRegistry[selectedDiscipline];
-    const headers = [
-      'Course Code',
-      'Course Name',
-      'Faculty In-Charge',
-      'Credits',
-      'Direct Attainment (80%)',
-      'Indirect Survey (20%)',
-      'Final Attainment %',
-      'NBA Benchmark %',
-      'Status',
-      'CQI Remedial Improvement Action'
-    ];
+  // Export Official NBA SAR Criterion 3 CSV via GET /api/hod/export-sar
+  const handleExportSarDossier = async () => {
+    setIsExportingSar(true);
+    try {
+      const deptParam = selectedDepartmentId
+        ? `?departmentId=${encodeURIComponent(selectedDepartmentId)}`
+        : '';
+      const res = await fetch(`/api/hod/export-sar${deptParam}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || 'Failed to export SAR dossier');
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match = disposition.match(/filename="([^"]+)"/);
+      const fileName =
+        match?.[1] ||
+        `NBA_SAR_Criterion3_${overview?.department.code || 'DEPT'}_${new Date().toISOString().slice(0, 10)}.csv`;
 
-    const rows = dept.courses.map(c => [
-      `"${c.code}"`,
-      `"${c.name}"`,
-      `"${c.faculty}"`,
-      c.credits,
-      `${c.direct}%`,
-      `${c.indirect}%`,
-      `${c.final}%`,
-      `${c.target}%`,
-      c.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP DETECTED',
-      `"${c.cqi}"`
-    ]);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
 
-    const csvContent = [
-      `"LOVELY PROFESSIONAL UNIVERSITY - OUTCOME360 OBE & NBA TIER-I ACCREDITATION"`,
-      `"CRITERION 3: COURSE OUTCOMES AND PROGRAM OUTCOMES - DEPARTMENT SUMMARY"`,
-      `"Department: ${dept.name} (${dept.school})"`,
-      `"HOD: ${dept.hodName} | Academic Year: 2026-27 (Spring)"`,
-      `"Generated: ${new Date().toLocaleString()}"`,
-      '',
-      headers.join(','),
-      ...rows.map(r => r.join(','))
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `NBA_SAR_Criterion_3_${dept.code}_2026.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    showToast(`NBA SAR Criterion 3 Dossier for ${dept.code} downloaded successfully.`);
+      showToast(`Official SAR Dossier (${fileName}) downloaded.`);
+    } catch (err: any) {
+      showToast(err?.message || 'Error exporting SAR dossier');
+    } finally {
+      setIsExportingSar(false);
+    }
   };
 
   // Multi-Department Intelligence Registry & HOD Perspective Ground Truth
@@ -759,6 +1346,118 @@ export default function HodDashboardPage() {
   const activeDept = departmentRegistry[selectedDiscipline];
   const courseAttainmentList = activeDept.courses;
 
+  // Filtered Tab 1 Roster (Live Prisma Offerings)
+  const filteredRoster = useMemo(() => {
+    const query = rosterSearch.trim().toLowerCase();
+    return rosterItems.filter((item) => {
+      const matchesFilter =
+        rosterFilter === 'ALL'
+          ? true
+          : rosterFilter === 'GAP'
+            ? item.overallStatus === 'GAP'
+            : item.marksCompletionPercent < 100 || item.overallStatus === 'PENDING';
+      const matchesSearch =
+        !query ||
+        item.course.code.toLowerCase().includes(query) ||
+        item.course.title.toLowerCase().includes(query) ||
+        item.section.toLowerCase().includes(query) ||
+        (item.faculty?.fullName.toLowerCase().includes(query) ?? false);
+      return matchesFilter && matchesSearch;
+    });
+  }, [rosterItems, rosterFilter, rosterSearch]);
+
+  // Filtered Tab 2 CO Ledger (Live Prisma COs)
+  const coLedgerCourses = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of coLedgerItems) {
+      if (!map.has(item.courseCode)) {
+        map.set(item.courseCode, item.courseTitle);
+      }
+    }
+    return Array.from(map.entries()).map(([code, title]) => ({ code, title }));
+  }, [coLedgerItems]);
+
+  const filteredCoLedger = useMemo(() => {
+    return coLedgerItems.filter((item) => {
+      const matchesStatus =
+        coLedgerFilter === 'ALL' ? true : item.status === coLedgerFilter;
+      const matchesCourse =
+        coLedgerCourseFilter === 'ALL' ? true : item.courseCode === coLedgerCourseFilter;
+      return matchesStatus && matchesCourse;
+    });
+  }, [coLedgerItems, coLedgerFilter, coLedgerCourseFilter]);
+
+  // Filtered Tab 3 At-Risk Students
+  const filteredAtRisk = useMemo(() => {
+    return atRiskItems.filter((s) => {
+      const matchesRisk =
+        atRiskFilter === 'ALL'
+          ? true
+          : atRiskFilter === 'CRITICAL'
+            ? s.riskLevel === 'CRITICAL'
+            : !s.hasActiveIntervention;
+      const matchesCourse =
+        atRiskCourseFilter === 'ALL'
+          ? true
+          : s.weakestCourses.some((c) => c.courseCode === atRiskCourseFilter) ||
+            s.laggingCos.some((c) => c.courseCode === atRiskCourseFilter);
+      return matchesRisk && matchesCourse;
+    });
+  }, [atRiskItems, atRiskFilter, atRiskCourseFilter]);
+
+  // Filtered Tab 4 SAR Matrix Outcomes
+  const filteredSarOutcomes = useMemo(() => {
+    return sarOutcomes.filter((o) => {
+      if (sarFilter === 'ALL') return true;
+      if (sarFilter === 'PO') return o.type === 'PO';
+      if (sarFilter === 'PSO') return o.type === 'PSO';
+      return o.status === 'GAP';
+    });
+  }, [sarOutcomes, sarFilter]);
+
+  // Bulk Schedule Mass Problem Clinic via POST /api/hod/cqi
+  const handleScheduleMassClinic = async () => {
+    const targets = atRiskItems.filter((s) => selectedAtRiskIds.includes(s.studentId));
+    if (targets.length === 0) return;
+    setIsSchedulingClinic(true);
+    try {
+      await Promise.all(
+        targets.map((stu) => {
+          const weakCourse = stu.weakestCourses[0];
+          const weakCo = stu.laggingCos[0];
+          return fetch('/api/hod/cqi', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              departmentId: selectedDepartmentId || overview?.department.id,
+              courseId: weakCourse?.courseId || null,
+              courseCode: weakCourse?.courseCode || weakCo?.courseCode || 'CS301',
+              coCode: weakCo?.coCode || null,
+              section: stu.section !== '—' ? `Section ${stu.section}` : 'All Sections',
+              facultyId: weakCourse?.facultyId || null,
+              facultyName: weakCourse?.facultyName || 'Course Faculty',
+              studentId: stu.studentId,
+              interventionType: 'Problem Clinic',
+              notes: `Mass Problem Clinic scheduled for ${stu.fullName} (${stu.rollNumber}, ${stu.overallPercent}%).`,
+            }),
+          });
+        })
+      );
+      setSelectedAtRiskIds([]);
+      showToast(`Problem Clinic scheduled for ${targets.length} student(s).`);
+      await Promise.all([
+        fetchAtRisk(selectedDepartmentId),
+        fetchCqiDirectives(selectedDepartmentId),
+        fetchOverview(selectedDepartmentId),
+        fetchCoLedger(selectedDepartmentId),
+      ]);
+    } catch {
+      showToast('Failed to schedule mass problem clinic.');
+    } finally {
+      setIsSchedulingClinic(false);
+    }
+  };
+
   // Filtered Faculties
   const filteredFaculties = useMemo(() => {
     return activeDept.faculties.filter(fac => {
@@ -799,59 +1498,104 @@ export default function HodDashboardPage() {
       {/* ============================================================ */}
       {/* 1. HOD DEPARTMENT COMMAND BAR & INSTITUTIONAL CONTROLS       */}
       {/* ============================================================ */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#233876]/10 text-[#233876] text-xs font-extrabold border border-[#233876]/20">
-              <FolderTree className="w-3.5 h-3.5 text-[#233876]" />
-              <span>{activeDept.name} • {activeDept.school}</span>
+      {overviewError && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-rose-900">
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            <div>
+              <div className="text-sm font-black">Unable to load Department Overview</div>
+              <div className="text-xs font-medium text-rose-700">{overviewError}</div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>HOD: {activeDept.hodName} ({activeDept.hodEmpId})</span>
-            </span>
-            {isLocked && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-300 shadow-2xs">
-                <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                <span>NBA Snapshot Locked ({lockTimestamp})</span>
+          </div>
+          <button
+            onClick={() => fetchOverview(selectedDepartmentId)}
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer flex items-center gap-2 shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {isLoadingOverview && !overview ? (
+          <div className="flex-1 space-y-3 animate-pulse">
+            <div className="flex items-center gap-2">
+              <div className="h-6 w-56 bg-slate-200 rounded-full" />
+              <div className="h-6 w-48 bg-slate-100 rounded-full" />
+            </div>
+            <div className="h-8 w-3/4 bg-slate-200 rounded-xl" />
+            <div className="h-4 w-2/3 bg-slate-100 rounded-lg" />
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#233876]/10 text-[#233876] text-xs font-extrabold border border-[#233876]/20">
+                <FolderTree className="w-3.5 h-3.5 text-[#233876]" />
+                <span>
+                  {overview?.department.school || 'Outcome360'} ({overview?.department.code || 'DEPT'})
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>HOD: {overview?.department.hodName || 'Department Head'}</span>
               </span>
+              {!overview?.canSwitchDepartment && overview?.department.code && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                  <Lock className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Scoped to {overview.department.code}</span>
+                </span>
+              )}
+              {isLocked && (
+                <button
+                  type="button"
+                  onClick={lockSha256 ? handleCopySha256 : () => setIsLockModalOpen(true)}
+                  title={lockSha256 ? `Click to copy full SHA-256: ${lockSha256}` : 'View Lock Certificate'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black border border-emerald-300 shadow-2xs cursor-pointer hover:bg-emerald-200 transition"
+                >
+                  <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>
+                    {lockSha256
+                      ? `Sealed • SHA-256: ${lockSha256.slice(0, 6)}...${lockSha256.slice(-4)}`
+                      : `SHA-256 Sealed${lockTimestamp ? ` (${lockTimestamp})` : ''}`}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              {overview?.department.name || 'Department'} • Academic &amp; Outcome Oversight
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+              Head of Department portal for {overview?.department.school || 'Outcome360'}. Review assigned faculty teaching schedules, multi-section Course Outcome (CO) attainment, NBA SAR Criterion 3 readiness, and CQI remediation alerts.
+            </p>
+
+            {/* Department Switcher — visible ONLY to ADMIN roles */}
+            {overview?.canSwitchDepartment && overview.availableDepartments.length > 0 && (
+              <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                <label htmlFor="hod-dept-switcher" className="text-xs font-black uppercase text-slate-600">
+                  Switch Department (Admin):
+                </label>
+                <select
+                  id="hod-dept-switcher"
+                  value={overview.department.id}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setSelectedDepartmentId(nextId);
+                    setSelectedEntity(null);
+                  }}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-900 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#233876]/20 cursor-pointer"
+                >
+                  {overview.availableDepartments.map((dept) => (
+                    <option key={dept.id} value={dept.id}>
+                      {dept.code} — {dept.name} ({dept.hodName})
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
           </div>
-
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {activeDept.name} • Academic &amp; Outcome Oversight
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
-            Head of Department portal for Lovely Professional University. Review assigned faculty teaching schedules, multi-section student Course Outcome (CO) attainment counts, continuous internal evaluation rubrics, and automated CQI remediation alerts.
-          </p>
-
-          {/* Quick Department / Discipline Switcher */}
-          <div className="pt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-black uppercase text-slate-400 mr-1">Switch Department:</span>
-            {[
-              { code: 'CSE', label: '💻 School of CSE (Dr. Sarah Jenkins)', active: selectedDiscipline === 'CSE' },
-              { code: 'PHY', label: '⚛️ Dept. of Physics (Dr. Rajeshwar Sharma)', active: selectedDiscipline === 'PHY' },
-              { code: 'MTH', label: '📐 Dept. of Mathematics (Dr. A. Ramanujan)', active: selectedDiscipline === 'MTH' },
-              { code: 'ECE', label: '⚡ Dept. of ECE (Dr. Vikram Malhotra)', active: selectedDiscipline === 'ECE' },
-            ].map((dept) => (
-              <button
-                key={dept.code}
-                onClick={() => {
-                  setSelectedDiscipline(dept.code as any);
-                  setSelectedEntity(null);
-                  showToast(`Switched active HOD perspective to ${dept.label.split('(')[0].trim()}`);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
-                  dept.active
-                    ? 'bg-[#233876] text-white border-[#233876] shadow-xs'
-                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                }`}
-              >
-                {dept.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
 
         {/* 4 Essential HOD Action Buttons */}
         <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 min-w-[210px] shrink-0">
@@ -878,28 +1622,147 @@ export default function HodDashboardPage() {
             <span>Issue CQI Directive</span>
           </button>
 
+          {/* Action 2b: Active CQI Directives Tracker Toggle */}
+          <button
+            onClick={() => setIsCqiDrawerOpen((prev) => !prev)}
+            className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition shadow-2xs cursor-pointer ${
+              isCqiDrawerOpen
+                ? 'bg-[#233876] text-white border-[#233876]'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+            }`}
+          >
+            <Clock className={`w-3.5 h-3.5 ${isCqiDrawerOpen ? 'text-white' : 'text-[#233876]'}`} />
+            <span>Active CQI Directives ({cqiOpenCount})</span>
+          </button>
+
           {/* Action 3: Export SAR Criterion 3 Report */}
           <button
             onClick={handleExportSarDossier}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer"
+            disabled={isExportingSar}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer disabled:opacity-60"
           >
-            <Download className="w-3.5 h-3.5 text-[#233876]" />
-            <span>Export SAR Dossier (CSV)</span>
+            {isExportingSar ? (
+              <RefreshCw className="w-3.5 h-3.5 text-[#233876] animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-[#233876]" />
+            )}
+            <span>{isExportingSar ? 'Exporting SAR...' : 'Export SAR Dossier (CSV)'}</span>
           </button>
 
           {/* Action 4: Audit CO-PO Matrices Link */}
           <Link
             href="/co-po-mapping"
-            className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition"
+            className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition"
           >
-            <PieChart className="w-3.5 h-3.5 text-slate-400" />
+            <PieChart className="w-3.5 h-3.5 text-slate-500" />
             <span>Open Articulation Matrix</span>
           </Link>
         </div>
       </div>
 
       {/* ============================================================ */}
-      {/* 2. UNIVERSAL SMART OMNISEARCH BAR (360° DOSSIER SEARCH)      */}
+      {/* 1B. LIVE CQI DIRECTIVES TRACKER DRAWER (OPEN vs RESOLVED)    */}
+      {/* ============================================================ */}
+      {isCqiDrawerOpen && (
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden animate-in fade-in duration-150">
+          <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-sm font-black text-slate-900">Department CQI Directives</span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">
+                {cqiOpenCount} OPEN
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                {cqiResolvedCount} RESOLVED
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsDirectiveModalOpen(true)}
+                className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>New Directive</span>
+              </button>
+              <button
+                onClick={() => setIsCqiDrawerOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 cursor-pointer"
+                aria-label="Close CQI tracker"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {isLoadingCqi ? (
+            <div className="p-5 space-y-2 animate-pulse">
+              <div className="h-12 bg-slate-100 rounded-xl" />
+              <div className="h-12 bg-slate-100 rounded-xl" />
+            </div>
+          ) : cqiDirectives.length === 0 ? (
+            <div className="p-8 text-center text-xs font-semibold text-slate-500">
+              No CQI directives issued yet for this department.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 max-h-[340px] overflow-y-auto">
+              {cqiDirectives.map((dir) => (
+                <div
+                  key={dir.id}
+                  className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-xs font-black border ${
+                          dir.status === 'OPEN'
+                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        }`}
+                      >
+                        {dir.status}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#233876] text-white text-xs font-black">
+                        {dir.courseCode}{dir.coCode ? ` • ${dir.coCode}` : ''}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-orange-50 text-[#F15A24] border border-orange-200 text-xs font-bold">
+                        {dir.interventionType}
+                      </span>
+                      <span className="text-xs font-bold text-slate-800">
+                        {dir.facultyName}
+                      </span>
+                      {dir.dueDate && (
+                        <span className="text-xs font-semibold text-slate-500">
+                          • Due: {dir.dueDate}
+                        </span>
+                      )}
+                    </div>
+                    {dir.notes && (
+                      <div className="text-xs text-slate-600 font-medium">{dir.notes}</div>
+                    )}
+                  </div>
+
+                  <div className="shrink-0 flex items-center gap-2">
+                    {dir.status === 'OPEN' ? (
+                      <button
+                        type="button"
+                        disabled={resolvingCqiId === dir.id}
+                        onClick={() => handleResolveDirective(dir.id)}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{resolvingCqiId === dir.id ? 'Resolving...' : 'Mark Resolved'}</span>
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-emerald-700">
+                        Resolved{dir.resolvedBy ? ` by ${dir.resolvedBy}` : ''}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {/* ============================================================ */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -912,8 +1775,8 @@ export default function HodDashboardPage() {
               Instant 360° Dossier Search
             </h2>
           </div>
-          <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-            Auto-detects Student UIDs &amp; Faculty Profiles in real time
+          <span className="text-xs text-slate-600 font-medium hidden sm:inline">
+            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold text-slate-800">/</kbd> to search Students, Faculty &amp; Courses in {overview?.department.code || 'your department'}
           </span>
         </div>
 
@@ -922,12 +1785,19 @@ export default function HodDashboardPage() {
           <div className="relative flex items-center">
             <Search className="w-4 h-4 absolute left-4 text-slate-400 pointer-events-none" />
             <input
+              ref={searchInputRef}
               type="text"
-              placeholder="Search Student UID (e.g. 22CSE001), Faculty (e.g. Prof. David Chen), or Name..."
+              placeholder="Search Student UID (e.g. 22CSE001), Faculty (e.g. Prof. David Chen), or Course (e.g. CS301)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => {
-                if (suggestions.length > 0) setShowDropdown(true);
+                if (
+                  searchResults.students.length > 0 ||
+                  searchResults.faculty.length > 0 ||
+                  searchResults.courses.length > 0
+                ) {
+                  setShowDropdown(true);
+                }
               }}
               className="w-full pl-11 pr-24 py-3 bg-slate-50/70 text-slate-900 placeholder-slate-400 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F15A24]/20 focus:border-[#F15A24] transition"
             />
@@ -937,94 +1807,205 @@ export default function HodDashboardPage() {
               <button
                 onClick={() => {
                   setSearchQuery('');
-                  setSuggestions([]);
+                  setSearchResults({ students: [], faculty: [], courses: [] });
                   setShowDropdown(false);
                 }}
                 className="absolute right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
               </button>
-            ) : null}
+            ) : (
+              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-xs font-mono font-bold text-slate-500 bg-white border border-slate-200 rounded-md absolute right-4 pointer-events-none">
+                /
+              </kbd>
+            )}
           </div>
 
-          {/* Typeahead Suggestions Dropdown */}
-          {showDropdown && suggestions.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 text-slate-900 divide-y divide-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
-              <div className="p-2.5 bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
-                <span>Matching Institutional Records</span>
-                <span>Select to open 360° Dossier</span>
-              </div>
-              {suggestions.map((item) => (
-                <button
-                  key={`${item.type}-${item.id}`}
-                  onClick={() => handleSelectEntity(item.type, item.id)}
-                  className="w-full px-4 py-3 text-left hover:bg-slate-50 flex items-center justify-between transition cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-xl text-white ${
-                      item.type === 'STUDENT' ? 'bg-[#233876]' : 'bg-[#F15A24]'
-                    }`}>
-                      {item.type === 'STUDENT' ? (
-                        <GraduationCap className="w-4 h-4" />
-                      ) : (
-                        <UserCheck className="w-4 h-4" />
-                      )}
+          {/* Grouped Typeahead Suggestions Dropdown */}
+          {showDropdown &&
+            (searchResults.students.length > 0 ||
+              searchResults.faculty.length > 0 ||
+              searchResults.courses.length > 0) && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 text-slate-900 max-h-[420px] overflow-y-auto divide-y divide-slate-100 animate-in fade-in slide-in-from-top-1 duration-150">
+                {/* Students Group */}
+                {searchResults.students.length > 0 && (
+                  <div>
+                    <div className="px-4 py-2 bg-slate-50 text-xs font-black text-[#233876] uppercase tracking-wider flex items-center justify-between">
+                      <span>Students ({searchResults.students.length})</span>
+                      <span className="text-slate-500 font-semibold normal-case">Click to open Student 360°</span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-xs text-slate-900 group-hover:text-[#F15A24] transition">
-                          {item.name}
-                        </span>
-                        <span className={`text-xs font-black px-2 py-0.5 rounded-md ${
-                          item.type === 'STUDENT'
-                            ? 'bg-blue-50 text-[#233876] border border-blue-200'
-                            : 'bg-orange-50 text-[#F15A24] border border-orange-200'
-                        }`}>
-                          {item.type === 'STUDENT' ? 'STUDENT' : 'FACULTY'}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-slate-500 font-medium">
-                        UID: <span className="font-bold text-slate-700">{item.uid}</span> • {item.subtitle}
-                      </div>
+                    <div className="divide-y divide-slate-100">
+                      {searchResults.students.map((item) => (
+                        <button
+                          key={`student-${item.id}`}
+                          onClick={() => handleSelectEntity('STUDENT', item.id)}
+                          className="w-full px-4 py-3 text-left hover:bg-slate-50 flex items-center justify-between transition cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-[#233876] text-white shrink-0">
+                              <GraduationCap className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-[#F15A24] transition">
+                                  {item.fullName}
+                                </span>
+                                <span
+                                  className={`text-xs font-black px-2 py-0.5 rounded-md border ${
+                                    item.isAtRisk
+                                      ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  }`}
+                                >
+                                  {item.isAtRisk ? 'AT-RISK' : 'ON-TRACK'}
+                                </span>
+                              </div>
+                              <div className="text-xs font-medium text-slate-600">
+                                UID: <span className="font-bold text-slate-800">{item.rollNumber}</span> • Sem {item.semester} • Sec {item.section}
+                                {item.overallMarksPercent !== null && (
+                                  <span> • Marks: <strong className="text-slate-900">{item.overallMarksPercent}%</strong></span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#F15A24] transition shrink-0" />
+                        </button>
+                      ))}
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#F15A24] transition" />
-                </button>
-              ))}
-            </div>
-          )}
+                )}
+
+                {/* Faculty Group */}
+                {searchResults.faculty.length > 0 && (
+                  <div>
+                    <div className="px-4 py-2 bg-slate-50 text-xs font-black text-[#F15A24] uppercase tracking-wider flex items-center justify-between">
+                      <span>Faculty ({searchResults.faculty.length})</span>
+                      <span className="text-slate-500 font-semibold normal-case">Click to open Faculty 360°</span>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {searchResults.faculty.map((item) => (
+                        <button
+                          key={`faculty-${item.id}`}
+                          onClick={() => handleSelectEntity('FACULTY', item.id)}
+                          className="w-full px-4 py-3 text-left hover:bg-slate-50 flex items-center justify-between transition cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-[#F15A24] text-white shrink-0">
+                              <UserCheck className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-[#F15A24] transition">
+                                  {item.fullName}
+                                </span>
+                                <span
+                                  className={`text-xs font-black px-2 py-0.5 rounded-md border ${
+                                    item.status === 'MET'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : item.status === 'GAP'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </div>
+                              <div className="text-xs font-medium text-slate-600">
+                                {item.email} • {item.assignedCourses.length} Offering(s) • Marks Entry: <strong className="text-slate-800">{item.marksCompletionPercent}%</strong>
+                              </div>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#F15A24] transition shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Courses Group */}
+                {searchResults.courses.length > 0 && (
+                  <div>
+                    <div className="px-4 py-2 bg-slate-50 text-xs font-black text-slate-800 uppercase tracking-wider flex items-center justify-between">
+                      <span>Courses ({searchResults.courses.length})</span>
+                      <span className="text-slate-500 font-semibold normal-case">Click to open Course 360°</span>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {searchResults.courses.map((item) => (
+                        <button
+                          key={`course-${item.id}`}
+                          onClick={() => handleSelectEntity('COURSE', item.id)}
+                          className="w-full px-4 py-3 text-left hover:bg-slate-50 flex items-center justify-between transition cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-slate-800 text-white shrink-0">
+                              <BookOpen className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-[#F15A24] transition">
+                                  {item.code} — {item.title}
+                                </span>
+                                <span
+                                  className={`text-xs font-black px-2 py-0.5 rounded-md border ${
+                                    item.status === 'MET'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : item.status === 'GAP'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </div>
+                              <div className="text-xs font-medium text-slate-600">
+                                Sem {item.semester} • {item.credits} Credits • {item.mappedCoCount} COs
+                                {item.attainmentPercent !== null && (
+                                  <span> • Attainment: <strong className="text-slate-900">{item.attainmentPercent}%</strong></span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#F15A24] transition shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
         </div>
 
-        {/* Quick Sample Chips for Immediate Testing */}
+        {/* Quick Sample Chips (Live DB Entities) */}
         <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-          <span className="text-slate-600 font-bold text-xs font-semibold">Instant Lookups:</span>
+          <span className="text-slate-600 font-bold text-xs">Quick Lookups:</span>
           <button
             onClick={() => handleSelectEntity('STUDENT', '22CSE001')}
-            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
             <GraduationCap className="w-3.5 h-3.5 text-[#233876]" />
-            <span>22CSE001 (Aarav Sharma - Student)</span>
+            <span>22CSE001 (Student)</span>
           </button>
           <button
             onClick={() => handleSelectEntity('STUDENT', '22CSE002')}
-            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
             <GraduationCap className="w-3.5 h-3.5 text-[#233876]" />
-            <span>22CSE002 (Ananya Verma - Student)</span>
+            <span>22CSE002 (Student)</span>
           </button>
           <button
-            onClick={() => handleSelectEntity('FACULTY', 'fac-cse-01')}
-            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
+            onClick={() => handleQuickFacultyLookup('David')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
             <UserCheck className="w-3.5 h-3.5 text-[#F15A24]" />
-            <span>Prof. David Chen (Algorithms)</span>
+            <span>Prof. David Chen (Faculty)</span>
           </button>
           <button
-            onClick={() => handleSelectEntity('FACULTY', 'fac-cse-03')}
-            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
+            onClick={() => handleSelectEntity('COURSE', 'CS301')}
+            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer flex items-center gap-1.5"
           >
-            <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-            <span>Prof. Vikram Joshi (OS - CQI Gap)</span>
+            <BookOpen className="w-3.5 h-3.5 text-slate-700" />
+            <span>CS301 (Course)</span>
           </button>
         </div>
       </div>
@@ -1047,42 +2028,62 @@ export default function HodDashboardPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-xs font-black border border-blue-200">
-                    <GraduationCap className="w-3 h-3 text-[#233876]" />
-                    <span>Active Undergraduate Student • B.Tech CSE</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-xs font-black border border-blue-200">
+                      <GraduationCap className="w-3 h-3 text-[#233876]" />
+                      <span>{selectedEntity.data.student.department} • Sem {selectedEntity.data.student.currentSemester}</span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-black border ${
+                        selectedEntity.data.student.isAtRisk
+                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      }`}
+                    >
+                      {selectedEntity.data.student.isAtRisk ? 'AT-RISK (<60%)' : 'ON-TRACK'}
+                    </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
                     {selectedEntity.data.student.fullName}
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    UID: <span className="font-bold text-slate-800">{selectedEntity.data.student.uid}</span> • Reg No: <span className="font-bold text-slate-800">{selectedEntity.data.student.registerNumber}</span> • Batch: <span className="font-bold text-slate-800">{selectedEntity.data.student.batch}</span>
+                  <p className="text-xs text-slate-600">
+                    UID: <span className="font-bold text-slate-900">{selectedEntity.data.student.uid}</span> • Reg No: <span className="font-bold text-slate-900">{selectedEntity.data.student.registerNumber}</span> • Batch: <span className="font-bold text-slate-900">{selectedEntity.data.student.batch}</span>
                   </p>
                 </div>
               </div>
 
-              {/* Student Highlights */}
+              {/* Student Highlights + Direct CQI Trigger */}
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
-                  <div className="text-xs font-bold text-slate-600 uppercase font-bold">Current CGPA</div>
+                  <div className="text-xs font-bold text-slate-600 uppercase">Overall Marks</div>
                   <div className="text-lg font-black text-slate-900">
-                    {selectedEntity.data.student.cgpa} <span className="text-xs font-semibold text-slate-400">/ 10</span>
+                    {selectedEntity.data.student.overallMarksPercent !== null
+                      ? `${selectedEntity.data.student.overallMarksPercent}%`
+                      : 'Pending'}
                   </div>
                 </div>
                 <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right">
-                  <div className="text-xs font-bold text-emerald-800 uppercase">CO Attainment</div>
+                  <div className="text-xs font-bold text-emerald-800 uppercase">CO Mastery</div>
                   <div className="text-lg font-black text-emerald-800">
-                    {selectedEntity.data.student.overallCoAttainment}
+                    {selectedEntity.data.student.coSummary}
                   </div>
                 </div>
-                <div className="px-3.5 py-2 rounded-xl bg-[#233876] text-white border border-[#233876] text-right shadow-xs">
-                  <div className="text-xs font-black text-orange-200 uppercase tracking-wide">PO Attainment %</div>
-                  <div className="text-lg font-black text-white flex items-center justify-end gap-1.5">
-                    <span>{selectedEntity.data.student.poAttainmentPercentage || '92.9%'}</span>
-                    <span className="text-xs font-semibold font-semibold text-emerald-300">
-                      ({selectedEntity.data.programOutcomes?.summary?.met || 13}/{selectedEntity.data.programOutcomes?.summary?.total || 14} Met)
-                    </span>
-                  </div>
-                </div>
+                <button
+                  onClick={() => {
+                    const firstCourse = selectedEntity.data.semesters?.[0]?.courses?.[0];
+                    setDirectiveCourse(firstCourse?.courseCode || 'CS301');
+                    setDirectiveSection(firstCourse?.section ? `Section ${firstCourse.section}` : 'Section A');
+                    setDirectiveFaculty(firstCourse?.instructor || 'Course Faculty');
+                    setDirectiveNotes(
+                      `Targeted remedial mentorship for student ${selectedEntity.data.student.fullName} (${selectedEntity.data.student.uid}).`
+                    );
+                    setIsDirectiveModalOpen(true);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Issue CQI Directive</span>
+                </button>
               </div>
             </div>
 
@@ -1289,201 +2290,47 @@ export default function HodDashboardPage() {
               </div>
             )}
 
-            {/* TAB 2: COMPLETE 14 NBA PROGRAM OUTCOMES (PO1–PO12 & PSOs) COMPETENCY LEDGER */}
+            {/* TAB 2: STUDENT PO COMPETENCY LEDGER (FROM REAL PRISMA MARKS & CO-PO MAPPINGS) */}
             {studentViewTab === 'pos' && (
-              <div className="space-y-6">
-                
-                {/* PO Overall Attainment KPI Cards */}
-                {selectedEntity.data.programOutcomes?.summary && (
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                      <span className="text-xs font-bold text-slate-600 uppercase font-bold">Outcomes Evaluated</span>
-                      <div className="text-xl font-black text-slate-900 mt-1">
-                        {selectedEntity.data.programOutcomes.summary.total} (12 POs + 2 PSOs)
-                      </div>
-                      <span className="text-xs font-semibold text-slate-500">NBA Washington Accord Standard</span>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-xs font-bold text-emerald-800 uppercase">PO Attainment Rate</span>
-                      <div className="text-2xl font-black text-emerald-800 mt-1 flex items-baseline gap-1.5">
-                        <span>{selectedEntity.data.programOutcomes.summary.percentageAttained}%</span>
-                        <span className="text-xs font-bold text-emerald-700">
-                          ({selectedEntity.data.programOutcomes.summary.met}/{selectedEntity.data.programOutcomes.summary.total} Met)
-                        </span>
-                      </div>
-                      <div className="w-full bg-emerald-200/70 rounded-full h-1.5 mt-2.5 overflow-hidden">
-                        <div 
-                          className="bg-emerald-600 h-full rounded-full transition-all" 
-                          style={{ width: `${selectedEntity.data.programOutcomes.summary.percentageAttained}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                      <span className="text-xs font-bold text-slate-600 uppercase font-bold">Average Outcome Score</span>
-                      <div className="text-2xl font-black text-slate-900 mt-1 flex items-baseline gap-1.5">
-                        <span>{((selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100).toFixed(1)}%</span>
-                        <span className="text-xs font-semibold text-slate-400">
-                          ({selectedEntity.data.programOutcomes.summary.averageScore} / 3.0)
-                        </span>
-                      </div>
-                      <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2.5 overflow-hidden">
-                        <div 
-                          className="bg-[#233876] h-full rounded-full transition-all" 
-                          style={{ width: `${(selectedEntity.data.programOutcomes.summary.averageScore / 3.0) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
-                      <span className="text-xs font-bold text-amber-800 uppercase">Pending Gaps / CQI</span>
-                      <div className="text-xl font-black text-amber-800 mt-1">
-                        {selectedEntity.data.programOutcomes.summary.gaps} Outcome
-                      </div>
-                      <span className="text-xs font-semibold text-amber-700 font-bold">PO11 (Capstones in Sem 7)</span>
-                    </div>
+              <div className="space-y-4">
+                {(!selectedEntity.data.poLedger || selectedEntity.data.poLedger.length === 0) ? (
+                  <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-semibold text-slate-600">
+                    No mapped Program Outcomes evaluated yet for this student&apos;s enrolled courses.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                          <th className="py-3 px-4">PO Code</th>
+                          <th className="py-3 px-4">Graduate Attribute</th>
+                          <th className="py-3 px-4">Weighted Attainment %</th>
+                          <th className="py-3 px-4 text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {selectedEntity.data.poLedger.map((po: any) => (
+                          <tr key={po.code} className="hover:bg-slate-50 transition">
+                            <td className="py-3 px-4 font-black text-[#233876]">{po.code}</td>
+                            <td className="py-3 px-4 font-bold text-slate-800">{po.title}</td>
+                            <td className="py-3 px-4 font-black text-slate-900">{po.percentage}%</td>
+                            <td className="py-3 px-4 text-right">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                                  po.status === 'MET'
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                    : 'bg-amber-100 text-amber-900 border border-amber-300'
+                                }`}
+                              >
+                                {po.status === 'MET' ? 'BENCHMARK MET' : 'GAP DETECTED'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
-
-                {/* Visual Color Legend for Course Benchmark Attainment */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-[#F15A24]" />
-                    <span className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                      Curriculum Course Mapping &amp; Student Attainment Status
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
-                    <span className="text-xs font-semibold font-semibold text-slate-500">Course Status:</span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-                      Benchmark Met (≥60%)
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-950 border border-rose-300 text-xs font-black">
-                      <AlertTriangle className="w-3 h-3 text-rose-600" />
-                      Score Less / Benchmark Not Met (&lt;60%)
-                    </span>
-                  </div>
-                </div>
-
-                {/* 14 POs Full Table with Semester Breakdown */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Program Outcome &amp; Title</th>
-                        <th className="py-3 px-4">Sem 1 Contrib</th>
-                        <th className="py-3 px-4">Sem 2 Contrib</th>
-                        <th className="py-3 px-4">Sem 3 Contrib</th>
-                        <th className="py-3 px-4">PO Attainment % &amp; Score</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Contributing Curriculum Courses</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {selectedEntity.data.programOutcomes?.outcomes?.map((po: any) => (
-                        <tr key={po.code} className="hover:bg-slate-50 transition">
-                          <td className="py-3.5 px-4 max-w-sm">
-                            <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded font-black text-xs font-semibold bg-[#233876] text-white">
-                                {po.code}
-                              </span>
-                              <span className="font-extrabold text-slate-900">{po.title}</span>
-                            </div>
-                            <p className="text-xs font-semibold text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                              {po.description}
-                            </p>
-                          </td>
-                          <td className="py-3.5 px-4 font-semibold text-slate-700">{po.sem1Contrib}</td>
-                          <td className="py-3.5 px-4 font-semibold text-slate-700">{po.sem2Contrib}</td>
-                          <td className="py-3.5 px-4 font-semibold text-slate-700">{po.sem3Contrib}</td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-baseline gap-1.5">
-                              <span className={`text-sm font-black ${
-                                po.status === 'MET' ? 'text-emerald-800' : 'text-amber-800'
-                              }`}>
-                                {po.studentPercentage}%
-                              </span>
-                              <span className="text-xs font-bold text-slate-400">
-                                ({po.studentScore}/3.0)
-                              </span>
-                            </div>
-                            <div className="w-20 bg-slate-200 rounded-full h-1 mt-1.5 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  po.status === 'MET' ? 'bg-emerald-600' : 'bg-amber-500'
-                                }`}
-                                style={{ width: `${Math.min(100, po.studentPercentage)}%` }}
-                              />
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold font-extrabold ${
-                              po.status === 'MET'
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                : 'bg-amber-100 text-amber-900 border border-amber-300'
-                            }`}>
-                              {po.status === 'MET' ? (
-                                <>
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                  BENCHMARK MET
-                                </>
-                              ) : (
-                                <>
-                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                                  GAP DETECTED
-                                </>
-                              )}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex flex-wrap gap-1.5 max-w-sm">
-                              {po.contributingCourses?.map((cc: any, ccIdx: number) => {
-                                const isObj = typeof cc === 'object' && cc !== null;
-                                const courseCode = isObj ? cc.code : cc;
-                                const isMet = isObj 
-                                  ? cc.benchmarkMet !== false && cc.status !== 'GAP'
-                                  : courseCode !== 'CS303';
-                                const reason = isObj ? cc.reason : (courseCode === 'CS303' ? 'CO3 (54.0%) below 60% benchmark' : 'Benchmark Met');
-                                const scoreText = isObj ? `${cc.percentage}%` : (courseCode === 'CS303' ? '63.3%' : '84%');
-
-                                return (
-                                  <span
-                                    key={ccIdx}
-                                    title={`${courseCode}: ${isMet ? `Benchmark Met (${scoreText})` : `Score was less - ${reason}`}`}
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold transition-all shadow-2xs ${
-                                      isMet
-                                        ? 'bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100'
-                                        : 'bg-rose-100 text-rose-950 border border-rose-400 hover:bg-rose-200 font-black ring-1 ring-rose-300'
-                                    }`}
-                                  >
-                                    {isMet ? (
-                                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600 shrink-0" />
-                                    ) : (
-                                      <AlertTriangle className="w-2.5 h-2.5 text-rose-600 shrink-0" />
-                                    )}
-                                    <span className="font-extrabold">{courseCode}</span>
-                                    {!isMet ? (
-                                      <span className="px-1 py-0.2 rounded text-xs font-black bg-rose-200 text-rose-950 border border-rose-300">
-                                        GAP
-                                      </span>
-                                    ) : (
-                                      <span className="text-xs font-bold text-emerald-700/90 font-medium">
-                                        {scoreText}
-                                      </span>
-                                    )}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
               </div>
             )}
           </div>
@@ -1491,12 +2338,10 @@ export default function HodDashboardPage() {
       )}
 
       {/* ============================================================= */}
-      {/* 4. CASE B: FACULTY 360° TEACHING & MULTI-SECTION PORTFOLIO    */}
+      {/* 4. CASE B: FACULTY 360° TEACHING PORTFOLIO (REAL PRISMA DB)   */}
       {/* ============================================================= */}
       {selectedEntity?.type === 'FACULTY' && (
         <div className="space-y-6 animate-in fade-in duration-300">
-          
-          {/* Back button & Faculty Header */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-4">
@@ -1508,159 +2353,259 @@ export default function HodDashboardPage() {
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-orange-50 text-[#F15A24] text-xs font-black border border-orange-200">
-                    <UserCheck className="w-3 h-3 text-[#F15A24]" />
-                    <span>{selectedEntity.data.faculty.designation}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-orange-50 text-[#F15A24] text-xs font-black border border-orange-200">
+                      <UserCheck className="w-3 h-3 text-[#F15A24]" />
+                      <span>{selectedEntity.data.faculty.role} • {selectedEntity.data.faculty.department}</span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-black border ${
+                        selectedEntity.data.faculty.status === 'MET'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : selectedEntity.data.faculty.status === 'GAP'
+                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {selectedEntity.data.faculty.status}
+                    </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
                     {selectedEntity.data.faculty.fullName}
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Email: <span className="font-bold text-slate-800">{selectedEntity.data.faculty.email}</span> • Dept: <span className="font-bold text-slate-800">{selectedEntity.data.faculty.department}</span>
+                  <p className="text-xs text-slate-600">
+                    Email: <span className="font-bold text-slate-900">{selectedEntity.data.faculty.email}</span>
                   </p>
                 </div>
               </div>
 
-              {/* Faculty Key Metrics */}
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
-                  <div className="text-xs font-bold text-slate-600 uppercase font-bold">Active Sections</div>
+                  <div className="text-xs font-bold text-slate-600 uppercase">Marks Entry</div>
                   <div className="text-lg font-black text-slate-900">
-                    {selectedEntity.data.faculty.activeCoursesCount} Sections
+                    {selectedEntity.data.faculty.marksCompletionPercent}%
                   </div>
                 </div>
                 <div className="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right">
-                  <div className="text-xs font-bold text-emerald-800 uppercase">Course Attainment</div>
+                  <div className="text-xs font-bold text-emerald-800 uppercase">Avg CO Attainment</div>
                   <div className="text-lg font-black text-emerald-800">
-                    {selectedEntity.data.faculty.combinedCourseAttainment}
+                    {selectedEntity.data.faculty.avgCoAttainmentPercent !== null
+                      ? `${selectedEntity.data.faculty.avgCoAttainmentPercent}%`
+                      : 'Pending'}
                   </div>
                 </div>
+                <button
+                  onClick={() => {
+                    const firstOffering = selectedEntity.data.offerings?.[0];
+                    setDirectiveCourse(firstOffering?.courseCode || 'CS301');
+                    setDirectiveSection(firstOffering?.section ? `Section ${firstOffering.section}` : 'Section A');
+                    setDirectiveFaculty(selectedEntity.data.faculty.fullName);
+                    setDirectiveNotes(
+                      `CQI review & remedial action directive for ${selectedEntity.data.faculty.fullName}.`
+                    );
+                    setIsDirectiveModalOpen(true);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Issue CQI Directive</span>
+                </button>
               </div>
             </div>
 
-            {/* MULTI-SECTION COMBINED PERFORMANCE HIGHLIGHT CARD */}
-            {selectedEntity.data.multiSectionSummary && (
-              <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-[#233876] uppercase tracking-wider">
-                      Multi-Section Aggregated Teaching Load
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-700 text-white">
-                      Benchmark Met
-                    </span>
-                  </div>
-                  <div className="text-sm font-extrabold text-slate-900">
-                    {selectedEntity.data.multiSectionSummary.courseCode} — {selectedEntity.data.multiSectionSummary.courseName}
-                  </div>
-                  <div className="text-xs text-slate-600">
-                    Sections Taught: <span className="font-bold text-slate-900">{selectedEntity.data.multiSectionSummary.sectionsTaught.join(' & ')}</span> • Total Cohort: <span className="font-bold text-slate-900">{selectedEntity.data.multiSectionSummary.totalStudents} Students</span>
-                  </div>
+            {/* Assigned Course Offerings Table */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                Assigned Course Offerings ({selectedEntity.data.offerings?.length || 0})
+              </h3>
+              {(!selectedEntity.data.offerings || selectedEntity.data.offerings.length === 0) ? (
+                <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs font-semibold text-slate-600">
+                  No course offerings assigned in this department.
                 </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                        <th className="py-3 px-4">Course &amp; Term</th>
+                        <th className="py-3 px-4">Section</th>
+                        <th className="py-3 px-4">Enrolled</th>
+                        <th className="py-3 px-4">Marks Entry</th>
+                        <th className="py-3 px-4">CO Attainment</th>
+                        <th className="py-3 px-4 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {selectedEntity.data.offerings.map((off: any) => (
+                        <tr key={off.offeringId} className="hover:bg-slate-50 transition">
+                          <td className="py-3 px-4">
+                            <div className="font-black text-[#233876]">{off.courseCode} — {off.courseName}</div>
+                            <div className="text-xs text-slate-600">{off.academicYear} • Sem {off.semester}</div>
+                          </td>
+                          <td className="py-3 px-4 font-bold text-slate-800">Section {off.section}</td>
+                          <td className="py-3 px-4 font-bold text-slate-800">{off.studentCount}</td>
+                          <td className="py-3 px-4 font-bold text-slate-800">{off.marksCompletionPercent}%</td>
+                          <td className="py-3 px-4 font-black text-slate-900">
+                            {off.overallAttainment !== null ? `${off.overallAttainment}% (${off.overallScore}/3.0)` : 'Pending'}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                                off.status === 'MET'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : off.status === 'GAP'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {off.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <div className="text-xs font-bold text-slate-600 uppercase font-bold">Combined Score</div>
-                    <div className="text-2xl font-black text-emerald-800">
-                      {selectedEntity.data.multiSectionSummary.combinedAttainmentScore}%
+      {/* ============================================================= */}
+      {/* 4B. CASE C: COURSE 360° OUTCOME DOSSIER (REAL PRISMA DB)      */}
+      {/* ============================================================= */}
+      {selectedEntity?.type === 'COURSE' && (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleClearDossier}
+                  className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+                  title="Back to Department Hub"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-slate-100 text-[#233876] text-xs font-black border border-slate-200">
+                      <BookOpen className="w-3 h-3 text-[#233876]" />
+                      <span>{selectedEntity.data.course.code} • Sem {selectedEntity.data.course.semester} • {selectedEntity.data.course.credits} Credits</span>
                     </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-black border ${
+                        selectedEntity.data.course.status === 'MET'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : selectedEntity.data.course.status === 'GAP'
+                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {selectedEntity.data.course.status}
+                    </span>
                   </div>
-                  <div className="text-right border-l border-blue-200 pl-4">
-                    <div className="text-xs font-bold text-slate-600 uppercase font-bold">Target</div>
-                    <div className="text-2xl font-black text-slate-600">
-                      {selectedEntity.data.multiSectionSummary.nbaBenchmark}%
-                    </div>
-                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
+                    {selectedEntity.data.course.title}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Program: <span className="font-bold text-slate-900">{selectedEntity.data.course.programName}</span> • Mapped COs: <span className="font-bold text-slate-900">{selectedEntity.data.course.mappedCoCount}</span>
+                  </p>
                 </div>
               </div>
-            )}
 
-            {/* SECTION-BY-SECTION CURRENT OFFERINGS */}
-            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-right">
+                  <div className="text-xs font-bold text-slate-600 uppercase">Attainment</div>
+                  <div className="text-lg font-black text-slate-900">
+                    {selectedEntity.data.course.attainmentPercent !== null
+                      ? `${selectedEntity.data.course.attainmentPercent}% (${selectedEntity.data.course.latestScore}/3.0)`
+                      : 'Pending'}
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    const firstOff = selectedEntity.data.offerings?.[0];
+                    setDirectiveCourse(selectedEntity.data.course.code);
+                    setDirectiveSection(firstOff?.section ? `Section ${firstOff.section}` : 'All Sections');
+                    setDirectiveFaculty(firstOff?.facultyName || 'Course Coordinator');
+                    setDirectiveNotes(
+                      `Course-level CQI review directive for ${selectedEntity.data.course.code} (${selectedEntity.data.course.title}).`
+                    );
+                    setIsDirectiveModalOpen(true);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Issue CQI Directive</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Course Outcomes List */}
+            <div className="space-y-3">
               <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                Current Term Offerings (AY 2026–2027 • Spring Semester)
+                Course Outcomes ({selectedEntity.data.courseOutcomes?.length || 0})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {selectedEntity.data.currentOfferings?.map((offering: any) => (
-                  <div
-                    key={offering.offeringId}
-                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
-                  >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {selectedEntity.data.courseOutcomes?.map((co: any) => (
+                  <div key={co.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <div className="font-black text-xs text-slate-900">
-                        {offering.courseCode} • {offering.section}
-                      </div>
-                      <span className="px-2 py-0.5 rounded-md text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {offering.overallAttainment}% Met
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#233876] text-white text-xs font-black">
+                        {co.code}
+                      </span>
+                      <span className="text-xs font-bold text-slate-600">
+                        {co.bloomLevel} • {co.poMappingsCount} PO / {co.psoMappingsCount} PSO Maps
                       </span>
                     </div>
-                    <div className="text-xs font-bold text-slate-800">
-                      {offering.courseName}
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-xs font-semibold">
-                      <div>
-                        <span className="text-slate-400 block text-xs font-semibold">Students</span>
-                        <span className="font-bold text-slate-700">{offering.studentCount}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block text-xs font-semibold">Direct Exam</span>
-                        <span className="font-bold text-slate-700">{offering.directScore}%</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-400 block text-xs font-semibold">Marks Status</span>
-                        <span className="font-bold text-emerald-700">100% Synced</span>
-                      </div>
-                    </div>
+                    <p className="text-xs font-semibold text-slate-800 leading-relaxed">
+                      {co.description}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* HISTORICAL TEACHING PORTFOLIO TABLE */}
-            <div className="space-y-3 pt-4 border-t border-slate-100">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                  Previous Semesters Teaching History &amp; CO Attainments
-                </h3>
-                <span className="text-xs font-semibold text-slate-400 font-medium">Longitudinal Accreditation Record</span>
-              </div>
-
+            {/* Offerings Table */}
+            <div className="space-y-3 pt-2 border-t border-slate-100">
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                Active &amp; Historical Offerings ({selectedEntity.data.offerings?.length || 0})
+              </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Academic Term</th>
-                      <th className="py-3 px-4">Course &amp; Title</th>
-                      <th className="py-3 px-4">Section</th>
+                    <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
+                      <th className="py-3 px-4">Term &amp; Section</th>
+                      <th className="py-3 px-4">Faculty</th>
                       <th className="py-3 px-4">Students</th>
-                      <th className="py-3 px-4">Direct (80%)</th>
-                      <th className="py-3 px-4">Indirect (20%)</th>
-                      <th className="py-3 px-4">Overall Score</th>
-                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Assessments</th>
+                      <th className="py-3 px-4">Attainment</th>
+                      <th className="py-3 px-4 text-right">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {selectedEntity.data.historicalOfferings?.map((hist: any, idx: number) => (
-                      <tr key={idx} className="hover:bg-slate-50 transition">
-                        <td className="py-3 px-4 font-bold text-slate-900">{hist.academicYear}</td>
-                        <td className="py-3 px-4">
-                          <div className="font-bold text-slate-800">{hist.courseCode}</div>
-                          <div className="text-xs font-semibold text-slate-500">{hist.courseName}</div>
+                    {selectedEntity.data.offerings?.map((off: any) => (
+                      <tr key={off.offeringId} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-4 font-bold text-slate-900">
+                          {off.academicYear} • Sem {off.semester} • Sec {off.section}
                         </td>
-                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.section}</td>
-                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.studentCount}</td>
-                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.directScore}%</td>
-                        <td className="py-3 px-4 font-semibold text-slate-700">{hist.indirectScore}%</td>
+                        <td className="py-3 px-4 font-semibold text-slate-800">{off.facultyName}</td>
+                        <td className="py-3 px-4 font-bold text-slate-800">{off.enrolledCount}</td>
+                        <td className="py-3 px-4 font-bold text-slate-800">{off.assessmentsCount}</td>
                         <td className="py-3 px-4 font-black text-slate-900">
-                          {hist.overallScore} / 3.0
+                          {off.attainmentPercent !== null ? `${off.attainmentPercent}% (${off.overallScore}/3.0)` : 'Pending'}
                         </td>
-                        <td className="py-3 px-4">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold font-extrabold ${
-                            hist.status === 'MET'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}>
-                            {hist.status === 'MET' ? 'BENCHMARK MET' : 'GAP DETECTED'}
+                        <td className="py-3 px-4 text-right">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                              off.status === 'MET'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : off.status === 'GAP'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {off.status}
                           </span>
                         </td>
                       </tr>
@@ -1669,9 +2614,7 @@ export default function HodDashboardPage() {
                 </table>
               </div>
             </div>
-
           </div>
-
         </div>
       )}
 
@@ -1684,162 +2627,231 @@ export default function HodDashboardPage() {
           {/* ======================================================== */}
           {/* 4 DYNAMIC DEPARTMENT OBE VITAL METRIC CARDS              */}
           {/* ======================================================== */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            
-            {/* Tile 1: Active Cohort & Sections */}
-            <div className="bg-white rounded-2xl border-t-4 border-t-[#233876] border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Student Cohort</span>
-                <span className="p-2.5 rounded-xl bg-blue-50 text-[#233876]">
-                  <Users className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900 tracking-tight">
-                  {activeDept.metrics.cohort.split(' ')[0]} <span className="text-lg font-bold text-slate-500">Students</span>
-                </div>
-                <div className="text-xs text-slate-600 font-medium mt-1">
-                  Enrolled across {activeDept.metrics.sections}
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-700 font-semibold">{activeDept.metrics.activeCourses}</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
-                  CIA Active
-                </span>
-              </div>
-            </div>
-
-            {/* Tile 2: Department Average CO Attainment */}
-            <div className="bg-white rounded-2xl border-t-4 border-t-emerald-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Dept Attainment</span>
-                <span className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
-                  <BarChart4 className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900 tracking-tight flex items-baseline gap-2">
-                  <span>{activeDept.metrics.deptAttainment}</span>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                    +1.7% Above Target
-                  </span>
-                </div>
-                <div className="text-xs text-slate-600 font-medium mt-1">
-                  NBA Benchmark Target: 80.0%
-                </div>
-              </div>
-
-              {/* Visual Benchmark Gauge Bar */}
-              <div className="mt-3 space-y-1">
-                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
-                  <div 
-                    className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, parseFloat(activeDept.metrics.deptAttainment))}%` }}
-                  />
-                  {/* Target line at 80% */}
-                  <div 
-                    className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10"
-                    style={{ left: '80%' }}
-                    title="NBA Target Threshold: 80.0%"
-                  />
-                </div>
-                <div className="flex justify-between text-xs font-semibold text-slate-600 font-semibold pt-0.5">
-                  <span>0%</span>
-                  <span className="text-slate-700 font-bold">Target: 80%</span>
-                  <span>100%</span>
-                </div>
-              </div>
-
-              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-medium">{activeDept.metrics.targetMet}</span>
-                <span className="text-emerald-700 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Criterion Met</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Tile 3: CO-PO Matrix Compliance */}
-            <div className="bg-white rounded-2xl border-t-4 border-t-blue-600 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">NBA SAR Criterion 3</span>
-                <span className="p-2.5 rounded-xl bg-blue-50 text-blue-700">
-                  <ShieldCheck className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-3">
-                <div className="text-3xl font-black text-slate-900 tracking-tight">
-                  {activeDept.metrics.matrixStatus}
-                </div>
-                <div className="text-xs text-slate-600 font-medium mt-1">
-                  12 POs &amp; 2 PSOs Fully Articulated
-                </div>
-              </div>
-
-              {/* 100% Full Bar */}
-              <div className="mt-3 space-y-1">
-                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                  <div className="bg-blue-600 h-full rounded-full w-full" />
-                </div>
-                <div className="flex justify-between text-xs font-semibold text-blue-700 font-bold pt-0.5">
-                  <span>Tier-I Washington Accord Validated</span>
-                </div>
-              </div>
-
-              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-medium">{activeDept.metrics.totalCredits}</span>
-                <span className="text-blue-800 font-bold bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
-                  Audit Ready
-                </span>
-              </div>
-            </div>
-
-            {/* Tile 4: Continuous Quality Improvement (CQI) Alerts */}
-            <div className="bg-white rounded-2xl border-t-4 border-t-amber-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">CQI Remediation Alerts</span>
-                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
-                  <AlertTriangle className="w-5 h-5" />
-                </span>
-              </div>
-              <div className="mt-3">
-                <div className="text-3xl font-black text-amber-700 tracking-tight flex items-baseline gap-2">
-                  <span>{activeDept.metrics.cqiGaps}</span>
-                  <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    Action Required
-                  </span>
-                </div>
-                <div className="text-xs text-slate-700 font-semibold mt-1 truncate" title={activeDept.metrics.cqiDetail}>
-                  {activeDept.metrics.cqiDetail}
-                </div>
-              </div>
-
-              {/* Progress Bar for Remedial Gaps */}
-              <div className="mt-3 space-y-1">
-                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
-                  <div className="bg-amber-500 h-full rounded-full w-[77.2%]" />
-                  <div className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10" style={{ left: '80%' }} />
-                </div>
-                <div className="flex justify-between text-xs font-semibold text-amber-700 font-bold pt-0.5">
-                  <span>Attainment: 77.2%</span>
-                  <span>Target: 80%</span>
-                </div>
-              </div>
-
-              <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Continuous Quality</span>
-                <button
-                  onClick={() => handleOpenDirectiveFor('CS303', 'Section D', 'Prof. Vikram Joshi')}
-                  className="text-[#F15A24] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+          {isLoadingOverview && !overview ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4 animate-pulse"
                 >
-                  <span>Issue Directive</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                  <div className="flex items-center justify-between">
+                    <div className="h-3.5 w-28 bg-slate-200 rounded" />
+                    <div className="h-9 w-9 bg-slate-100 rounded-xl" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-8 w-32 bg-slate-200 rounded-lg" />
+                    <div className="h-3 w-40 bg-slate-100 rounded" />
+                  </div>
+                  <div className="h-2.5 w-full bg-slate-100 rounded-full" />
+                  <div className="h-3 w-24 bg-slate-100 rounded pt-2" />
+                </div>
+              ))}
             </div>
+          ) : (() => {
+            const cohort = overview?.kpis.studentCohort;
+            const attainment = overview?.kpis.deptAttainment;
+            const sar = overview?.kpis.sarReadiness;
+            const cqi = overview?.kpis.cqiAlerts;
+            const attainPct = attainment?.percentage ?? 0;
+            const benchmarkPct = attainment?.benchmarkPercentage ?? 80.0;
+            const attainDelta = Number((attainPct - benchmarkPct).toFixed(1));
+            const attainMet = attainPct >= benchmarkPct;
+            const sarPct = sar?.percentage ?? 0;
+            const totalAlerts = cqi?.totalAlerts ?? 0;
 
-          </div>
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                {/* Tile 1: Active Cohort & Sections */}
+                <div className="bg-white rounded-2xl border-t-4 border-t-[#233876] border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Student Cohort</span>
+                    <span className="p-2.5 rounded-xl bg-blue-50 text-[#233876]">
+                      <Users className="w-5 h-5" />
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="text-3xl font-black text-slate-900 tracking-tight">
+                      {cohort?.totalStudents ?? 0}{' '}
+                      <span className="text-lg font-bold text-slate-500">Students</span>
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium mt-1">
+                      Across {cohort?.activeSections ?? 0} Active Section(s)
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-slate-700 font-semibold">
+                      {cohort?.activeCourses ?? 0} Active Courses
+                    </span>
+                    <span className="text-[#233876] font-bold bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+                      {cohort?.totalCredits ?? 0} Credits
+                    </span>
+                  </div>
+                </div>
+
+                {/* Tile 2: Department Average CO/PO Attainment */}
+                <div className="bg-white rounded-2xl border-t-4 border-t-emerald-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Dept Attainment</span>
+                    <span className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
+                      <BarChart4 className="w-5 h-5" />
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="text-3xl font-black text-slate-900 tracking-tight flex flex-wrap items-baseline gap-2">
+                      <span>{attainPct}%</span>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
+                          attainMet
+                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                            : 'text-amber-800 bg-amber-50 border-amber-200'
+                        }`}
+                      >
+                        {attainDelta >= 0 ? `+${attainDelta}%` : `${attainDelta}%`} vs Target
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium mt-1">
+                      Score: {attainment?.scoreOutOf3 ?? 0} / 3.0 (Benchmark: {attainment?.benchmarkScore ?? 2.0})
+                    </div>
+                  </div>
+
+                  {/* Visual Benchmark Gauge Bar */}
+                  <div className="mt-3 space-y-1">
+                    <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          attainMet ? 'bg-emerald-500' : 'bg-amber-500'
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(0, attainPct))}%` }}
+                      />
+                      <div
+                        className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10"
+                        style={{ left: `${benchmarkPct}%` }}
+                        title={`NBA Target Threshold: ${benchmarkPct}%`}
+                      />
+                    </div>
+                    <div className="flex justify-between text-xs text-slate-600 font-semibold pt-0.5">
+                      <span>0%</span>
+                      <span className="text-slate-800 font-bold">Target: {benchmarkPct}%</span>
+                      <span>100%</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-slate-600 font-medium">
+                      {attainment?.coursesMet ?? 0}/{attainment?.totalEvaluatedCourses ?? 0} Runs Met
+                    </span>
+                    <span
+                      className={`font-bold flex items-center gap-1 ${
+                        attainMet ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {attainMet ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
+                      <span>{attainMet ? 'Criterion Met' : 'Below Target'}</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Tile 3: NBA SAR Criterion 3 Readiness */}
+                <div className="bg-white rounded-2xl border-t-4 border-t-[#233876] border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">NBA SAR Criterion 3</span>
+                    <span className="p-2.5 rounded-xl bg-blue-50 text-[#233876]">
+                      <ShieldCheck className="w-5 h-5" />
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="text-3xl font-black text-slate-900 tracking-tight">
+                      {sarPct}% Ready
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium mt-1">
+                      {sar?.poCount ?? 0} POs &amp; {sar?.psoCount ?? 0} PSOs Articulated
+                    </div>
+                  </div>
+
+                  <div className="mt-3 space-y-1">
+                    <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-[#233876] h-full rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(100, Math.max(0, sarPct))}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between text-xs text-[#233876] font-bold pt-0.5">
+                      <span>
+                        {sar?.readyCourses ?? 0}/{sar?.totalCourses ?? 0} Courses Mapped &amp; Evaluated
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-slate-600 font-medium">
+                      {sar?.mappedCourses ?? 0}/{sar?.totalCourses ?? 0} CO-PO Mapped
+                    </span>
+                    <span
+                      className={`font-bold px-2.5 py-0.5 rounded-md border ${
+                        sarPct === 100
+                          ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                          : 'text-[#233876] bg-blue-50 border-blue-200'
+                      }`}
+                    >
+                      {sarPct === 100 ? 'Audit Ready' : 'In Progress'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Tile 4: Continuous Quality Improvement (CQI) Alerts */}
+                <div className="bg-white rounded-2xl border-t-4 border-t-amber-500 border-x border-b border-slate-200/90 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">CQI Remediation Alerts</span>
+                    <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+                      <AlertTriangle className="w-5 h-5" />
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <div className="text-3xl font-black text-amber-700 tracking-tight flex flex-wrap items-baseline gap-2">
+                      <span>{totalAlerts} {totalAlerts === 1 ? 'Alert' : 'Alerts'}</span>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
+                          totalAlerts > 0
+                            ? 'text-amber-800 bg-amber-50 border-amber-200'
+                            : 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                        }`}
+                      >
+                        {totalAlerts > 0 ? 'Action Required' : 'All Clear'}
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-700 font-semibold mt-1 truncate" title={cqi?.detail || ''}>
+                      {cqi?.detail || 'No active alerts'}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 space-y-1">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                      <span>Lagging COs (&lt;80%): <strong>{cqi?.laggingCoCount ?? 0}</strong></span>
+                      <span>Students (&lt;60%): <strong>{cqi?.atRiskStudentsCount ?? 0}</strong></span>
+                    </div>
+                  </div>
+
+                  <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <button
+                      onClick={() => setIsCqiDrawerOpen((prev) => !prev)}
+                      className="text-[#233876] font-bold hover:underline cursor-pointer"
+                    >
+                      Active Directives ({cqiOpenCount})
+                    </button>
+                    <button
+                      onClick={() => setIsDirectiveModalOpen(true)}
+                      className="text-[#F15A24] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+                    >
+                      <span>Issue Directive</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            );
+          })()}
 
           {/* ======================================================== */}
           {/* 6. HOD WORKSPACE 4-TAB NAVIGATION BAR                    */}
@@ -1862,7 +2874,7 @@ export default function HodDashboardPage() {
                   ? 'bg-[#F15A24] text-white'
                   : 'bg-slate-200 text-slate-700'
               }`}>
-                {activeDept.faculties.length}
+                {rosterItems.length}
               </span>
             </button>
 
@@ -1882,7 +2894,7 @@ export default function HodDashboardPage() {
                   ? 'bg-[#F15A24] text-white'
                   : 'bg-slate-200 text-slate-700'
               }`}>
-                {activeDept.courses.length}
+                {coLedgerItems.length}
               </span>
             </button>
 
@@ -1898,7 +2910,7 @@ export default function HodDashboardPage() {
               <AlertTriangle className={`w-4 h-4 ${hodTab === 'at_risk' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
               <span>At-Risk Students &amp; Early Intervention</span>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">
-                {atRiskStudents.length} Flagged
+                {atRiskItems.length} Flagged
               </span>
             </button>
 
@@ -1921,817 +2933,1107 @@ export default function HodDashboardPage() {
           </div>
 
           {/* ======================================================== */}
-          {/* TAB 1: FACULTIES TEACHING & SECTION ALLOCATION ROSTER   */}
+          {/* TAB 1: FACULTY TEACHING & SECTION CO ROSTER (VISUAL-FIRST) */}
           {/* ======================================================== */}
           {hodTab === 'faculties' && (
-            <div className="space-y-6">
+            <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
               
-              {/* Header Guidance & Filter Controls */}
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#233876] text-white text-xs font-bold tracking-wider uppercase">
-                      HOD Supervisory Ledger
-                    </span>
-                    <span className="text-sm font-extrabold text-slate-900">
-                      {activeDept.name} • Faculty Section Teaching Assignments
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
-                    Live roster of faculty members reporting to <strong className="text-slate-900">{activeDept.hodName}</strong>. Inspect assigned sections, student counts attaining $\ge 60\%$ Course Outcomes, and continuous internal evaluation scores.
-                  </p>
+              {/* Compact Filter Bar */}
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: 'ALL', label: `All (${rosterItems.length})` },
+                    {
+                      key: 'GAP',
+                      label: `Gap / Needs CQI (${rosterItems.filter((r) => r.overallStatus === 'GAP').length})`,
+                    },
+                    {
+                      key: 'PENDING',
+                      label: `Pending Marks (${rosterItems.filter((r) => r.marksCompletionPercent < 100 || r.overallStatus === 'PENDING').length})`,
+                    },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setRosterFilter(f.key as any)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        rosterFilter === f.key
+                          ? f.key === 'GAP'
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : f.key === 'PENDING'
+                              ? 'bg-[#233876] text-white border-[#233876]'
+                              : 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Filter Pills */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-                  <span className="text-xs font-bold text-slate-500">Filter:</span>
-                  <button
-                    onClick={() => setFacultyFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
-                      facultyFilter === 'ALL'
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    All Faculty ({activeDept.faculties.length})
-                  </button>
-                  <button
-                    onClick={() => setFacultyFilter('MET')}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
-                      facultyFilter === 'MET'
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-white text-emerald-800 border-slate-200 hover:bg-emerald-50'
-                    }`}
-                  >
-                    Target Met (≥80%)
-                  </button>
-                  <button
-                    onClick={() => setFacultyFilter('GAP')}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition border cursor-pointer ${
-                      facultyFilter === 'GAP'
-                        ? 'bg-amber-600 text-white border-amber-600'
-                        : 'bg-white text-amber-800 border-slate-200 hover:bg-amber-50'
-                    }`}
-                  >
-                    CQI Action Alert
-                  </button>
+                <div className="relative w-full lg:w-72">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={rosterSearch}
+                    onChange={(e) => setRosterSearch(e.target.value)}
+                    placeholder="Filter course, section, faculty..."
+                    className="w-full pl-9 pr-8 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/20 focus:border-[#F15A24]"
+                  />
+                  {rosterSearch && (
+                    <button
+                      onClick={() => setRosterSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label="Clear filter"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* FACULTY CARDS WITH HIGH READABILITY */}
-              <div className="space-y-6">
-                {filteredFaculties.map((faculty) => (
-                  <div 
-                    key={faculty.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:border-slate-300"
-                  >
-                    {/* Faculty Profile Banner */}
-                    <div className="p-6 bg-slate-50/70 border-b border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                      
-                      {/* Left: Identity */}
-                      <div className="flex items-start gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-[#233876] text-white flex items-center justify-center font-black text-xl shadow-xs shrink-0">
-                          {faculty.name.split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('')}
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-lg font-black text-slate-900">{faculty.name}</h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#233876] text-xs font-bold border border-blue-200">
-                              {faculty.designation}
-                            </span>
-                            <span className="text-xs font-mono font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
-                              {faculty.empId}
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-sm font-medium text-slate-600">
-                            {faculty.specialization} • <span className="font-semibold text-slate-700">{faculty.experience}</span>
-                          </p>
-                          <div className="text-xs text-slate-500">
-                            Official Email: <span className="font-mono text-slate-900 font-bold">{faculty.email}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right: Key Performance Summary Cards */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                        
-                        {/* Direct CIE/SEE */}
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
-                          <span className="text-xs font-bold uppercase text-slate-500 block">Direct (80%)</span>
-                          <span className="text-base font-black text-slate-900">{faculty.directScore}%</span>
-                        </div>
-
-                        {/* Indirect Student Exit Feedback */}
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
-                          <span className="text-xs font-bold uppercase text-slate-500 block">Indirect (20%)</span>
-                          <span className="text-base font-black text-slate-900">{faculty.indirectScore}%</span>
-                        </div>
-
-                        {/* Student Rating */}
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-center min-w-[100px] shadow-2xs">
-                          <span className="text-xs font-bold uppercase text-slate-500 block">Rating</span>
-                          <span className="text-base font-black text-amber-700 flex items-center justify-center gap-1">
-                            <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
-                            {faculty.rating}
-                          </span>
-                        </div>
-
-                        {/* Final Status */}
-                        <div className={`rounded-xl px-4 py-2.5 border text-center min-w-[120px] shadow-2xs ${
-                          faculty.status === 'MET'
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                            : 'bg-amber-50 text-amber-900 border-amber-300'
-                        }`}>
-                          <span className="text-xs font-extrabold uppercase block tracking-wider">
-                            {faculty.status === 'MET' ? 'Final: MET' : 'Final: GAP'}
-                          </span>
-                          <span className="text-base font-black">{faculty.overallScore}%</span>
-                        </div>
-
-                      </div>
-
-                    </div>
-
-                    {/* Classes & Assigned Sections List */}
-                    <div className="p-6 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-[#F15A24]" />
-                          <h4 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                            Assigned Courses, Sections &amp; Outcome Attainment ({faculty.classes.length} Offerings)
-                          </h4>
-                        </div>
-                        <span className="text-xs font-semibold text-slate-500">
-                          NBA Washington Accord Criteria 3 &amp; 4 Audit
-                        </span>
-                      </div>
-
-                      <div className="space-y-4">
-                        {faculty.classes.map((cls) => {
-                          const isExpanded = expandedClassCo === cls.id;
-                          return (
-                            <div 
-                              key={cls.id}
-                              className="rounded-xl border border-slate-200 p-5 space-y-4 hover:border-slate-300 transition bg-white"
-                            >
-                              {/* Class Row Header */}
-                              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                                
-                                <div className="space-y-1">
-                                  <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="font-black text-slate-900 text-base">
-                                      {cls.courseCode} — {cls.courseName}
-                                    </span>
-                                    <span className="px-3 py-1 rounded-full bg-[#233876] text-white text-xs font-bold">
-                                      {cls.section}
-                                    </span>
-                                    <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-                                      {cls.type}
-                                    </span>
-                                  </div>
-                                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-0.5">
-                                    <span className="flex items-center gap-1 font-medium">
-                                      <Building className="w-3.5 h-3.5 text-slate-400" />
-                                      {cls.room}
-                                    </span>
-                                    <span>•</span>
-                                    <span className="flex items-center gap-1 font-medium">
-                                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                      {cls.schedule}
-                                    </span>
-                                    <span>•</span>
-                                    <span className="font-bold text-slate-800">
-                                      Cohort: {cls.enrolled} Students Enrolled
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Status & Directive Action */}
-                                <div className="flex flex-wrap items-center gap-3">
-                                  <div className="text-right">
-                                    <div className="text-xs font-semibold text-slate-500">Class Average</div>
-                                    <div className="text-base font-black text-slate-900">{cls.classAvgScore}%</div>
-                                  </div>
-                                  
-                                  <span className={`px-3 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 ${
-                                    cls.status === 'MET'
-                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                                      : 'bg-amber-50 text-amber-800 border-amber-300'
-                                  }`}>
-                                    {cls.status === 'MET' ? (
-                                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                    ) : (
-                                      <AlertTriangle className="w-4 h-4 text-amber-600" />
-                                    )}
-                                    <span>{cls.status === 'MET' ? 'BENCHMARK MET' : 'CQI GAP'}</span>
-                                  </span>
-
-                                  {cls.status === 'GAP' && (
-                                    <button
-                                      onClick={() => handleOpenDirectiveFor(cls.courseCode, cls.section, faculty.name)}
-                                      className="px-3 py-1.5 rounded-xl bg-[#F15A24] text-white text-xs font-bold hover:bg-[#D94F1E] transition shadow-xs cursor-pointer flex items-center gap-1.5"
-                                    >
-                                      <Send className="w-3.5 h-3.5" />
-                                      <span>Issue Directive</span>
-                                    </button>
-                                  )}
-                                </div>
-
-                              </div>
-
-                              {/* Student Attainment Progress Bar */}
-                              <div className="bg-slate-50 rounded-xl border border-slate-200/80 p-4 space-y-2">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs sm:text-sm">
-                                  <div className="font-extrabold text-slate-900 flex items-center gap-2">
-                                    <Target className="w-4 h-4 text-[#F15A24]" />
-                                    <span>Students Attained CO Benchmark (≥ 60% Raw Score):</span>
-                                    <span className="font-black text-slate-950 underline decoration-[#F15A24] underline-offset-4">
-                                      {cls.attainedCount} / {cls.enrolled} Students ({cls.attainedPercent}%)
-                                    </span>
-                                  </div>
-                                  <div className="text-xs font-bold text-slate-600">
-                                    Variance: <span className="font-mono text-slate-900">{cls.variance}</span>
-                                  </div>
-                                </div>
-
-                                {/* Visual Progress Bar with Threshold Marker */}
-                                <div className="h-3 w-full bg-slate-200/80 rounded-full overflow-hidden relative">
-                                  <div 
-                                    className={`h-full transition-all duration-500 rounded-full ${
-                                      cls.status === 'MET' ? 'bg-[#233876]' : 'bg-amber-500'
-                                    }`}
-                                    style={{ width: `${Math.min(100, cls.attainedPercent)}%` }}
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Action to Toggle Detailed Breakdown */}
-                              <div className="flex items-center justify-between pt-1">
-                                <button
-                                  onClick={() => setExpandedClassCo(isExpanded ? null : cls.id)}
-                                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#F15A24] hover:underline cursor-pointer"
-                                >
-                                  {isExpanded ? (
-                                    <>
-                                      <ChevronUp className="w-4 h-4 text-[#F15A24]" />
-                                      <span>Hide Detailed CO1–CO5 Student Attainment</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ChevronDown className="w-4 h-4 text-[#F15A24]" />
-                                      <span>Inspect Detailed Student Counts for Each Course Outcome ({cls.cos.length} COs)</span>
-                                    </>
-                                  )}
-                                </button>
-
-                                <span className="text-xs font-semibold text-slate-500">
-                                  {cls.remarks.includes('CQI') ? '⚠️ Remediation Directive Recommended' : '✓ Standard Continuous Evaluation'}
-                                </span>
-                              </div>
-
-                              {/* Detailed CO Breakdown Table (Expanded with High Readability) */}
-                              {isExpanded && (
-                                <div className="bg-slate-50/90 rounded-xl border border-slate-200 p-5 space-y-4 animate-in fade-in duration-200">
-                                  <div className="text-xs font-black uppercase text-slate-800 tracking-wider flex items-center justify-between border-b border-slate-200 pb-2">
-                                    <span>Course Outcomes Competency &amp; Student Attainment Breakdown</span>
-                                    <span className="text-slate-500 font-semibold">Passing Threshold: $\ge$ 60%</span>
-                                  </div>
-
-                                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-                                    {cls.cos.map((co) => (
-                                      <div 
-                                        key={co.code}
-                                        className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-2xs hover:border-slate-300 transition"
-                                      >
-                                        <div className="flex items-center justify-between">
-                                          <span className="font-black text-[#233876] text-sm">{co.code}</span>
-                                          <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">
-                                            {co.bloom}
-                                          </span>
-                                        </div>
-                                        <p className="text-xs font-medium text-slate-700 line-clamp-2" title={co.title}>
-                                          {co.title}
-                                        </p>
-                                        <div className="pt-2 border-t border-slate-100 space-y-1">
-                                          <div className="flex justify-between text-xs">
-                                            <span className="text-slate-500 font-medium">Attained:</span>
-                                            <span className="font-bold text-slate-900">{co.attainedCount} / {co.totalStudents}</span>
-                                          </div>
-                                          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                            <div 
-                                              className={`h-full rounded-full ${co.status === 'MET' ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                                              style={{ width: `${co.attainedPercent}%` }}
-                                            />
-                                          </div>
-                                          <div className="flex justify-between items-center pt-1 text-xs">
-                                            <span className="font-extrabold text-slate-800">{co.attainedPercent}%</span>
-                                            <span className={`px-2 py-0.5 rounded text-xs font-black ${
-                                              co.status === 'MET'
-                                                ? 'bg-emerald-100 text-emerald-800'
-                                                : 'bg-rose-100 text-rose-800'
-                                            }`}>
-                                              {co.status === 'MET' ? 'MET' : 'GAP'}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-
-                                  {/* HOD Continuous Quality Improvement (CQI) Remark */}
-                                  <div className="pt-2 border-t border-slate-200 text-xs">
-                                    <span className="font-black text-slate-900 mr-1.5">HOD Observation &amp; CQI Mandate:</span>
-                                    <span className="text-slate-700 font-medium">{cls.remarks}</span>
-                                  </div>
-                                </div>
-                              )}
-
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                  </div>
-                ))}
-              </div>
-
-            </div>
-          )}
-
-          {/* ======================================================== */}
-          {/* TAB 2: COURSE OUTCOME ATTAINMENT & CQI ANALYSIS LEDGER  */}
-          {/* ======================================================== */}
-          {hodTab === 'courses' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <h2 className="text-base sm:text-lg font-black text-slate-900">
-                    {activeDept.name} • Course Outcome Attainment &amp; CQI Analysis Ledger
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Continuous internal evaluation (80% Direct CIE/SEE) combined with 20% indirect student survey feedback.
-                  </p>
-                </div>
-
-                {/* Course Filters */}
-                <div className="flex items-center gap-2">
+              {/* Error Retry Banner */}
+              {rosterError && (
+                <div className="p-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-4 text-xs">
+                  <span className="font-bold text-rose-800">{rosterError}</span>
                   <button
-                    onClick={() => setCourseFilter('ALL')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      courseFilter === 'ALL'
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                    }`}
+                    onClick={() => fetchRoster(selectedDepartmentId)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700"
                   >
-                    All Courses ({activeDept.courses.length})
-                  </button>
-                  <button
-                    onClick={() => setCourseFilter('MET')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      courseFilter === 'MET'
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                    }`}
-                  >
-                    Target Met (4)
-                  </button>
-                  <button
-                    onClick={() => setCourseFilter('GAP')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      courseFilter === 'GAP'
-                        ? 'bg-amber-600 text-white border-amber-600'
-                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                    }`}
-                  >
-                    CQI Gaps (1)
+                    Retry
                   </button>
                 </div>
-              </div>
+              )}
 
-              {/* High-Readability Data Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px] text-left text-xs sm:text-sm">
-                  <thead>
-                    <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
-                      <th className="py-3.5 px-4">Course &amp; Code</th>
-                      <th className="py-3.5 px-4">Course Lead / Faculty</th>
-                      <th className="py-3.5 px-4">Direct (80%)</th>
-                      <th className="py-3.5 px-4">Indirect (20%)</th>
-                      <th className="py-3.5 px-4 min-w-[170px]">Final vs Target (80%)</th>
-                      <th className="py-3.5 px-4">NBA Status</th>
-                      <th className="py-3.5 px-4">CQI Improvement Action</th>
-                      <th className="py-3.5 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredCourses.map((item) => (
-                      <tr key={item.code} className="hover:bg-slate-50/80 transition">
-                        <td className="py-4 px-4 font-bold text-slate-900">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-black text-[#233876]">{item.code}</span>
-                            <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600">
-                              {item.credits} Cr
-                            </span>
-                          </div>
-                          <div className="text-xs font-medium text-slate-600 mt-0.5">{item.name}</div>
-                        </td>
-                        <td className="py-4 px-4 font-bold text-slate-800 text-xs sm:text-sm">
-                          {item.faculty}
-                        </td>
-                        <td className="py-4 px-4 font-bold text-slate-700">{item.direct}%</td>
-                        <td className="py-4 px-4 font-bold text-slate-700">{item.indirect}%</td>
-                        
-                        {/* Final Attainment Visual Gauge */}
-                        <td className="py-4 px-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between text-xs font-extrabold">
-                              <span className={item.status === 'MET' ? 'text-emerald-700 font-black' : 'text-amber-700 font-black'}>
-                                {item.final}%
-                              </span>
-                              <span className="text-slate-600 font-semibold text-xs font-semibold">
-                                Target: {item.target}%
-                              </span>
-                            </div>
-                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
-                              <div 
-                                className={`h-full rounded-full transition-all duration-500 ${
-                                  item.status === 'MET' ? 'bg-emerald-500' : 'bg-amber-500'
-                                }`}
-                                style={{ width: `${Math.min(item.final, 100)}%` }}
-                              />
-                              <div 
-                                className="absolute top-0 bottom-0 w-0.5 bg-slate-800 z-10" 
-                                style={{ left: `${item.target}%` }}
-                                title="Target: 80%" 
-                              />
-                            </div>
-                            <div className="text-xs font-semibold font-semibold text-slate-500">
-                              {item.status === 'MET' ? (
-                                <span className="text-emerald-700">+{((item.final - item.target)).toFixed(1)}% Margin</span>
-                              ) : (
-                                <span className="text-amber-700">-{((item.target - item.final)).toFixed(1)}% Gap</span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Status Badge */}
-                        <td className="py-4 px-4">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
-                            item.status === 'MET'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                              : 'bg-amber-50 text-amber-900 border border-amber-300'
-                          }`}>
-                            {item.status === 'MET' ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>BENCHMARK MET</span>
-                              </>
-                            ) : (
-                              <>
-                                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                                <span>GAP DETECTED</span>
-                              </>
-                            )}
-                          </span>
-                        </td>
-
-                        {/* CQI Action Plan */}
-                        <td className="py-4 px-4 text-xs font-medium text-slate-700 max-w-sm">
-                          {item.cqi}
-                        </td>
-
-                        {/* Action Trigger */}
-                        <td className="py-4 px-4 text-right">
-                          {item.status === 'GAP' ? (
-                            <button
-                              onClick={() => handleOpenDirectiveFor(item.code, 'Section D', item.faculty)}
-                              className="px-3 py-1.5 rounded-xl bg-[#F15A24] text-white font-bold text-xs hover:bg-[#D94F1E] shadow-xs cursor-pointer inline-flex items-center gap-1.5"
-                            >
-                              <Send className="w-3.5 h-3.5" />
-                              <span>Remediate</span>
-                            </button>
-                          ) : (
-                            <Link
-                              href="/co-attainment"
-                              className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer inline-flex items-center gap-1"
-                            >
-                              <span>Inspect</span>
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </Link>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-            </div>
-          )}
-
-          {/* ======================================================== */}
-          {/* TAB 3: AT-RISK STUDENTS & EARLY INTERVENTION WATCHLIST    */}
-          {/* ======================================================== */}
-          {hodTab === 'at_risk' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 mb-1">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Early Academic Warning System</span>
-                  </div>
-                  <h2 className="text-base sm:text-lg font-black text-slate-900">
-                    Under-Performing &amp; At-Risk Student Cohort Watchlist
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Students currently scoring below the 60% Course Outcome threshold in continuous internal evaluation (CIA) or with attendance below 75%.
-                  </p>
+              {/* Loading Skeleton */}
+              {isLoadingRoster ? (
+                <div className="p-6 space-y-4 animate-pulse">
+                  {[0, 1, 2].map((idx) => (
+                    <div key={idx} className="h-16 bg-slate-100 rounded-xl" />
+                  ))}
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      setAtRiskStudents(prev => prev.map(s => ({ ...s, remedialStatus: 'CLINIC_SCHEDULED' })));
-                      showToast('Remedial problem clinics scheduled for all flagged students.');
-                    }}
-                    className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-2"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Schedule Mass Problem Clinic</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 3 Summary Badges */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 flex items-center gap-3">
-                  <AlertOctagon className="w-6 h-6 text-amber-600 shrink-0" />
-                  <div>
-                    <div className="text-sm font-black">{atRiskStudents.length} Students Flagged</div>
-                    <div className="text-xs text-amber-700">Identified with Course Outcome gaps</div>
+              ) : filteredRoster.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <div className="text-sm font-black text-slate-800">No Matching Course Offerings</div>
+                  <div className="text-xs font-medium text-slate-500">
+                    Adjust your filter or add active offerings in the department.
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 flex items-center gap-3">
-                  <Target className="w-6 h-6 text-slate-500 shrink-0" />
-                  <div>
-                    <div className="text-sm font-black">Passing Threshold: ≥ 60%</div>
-                    <div className="text-xs text-slate-500">Continuous Internal Assessment</div>
-                  </div>
-                </div>
-                <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-center gap-3">
-                  <Calendar className="w-6 h-6 text-blue-600 shrink-0" />
-                  <div>
-                    <div className="text-sm font-black">Remedial Action Available</div>
-                    <div className="text-xs text-blue-700">6-Hour Problem Clinics Mandated</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* At-Risk Students Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-left text-xs sm:text-sm">
-                  <thead>
-                    <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
-                      <th className="py-3.5 px-4">Student Name &amp; UID</th>
-                      <th className="py-3.5 px-4">Section</th>
-                      <th className="py-3.5 px-4">Course &amp; Lagging Outcome</th>
-                      <th className="py-3.5 px-4">CIA Raw Score (Pass: 60%)</th>
-                      <th className="py-3.5 px-4">Attendance</th>
-                      <th className="py-3.5 px-4">Remedial Status</th>
-                      <th className="py-3.5 px-4 text-right">HOD Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {atRiskStudents.map((student) => (
-                      <tr key={student.id} className="hover:bg-slate-50/80 transition">
-                        <td className="py-4 px-4 font-bold text-slate-900">
-                          <div className="font-black text-sm">{student.name}</div>
-                          <div className="text-xs text-slate-500 font-mono font-semibold">UID: {student.uid}</div>
-                        </td>
-                        <td className="py-4 px-4 font-bold text-slate-700">{student.section}</td>
-                        <td className="py-4 px-4">
-                          <div className="font-bold text-slate-900 text-xs sm:text-sm">{student.courseCode} — {student.courseName}</div>
-                          <div className="inline-block mt-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                            {student.laggingCo}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="font-black text-rose-700 text-sm">
-                            {student.currentMarks} / {student.totalMarks} <span className="text-xs text-slate-500">({((student.currentMarks/student.totalMarks)*100).toFixed(1)}%)</span>
-                          </div>
-                          <div className="w-28 bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5">
-                            <div 
-                              className="bg-rose-500 h-full rounded-full" 
-                              style={{ width: `${(student.currentMarks/student.totalMarks)*100}%` }}
-                            />
-                          </div>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2.5 py-1 rounded-lg font-black text-xs ${
-                            student.attendancePercent < 75
-                              ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                              : 'bg-slate-100 text-slate-800'
-                          }`}>
-                            {student.attendancePercent}% {student.attendancePercent < 75 && '(<75% Min)'}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
-                            student.remedialStatus === 'CLINIC_SCHEDULED'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                              : 'bg-amber-50 text-amber-800 border border-amber-300'
-                          }`}>
-                            {student.remedialStatus === 'CLINIC_SCHEDULED' ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Clinic Dispatched</span>
-                              </>
-                            ) : (
-                              <>
-                                <Clock className="w-3.5 h-3.5 text-amber-600" />
-                                <span>Action Pending</span>
-                              </>
-                            )}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-right">
-                          <button
-                            onClick={() => {
-                              setAtRiskStudents(prev => prev.map(s => s.id === student.id ? { ...s, remedialStatus: 'CLINIC_SCHEDULED' } : s));
-                              showToast(`Remedial clinic assigned for ${student.name} (${student.uid}).`);
-                            }}
-                            className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 font-bold text-xs transition cursor-pointer shadow-2xs"
-                          >
-                            Assign Clinic
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-            </div>
-          )}
-
-          {/* ======================================================== */}
-          {/* TAB 4: NBA SAR CRITERION 3 COMPLIANCE MATRIX             */}
-          {/* ======================================================== */}
-          {hodTab === 'nba_matrix' && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#233876] text-xs font-bold border border-blue-200 mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#233876]" />
-                    <span>Washington Accord NBA Tier-I Self Assessment Report</span>
-                  </div>
-                  <h2 className="text-base sm:text-lg font-black text-slate-900">
-                    Criterion 3: Course Outcomes &amp; Program Outcomes Compliance
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Executive summary of program outcomes attainment and continuous improvement records ready for external peer inspection.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleExportSarDossier}
-                    className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-2"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Download Official SAR Dossier</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 3 Sub-Criterion Breakdown Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.1</span>
-                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-emerald-100 text-emerald-800">100% Compliant</span>
-                  </div>
-                  <div className="text-sm font-black text-slate-900">Course Outcomes &amp; Correlation to POs/PSOs</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    All curriculum course syllabi define 4 to 5 measurable COs mapped to PO1-PO12 using 3-level Bloom rubrics.
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.2</span>
-                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-emerald-100 text-emerald-800">81.7% Avg Attainment</span>
-                  </div>
-                  <div className="text-sm font-black text-slate-900">Attainment of Course Outcomes</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Calculated using 80% Direct CIE/SEE marks and 20% indirect student exit feedback against the 80.0% benchmark.
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-500 uppercase">Criterion 3.3</span>
-                    <span className="px-2.5 py-0.5 rounded text-xs font-black bg-blue-100 text-[#233876]">Grade A Ready</span>
-                  </div>
-                  <div className="text-sm font-black text-slate-900">Attainment of Program Outcomes</div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    All 12 POs and 2 PSOs have verified matrix weights, with 13 out of 14 outcomes meeting the target threshold.
-                  </p>
-                </div>
-              </div>
-
-              {/* Complete Program Outcomes Rollup Table */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase text-slate-700 tracking-wider">
-                    Program Outcomes (PO1–PO12 &amp; PSO1–PSO2) Department Attainment Rollup
-                  </h3>
-                  <span className="text-xs font-semibold text-slate-500">Benchmark Target: 80.0% (Level 3 Attainment)</span>
-                </div>
-
+              ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm">
+                  <table className="w-full min-w-[980px] text-left text-xs">
                     <thead>
-                      <tr className="border-b-2 border-slate-200 text-xs font-black uppercase tracking-wider text-slate-600 bg-slate-50">
-                        <th className="py-3 px-3.5">Outcome Code</th>
-                        <th className="py-3 px-3.5">Graduate Attribute Title</th>
-                        <th className="py-3 px-3.5">Target</th>
-                        <th className="py-3 px-3.5 min-w-[150px]">Attained %</th>
-                        <th className="py-3 px-3.5">Attainment Level</th>
-                        <th className="py-3 px-3.5 text-right">Status</th>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-black uppercase tracking-wider text-slate-600">
+                        <th className="py-3.5 px-4">Course &amp; Section</th>
+                        <th className="py-3.5 px-4">Faculty</th>
+                        <th className="py-3.5 px-4">Cohort</th>
+                        <th className="py-3.5 px-4 min-w-[150px]">Marks Entry</th>
+                        <th className="py-3.5 px-4">CO1–CO5 Attainment</th>
+                        <th className="py-3.5 px-4 text-right">Status &amp; Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {[
-                        { code: 'PO1', title: 'Engineering Knowledge', target: 80.0, attained: 84.5, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO2', title: 'Problem Analysis', target: 80.0, attained: 82.1, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO3', title: 'Design & Development of Solutions', target: 80.0, attained: 81.3, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO4', title: 'Conduct Investigations of Complex Problems', target: 80.0, attained: 80.8, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO5', title: 'Modern Tool Usage', target: 80.0, attained: 86.2, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO6', title: 'The Engineer and Society', target: 80.0, attained: 81.0, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO7', title: 'Environment and Sustainability', target: 80.0, attained: 83.4, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO8', title: 'Ethics', target: 80.0, attained: 88.0, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO9', title: 'Individual and Team Work', target: 80.0, attained: 85.5, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO10', title: 'Communication', target: 80.0, attained: 82.0, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PO11', title: 'Project Management & Finance', target: 80.0, attained: 76.5, level: 'Level 2 (Medium)', status: 'GAP' },
-                        { code: 'PO12', title: 'Life-long Learning', target: 80.0, attained: 81.8, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PSO1', title: 'Software Architecture & System Design', target: 80.0, attained: 83.0, level: 'Level 3 (High)', status: 'MET' },
-                        { code: 'PSO2', title: 'Algorithmic Efficiency & Data Intelligence', target: 80.0, attained: 82.4, level: 'Level 3 (High)', status: 'MET' },
-                      ].map((po) => (
-                        <tr key={po.code} className="hover:bg-slate-50/80 transition">
-                          <td className="py-3 px-3.5 font-black text-[#233876]">{po.code}</td>
-                          <td className="py-3 px-3.5 font-bold text-slate-800">{po.title}</td>
-                          <td className="py-3 px-3.5 font-bold text-slate-500">{po.target}%</td>
-                          <td className="py-3 px-3.5">
-                            <div className="space-y-1">
-                              <span className={`font-black ${po.status === 'MET' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                                {po.attained}%
-                              </span>
-                              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                <div 
-                                  className={`h-full rounded-full ${po.status === 'MET' ? 'bg-emerald-500' : 'bg-amber-500'}`}
-                                  style={{ width: `${po.attained}%` }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3.5 font-semibold text-slate-700">{po.level}</td>
-                          <td className="py-3.5 px-3.5 text-right">
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
-                              po.status === 'MET'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                                : 'bg-amber-50 text-amber-800 border border-amber-300'
-                            }`}>
-                              {po.status === 'MET' ? 'MET' : 'GAP'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
+                      {filteredRoster.map((row) => {
+                        const initials = row.faculty
+                          ? row.faculty.fullName
+                              .replace(/^(Dr\.|Prof\.|Mr\.|Ms\.)\s*/i, '')
+                              .split(/\s+/)
+                              .map((p) => p[0])
+                              .slice(0, 2)
+                              .join('')
+                              .toUpperCase()
+                          : '—';
+
+                        const activeExpandedCo = row.coBreakdown.find(
+                          (co) => `${row.offeringId}-${co.code}` === expandedRosterCoKey
+                        );
+
+                        return (
+                          <React.Fragment key={row.offeringId}>
+                            <tr className="hover:bg-slate-50/70 transition">
+                              {/* 1. Course & Section */}
+                              <td className="py-4 px-4">
+                                <div className="flex items-center gap-2">
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#233876] text-white text-xs font-black tracking-wide">
+                                    {row.course.code} • Sec {row.section}
+                                  </span>
+                                  <span className="text-xs font-bold text-slate-500">
+                                    Sem {row.course.semester}
+                                  </span>
+                                </div>
+                                <div className="text-xs font-bold text-slate-900 mt-1">
+                                  {row.course.title}
+                                </div>
+                              </td>
+
+                              {/* 2. Faculty */}
+                              <td className="py-4 px-4">
+                                {row.faculty ? (
+                                  <div className="flex items-center gap-2.5">
+                                    <div className="w-8 h-8 rounded-lg bg-[#F15A24]/15 text-[#F15A24] border border-[#F15A24]/30 flex items-center justify-center text-xs font-black shrink-0">
+                                      {initials}
+                                    </div>
+                                    <span className="text-xs font-bold text-slate-900">
+                                      {row.faculty.fullName}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">
+                                    Unassigned
+                                  </span>
+                                )}
+                              </td>
+
+                              {/* 3. Cohort */}
+                              <td className="py-4 px-4">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+                                  <Users className="w-3.5 h-3.5 text-slate-500" />
+                                  <span>{row.enrolledCount} Students</span>
+                                </span>
+                              </td>
+
+                              {/* 4. Marks Entry Progress */}
+                              <td className="py-4 px-4">
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center justify-between text-xs font-bold">
+                                    <span className="text-slate-700">{row.marksCompletionPercent}%</span>
+                                    <span className="text-slate-500">
+                                      {row.marksCompletionPercent === 100 ? 'Complete' : 'In Progress'}
+                                    </span>
+                                  </div>
+                                  <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full transition-all ${
+                                        row.marksCompletionPercent === 100
+                                          ? 'bg-emerald-500'
+                                          : 'bg-[#233876]'
+                                      }`}
+                                      style={{ width: `${row.marksCompletionPercent}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </td>
+
+                              {/* 5. CO1–CO5 Visual Strip */}
+                              <td className="py-4 px-4">
+                                {row.coBreakdown.length === 0 ? (
+                                  <span className="text-xs font-semibold text-slate-500">No COs</span>
+                                ) : (
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {row.coBreakdown.map((co) => {
+                                      const coKey = `${row.offeringId}-${co.code}`;
+                                      const isSelected = expandedRosterCoKey === coKey;
+                                      return (
+                                        <button
+                                          key={co.id}
+                                          type="button"
+                                          onClick={() =>
+                                            setExpandedRosterCoKey(isSelected ? null : coKey)
+                                          }
+                                          title={`${co.code} (${co.bloomLevel}) — Click for details`}
+                                          className={`px-2 py-1 rounded-lg text-xs font-black border transition cursor-pointer flex items-center gap-1 ${
+                                            co.status === 'MET'
+                                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                              : co.status === 'GAP'
+                                                ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                                                : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                                          } ${isSelected ? 'ring-2 ring-[#233876]/40' : ''}`}
+                                        >
+                                          <span>{co.code}</span>
+                                          <span>
+                                            {co.attainmentPercent !== null
+                                              ? `${Math.round(co.attainmentPercent)}%`
+                                              : '—'}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </td>
+
+                              {/* 6. Status & Action */}
+                              <td className="py-4 px-4 text-right">
+                                <div className="inline-flex items-center justify-end gap-2">
+                                  <span
+                                    className={`px-2.5 py-1 rounded-full text-xs font-black border ${
+                                      row.overallStatus === 'MET'
+                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                        : row.overallStatus === 'GAP'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                                    }`}
+                                  >
+                                    {row.overallStatus}
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOpenDirectiveFor(
+                                        row.course.code,
+                                        `Section ${row.section}`,
+                                        row.faculty?.fullName || 'Course Faculty'
+                                      )
+                                    }
+                                    className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                                  >
+                                    Assign CQI
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      row.faculty
+                                        ? handleSelectEntity('FACULTY', row.faculty.id)
+                                        : handleSelectEntity('COURSE', row.course.id)
+                                    }
+                                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
+                                  >
+                                    View 360°
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+
+                            {/* Expandable CO Detail Strip on Click */}
+                            {activeExpandedCo && (
+                              <tr className="bg-slate-50/90">
+                                <td colSpan={6} className="px-4 py-3 border-t border-slate-200">
+                                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                      <span className="px-2.5 py-0.5 rounded-md bg-[#233876] text-white font-black">
+                                        {activeExpandedCo.code}
+                                      </span>
+                                      <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-700">
+                                        Bloom&apos;s: {activeExpandedCo.bloomLevel}
+                                      </span>
+                                      <span className="font-semibold text-slate-800">
+                                        {activeExpandedCo.description}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-3 shrink-0">
+                                      <span className="font-black text-slate-900">
+                                        Score:{' '}
+                                        {activeExpandedCo.attainmentPercent !== null
+                                          ? `${activeExpandedCo.attainmentPercent}%`
+                                          : 'Pending'}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setExpandedRosterCoKey(null)}
+                                        className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                                        aria-label="Close CO details"
+                                      >
+                                        <X className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB 2: COURSE OUTCOME ATTAINMENT & CQI LEDGER (VISUAL)   */}
+          {/* ======================================================== */}
+          {hodTab === 'courses' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+              
+              {/* Filter Strip */}
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: 'ALL', label: `All COs (${coLedgerItems.length})` },
+                    {
+                      key: 'GAP',
+                      label: `Gap (< 80%) (${coLedgerItems.filter((c) => c.status === 'GAP').length})`,
+                    },
+                    {
+                      key: 'MET',
+                      label: `Met (≥ 80%) (${coLedgerItems.filter((c) => c.status === 'MET').length})`,
+                    },
+                    {
+                      key: 'PENDING',
+                      label: `Pending (${coLedgerItems.filter((c) => c.status === 'PENDING').length})`,
+                    },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setCoLedgerFilter(f.key as any)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        coLedgerFilter === f.key
+                          ? f.key === 'GAP'
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : f.key === 'MET'
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : f.key === 'PENDING'
+                                ? 'bg-[#233876] text-white border-[#233876]'
+                                : 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Course Dropdown Filter */}
+                <div className="flex items-center gap-2">
+                  <label htmlFor="co-ledger-course-filter" className="text-xs font-bold text-slate-600">
+                    Course:
+                  </label>
+                  <select
+                    id="co-ledger-course-filter"
+                    value={coLedgerCourseFilter}
+                    onChange={(e) => setCoLedgerCourseFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#F15A24]/20 cursor-pointer"
+                  >
+                    <option value="ALL">All Courses ({coLedgerCourses.length})</option>
+                    {coLedgerCourses.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} — {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              {/* Official Signoff Block */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-                <div>
-                  <div className="font-black text-slate-900">Official Institutional Verification Authority:</div>
-                  <div className="text-slate-600 mt-0.5">
-                    {activeDept.hodName} • {activeDept.hodTitle}
+              {/* Error Retry Banner */}
+              {coLedgerError && (
+                <div className="p-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-4 text-xs">
+                  <span className="font-bold text-rose-800">{coLedgerError}</span>
+                  <button
+                    onClick={() => fetchCoLedger(selectedDepartmentId)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {/* Loading Skeleton or Table */}
+              {isLoadingCoLedger ? (
+                <div className="p-6 space-y-3 animate-pulse">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div key={idx} className="h-14 bg-slate-100 rounded-xl" />
+                  ))}
+                </div>
+              ) : filteredCoLedger.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <div className="text-sm font-black text-slate-800">No Matching Course Outcomes</div>
+                  <div className="text-xs font-medium text-slate-500">
+                    Adjust your status or course filter to inspect other outcomes.
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-black text-xs border border-emerald-300">
-                    ✓ Verified for NBA External Evaluation AY 2026-27
-                  </span>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[960px] text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-black uppercase tracking-wider text-slate-600">
+                        <th className="py-3.5 px-4">Course &amp; CO</th>
+                        <th className="py-3.5 px-4 min-w-[230px]">Direct (80%) &amp; Indirect (20%)</th>
+                        <th className="py-3.5 px-4">Final Attainment</th>
+                        <th className="py-3.5 px-4">Diagnostic Signal</th>
+                        <th className="py-3.5 px-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredCoLedger.map((item) => {
+                        const levelBadgeClass =
+                          item.attainmentLevel === 'L3'
+                            ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                            : item.attainmentLevel === 'L2'
+                              ? 'bg-amber-100 text-amber-900 border-amber-300'
+                              : item.attainmentLevel === 'L1' || item.attainmentLevel === 'L0'
+                                ? 'bg-orange-100 text-[#F15A24] border-orange-300'
+                                : 'bg-slate-100 text-slate-600 border-slate-200';
+
+                        return (
+                          <tr key={item.coId} className="hover:bg-slate-50/70 transition">
+                            {/* 1. Course & CO */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-2.5 py-1 rounded-lg bg-[#233876] text-white text-xs font-black">
+                                  {item.courseCode} • {item.coCode}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                                  {item.bloomLevel}
+                                </span>
+                              </div>
+                              <div className="text-xs font-semibold text-slate-600 mt-1 truncate max-w-xs">
+                                {item.courseTitle} {item.section !== '—' ? `• Sec ${item.section}` : ''}
+                              </div>
+                            </td>
+
+                            {/* 2. Direct (80%) & Indirect (20%) Dual Mini Progress Bars */}
+                            <td className="py-3.5 px-4">
+                              <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-20 text-xs font-bold text-slate-600 shrink-0">Direct (80%)</span>
+                                  <div className="flex-1 bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                    <div
+                                      className="bg-[#233876] h-full rounded-full transition-all"
+                                      style={{ width: `${Math.min(100, item.directPercent ?? 0)}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-12 text-right text-xs font-black text-slate-900">
+                                    {item.directPercent !== null ? `${item.directPercent}%` : '—'}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="w-20 text-xs font-bold text-slate-600 shrink-0">Indirect (20%)</span>
+                                  <div className="flex-1 bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                    <div
+                                      className="bg-emerald-500 h-full rounded-full transition-all"
+                                      style={{ width: `${Math.min(100, item.indirectPercent ?? 0)}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-12 text-right text-xs font-black text-slate-900">
+                                    {item.indirectPercent !== null ? `${item.indirectPercent}%` : '—'}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* 3. Final Attainment + NBA Level Pill */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-2">
+                                <span className="text-base font-black text-slate-900">
+                                  {item.finalPercent !== null ? `${item.finalPercent}%` : '—'}
+                                </span>
+                                <span className={`px-2 py-0.5 rounded-md text-xs font-black border ${levelBadgeClass}`}>
+                                  {item.attainmentLevel}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-xs font-black border ${
+                                    item.status === 'MET'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : item.status === 'GAP'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </div>
+                            </td>
+
+                            {/* 4. Diagnostic Signal */}
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${
+                                  item.status === 'MET'
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    : item.status === 'GAP'
+                                      ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                      : 'bg-slate-100 text-slate-700 border-slate-200'
+                                }`}
+                              >
+                                {item.status === 'MET' ? (
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : item.status === 'GAP' ? (
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                                ) : (
+                                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                                )}
+                                <span>{item.rootCauseTag}</span>
+                              </span>
+                            </td>
+
+                            {/* 5. Action */}
+                            <td className="py-3.5 px-4 text-right">
+                              {item.status === 'GAP' ? (
+                                item.hasActiveCqi ? (
+                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                    <span>CQI Active</span>
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setDirectiveCourse(item.courseCode);
+                                      setDirectiveSection(
+                                        item.section !== '—' ? `Section ${item.section}` : 'All Sections'
+                                      );
+                                      setDirectiveFaculty(item.facultyName);
+                                      setDirectiveNotes(
+                                        `CQI remedial action for ${item.courseCode} ${item.coCode} (${item.rootCauseTag}).`
+                                      );
+                                      setIsDirectiveModalOpen(true);
+                                    }}
+                                    className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                                  >
+                                    <Send className="w-3.5 h-3.5" />
+                                    <span>Issue CQI</span>
+                                  </button>
+                                )
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectEntity('COURSE', item.courseCode)}
+                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
+                                >
+                                  View 360°
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB 3: AT-RISK STUDENTS WATCHLIST (VISUAL-FIRST)         */}
+          {/* ======================================================== */}
+          {hodTab === 'at_risk' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+              
+              {/* Clean Top Bar: Filter Pills, Course Filter & Bulk Mass Clinic */}
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: 'ALL', label: `All At-Risk (${atRiskItems.length})` },
+                    {
+                      key: 'CRITICAL',
+                      label: `Critical (< 45%) (${atRiskItems.filter((s) => s.riskLevel === 'CRITICAL').length})`,
+                    },
+                    {
+                      key: 'NEEDS_INTERVENTION',
+                      label: `Needs Intervention (${atRiskItems.filter((s) => !s.hasActiveIntervention).length})`,
+                    },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setAtRiskFilter(f.key as any)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        atRiskFilter === f.key
+                          ? f.key === 'CRITICAL'
+                            ? 'bg-[#F15A24] text-white border-[#F15A24]'
+                            : f.key === 'NEEDS_INTERVENTION'
+                              ? 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+
+                  <select
+                    value={atRiskCourseFilter}
+                    onChange={(e) => setAtRiskCourseFilter(e.target.value)}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">All Courses</option>
+                    {coLedgerCourses.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {filteredAtRisk.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const visibleIds = filteredAtRisk.map((s) => s.studentId);
+                        const allSelected = visibleIds.every((id) => selectedAtRiskIds.includes(id));
+                        setSelectedAtRiskIds(allSelected ? [] : visibleIds);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold transition cursor-pointer"
+                    >
+                      {filteredAtRisk.every((s) => selectedAtRiskIds.includes(s.studentId))
+                        ? 'Clear Selection'
+                        : `Select All (${filteredAtRisk.length})`}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={selectedAtRiskIds.length === 0 || isSchedulingClinic}
+                    onClick={handleScheduleMassClinic}
+                    className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>
+                      {isSchedulingClinic
+                        ? 'Scheduling...'
+                        : `Schedule Mass Problem Clinic (${selectedAtRiskIds.length} Selected)`}
+                    </span>
+                  </button>
                 </div>
               </div>
 
+              {/* Error Retry Banner */}
+              {atRiskError && (
+                <div className="p-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-4 text-xs">
+                  <span className="font-bold text-rose-800">{atRiskError}</span>
+                  <button
+                    onClick={() => fetchAtRisk(selectedDepartmentId)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {/* Loading Skeleton or Table */}
+              {isLoadingAtRisk ? (
+                <div className="p-6 space-y-3 animate-pulse">
+                  {[0, 1, 2].map((idx) => (
+                    <div key={idx} className="h-14 bg-slate-100 rounded-xl" />
+                  ))}
+                </div>
+              ) : filteredAtRisk.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <div className="text-sm font-black text-emerald-800">No At-Risk Students Flagged</div>
+                  <div className="text-xs font-medium text-slate-500">
+                    All evaluated students in this view are meeting the 60% threshold.
+                  </div>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[960px] text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-black uppercase tracking-wider text-slate-600">
+                        <th className="py-3.5 px-4 w-10">
+                          <input
+                            type="checkbox"
+                            aria-label="Select all visible at-risk students"
+                            checked={
+                              filteredAtRisk.length > 0 &&
+                              filteredAtRisk.every((s) => selectedAtRiskIds.includes(s.studentId))
+                            }
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedAtRiskIds(filteredAtRisk.map((s) => s.studentId));
+                              } else {
+                                setSelectedAtRiskIds([]);
+                              }
+                            }}
+                            className="w-4 h-4 rounded border-slate-300 text-[#F15A24] cursor-pointer"
+                          />
+                        </th>
+                        <th className="py-3.5 px-4">Student</th>
+                        <th className="py-3.5 px-4 min-w-[180px]">Overall CIA/Marks</th>
+                        <th className="py-3.5 px-4">Lagging COs</th>
+                        <th className="py-3.5 px-4">Risk Status</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredAtRisk.map((student) => {
+                        const isChecked = selectedAtRiskIds.includes(student.studentId);
+                        const initials = student.fullName
+                          .split(/\s+/)
+                          .map((p) => p[0])
+                          .slice(0, 2)
+                          .join('')
+                          .toUpperCase();
+                        const weakCourse = student.weakestCourses[0];
+                        const weakCo = student.laggingCos[0];
+
+                        return (
+                          <tr
+                            key={student.studentId}
+                            className={`transition ${
+                              isChecked ? 'bg-orange-50/40' : 'hover:bg-slate-50/70'
+                            }`}
+                          >
+                            {/* Checkbox */}
+                            <td className="py-3.5 px-4">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedAtRiskIds((prev) => [...prev, student.studentId]);
+                                  } else {
+                                    setSelectedAtRiskIds((prev) =>
+                                      prev.filter((id) => id !== student.studentId)
+                                    );
+                                  }
+                                }}
+                                aria-label={`Select ${student.fullName}`}
+                                className="w-4 h-4 rounded border-slate-300 text-[#F15A24] cursor-pointer"
+                              />
+                            </td>
+
+                            {/* Student */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-[#233876] text-white flex items-center justify-center text-xs font-black shrink-0">
+                                  {initials}
+                                </div>
+                                <div>
+                                  <div className="font-black text-slate-900 text-xs sm:text-sm">
+                                    {student.fullName}
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="font-mono text-xs font-bold text-slate-600">
+                                      {student.rollNumber}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                                      Sec {student.section}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Overall CIA/Marks */}
+                            <td className="py-3.5 px-4">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between text-xs font-black">
+                                  <span
+                                    className={
+                                      student.riskLevel === 'CRITICAL'
+                                        ? 'text-[#F15A24]'
+                                        : 'text-amber-800'
+                                    }
+                                  >
+                                    {student.overallPercent}%
+                                  </span>
+                                  <span className="text-slate-500 font-semibold">Pass: 60%</span>
+                                </div>
+                                <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      student.riskLevel === 'CRITICAL'
+                                        ? 'bg-[#F15A24]'
+                                        : 'bg-amber-500'
+                                    }`}
+                                    style={{ width: `${Math.min(100, student.overallPercent)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Lagging COs */}
+                            <td className="py-3.5 px-4">
+                              {student.laggingCos.length === 0 ? (
+                                <span className="text-xs font-semibold text-slate-500">—</span>
+                              ) : (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {student.laggingCos.slice(0, 3).map((co, idx) => (
+                                    <span
+                                      key={`${co.courseCode}-${co.coCode}-${idx}`}
+                                      className={`px-2 py-0.5 rounded-lg text-xs font-black border ${
+                                        co.percent < 45
+                                          ? 'bg-orange-50 text-[#F15A24] border-orange-300'
+                                          : 'bg-amber-50 text-amber-800 border-amber-300'
+                                      }`}
+                                    >
+                                      {co.courseCode} • {co.coCode} {Math.round(co.percent)}%
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+
+                            {/* Risk Status */}
+                            <td className="py-3.5 px-4">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-xs font-black border ${
+                                    student.riskLevel === 'CRITICAL'
+                                      ? 'bg-orange-50 text-[#F15A24] border-orange-300'
+                                      : 'bg-amber-50 text-amber-800 border-amber-300'
+                                  }`}
+                                >
+                                  {student.riskLevel === 'CRITICAL' ? 'CRITICAL' : 'AT-RISK'}
+                                </span>
+                                {student.hasActiveIntervention && (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                    <span>Clinic Scheduled</span>
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* Actions */}
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="inline-flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectEntity('STUDENT', student.studentId)}
+                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
+                                >
+                                  360° Dossier
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Assign CQI Directive"
+                                  onClick={() => {
+                                    setDirectiveCourse(weakCourse?.courseCode || weakCo?.courseCode || 'CS301');
+                                    setDirectiveCoCode(weakCo?.coCode || '');
+                                    setDirectiveSection(
+                                      student.section !== '—' ? `Section ${student.section}` : 'All Sections'
+                                    );
+                                    setDirectiveFaculty(weakCourse?.facultyName || 'Course Faculty');
+                                    setDirectiveNotes(
+                                      `Targeted CQI intervention for ${student.fullName} (${student.rollNumber}, ${student.overallPercent}%).`
+                                    );
+                                    setIsDirectiveModalOpen(true);
+                                  }}
+                                  className="p-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer"
+                                  aria-label={`Assign CQI for ${student.fullName}`}
+                                >
+                                  <Send className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB 4: NBA SAR CRITERION 3 MATRIX (VISUAL-FIRST)         */}
+          {/* ======================================================== */}
+          {hodTab === 'nba_matrix' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+              
+              {/* Compact Summary Strip + Filter Pills */}
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs">
+                    <span className="font-bold text-slate-600">POs &amp; PSOs Met:</span>
+                    <span className="font-black text-emerald-700 text-sm">
+                      {sarSummary?.metCount ?? 0} / {sarSummary?.totalOutcomes ?? 0}
+                    </span>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs">
+                    <span className="font-bold text-slate-600">Target:</span>
+                    <span className="font-black text-[#233876] text-sm">
+                      {(sarSummary?.targetBenchmark ?? 2.0).toFixed(2)} / 3.00
+                    </span>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 flex items-center gap-2 text-xs">
+                    <span className="font-bold text-slate-600">Overall Rollup Avg:</span>
+                    <span className="font-black text-slate-900 text-sm">
+                      {(sarSummary?.overallAvgScore ?? 0).toFixed(2)} / 3.00
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { key: 'ALL', label: `All (${sarOutcomes.length})` },
+                    { key: 'PO', label: `PO1–PO12 (${sarOutcomes.filter((o) => o.type === 'PO').length})` },
+                    { key: 'PSO', label: `PSO1–PSO2 (${sarOutcomes.filter((o) => o.type === 'PSO').length})` },
+                    { key: 'GAP', label: `Gap Only (${sarOutcomes.filter((o) => o.status === 'GAP').length})` },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setSarFilter(f.key as any)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                        sarFilter === f.key
+                          ? f.key === 'GAP'
+                            ? 'bg-amber-600 text-white border-amber-600'
+                            : 'bg-[#233876] text-white border-[#233876]'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Error Retry Banner */}
+              {sarError && (
+                <div className="p-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-4 text-xs">
+                  <span className="font-bold text-rose-800">{sarError}</span>
+                  <button
+                    onClick={() => fetchSarMatrix(selectedDepartmentId)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {/* Loading Skeleton or Matrix Table */}
+              {isLoadingSar ? (
+                <div className="p-6 space-y-3 animate-pulse">
+                  {[0, 1, 2, 3, 4].map((idx) => (
+                    <div key={idx} className="h-12 bg-slate-100 rounded-xl" />
+                  ))}
+                </div>
+              ) : filteredSarOutcomes.length === 0 ? (
+                <div className="p-10 text-center space-y-2">
+                  <div className="text-sm font-black text-slate-800">No Matching Outcomes</div>
+                  <div className="text-xs font-medium text-slate-500">
+                    Adjust your filter or articulate Program Outcomes for this department.
+                  </div>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[860px] text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-black uppercase tracking-wider text-slate-600">
+                        <th className="py-3.5 px-4">Outcome</th>
+                        <th className="py-3.5 px-4">Mapped Courses</th>
+                        <th className="py-3.5 px-4 min-w-[260px]">Attainment Bar (0.00 – 3.00)</th>
+                        <th className="py-3.5 px-4 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredSarOutcomes.map((po) => {
+                        const isExpanded = expandedSarOutcomeId === po.id;
+                        const score = po.attainedScore;
+                        const fillWidth = score !== null ? Math.min(100, Math.max(0, (score / 3.0) * 100)) : 0;
+                        const targetLeft = Math.min(100, Math.max(0, (po.target / 3.0) * 100));
+
+                        return (
+                          <React.Fragment key={po.id}>
+                            <tr
+                              onClick={() => setExpandedSarOutcomeId(isExpanded ? null : po.id)}
+                              className="hover:bg-slate-50/80 transition cursor-pointer"
+                            >
+                              {/* 1. Outcome */}
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center gap-2.5">
+                                  <span
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-black shrink-0 ${
+                                      po.type === 'PSO'
+                                        ? 'bg-[#F15A24] text-white'
+                                        : 'bg-[#233876] text-white'
+                                    }`}
+                                  >
+                                    {po.code}
+                                  </span>
+                                  <span className="font-bold text-slate-900 text-xs sm:text-sm truncate max-w-sm">
+                                    {po.title}
+                                  </span>
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 text-slate-400 transition-transform shrink-0 ${
+                                      isExpanded ? 'rotate-180 text-[#233876]' : ''
+                                    }`}
+                                  />
+                                </div>
+                              </td>
+
+                              {/* 2. Mapped Courses */}
+                              <td className="py-3.5 px-4">
+                                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+                                  {po.mappedCoursesCount} {po.mappedCoursesCount === 1 ? 'Course' : 'Courses'}
+                                </span>
+                              </td>
+
+                              {/* 3. Attainment Bar (0 – 3.0) with 2.00 Target Tick */}
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center gap-3">
+                                  <div className="flex-1 bg-slate-200/80 h-2.5 rounded-full overflow-hidden relative">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-300 ${
+                                        po.status === 'MET'
+                                          ? 'bg-emerald-500'
+                                          : po.status === 'GAP'
+                                            ? 'bg-amber-500'
+                                            : 'bg-slate-300'
+                                      }`}
+                                      style={{ width: `${fillWidth}%` }}
+                                    />
+                                    <div
+                                      className="absolute top-0 bottom-0 w-0.5 bg-slate-900 z-10"
+                                      style={{ left: `${targetLeft}%` }}
+                                      title={`Target: ${po.target.toFixed(2)} / 3.00`}
+                                    />
+                                  </div>
+                                  <span className="w-24 text-right font-black text-slate-900 shrink-0">
+                                    {score !== null ? `${score.toFixed(2)} / 3.00` : 'Pending'}
+                                  </span>
+                                </div>
+                              </td>
+
+                              {/* 4. Status */}
+                              <td className="py-3.5 px-4 text-right">
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-xs font-black border ${
+                                    po.status === 'MET'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : po.status === 'GAP'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  {po.status}
+                                </span>
+                              </td>
+                            </tr>
+
+                            {/* Expandable Course-Contribution Pills */}
+                            {isExpanded && (
+                              <tr className="bg-slate-50/90">
+                                <td colSpan={4} className="px-4 py-3 border-t border-slate-200">
+                                  {po.contributingCourses.length === 0 ? (
+                                    <span className="text-xs font-semibold text-slate-500">
+                                      No courses mapped to {po.code} yet.
+                                    </span>
+                                  ) : (
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="text-xs font-black text-slate-700 uppercase tracking-wider mr-1">
+                                        Contributing Courses:
+                                      </span>
+                                      {po.contributingCourses.map((cc) => (
+                                        <span
+                                          key={cc.courseCode}
+                                          title={cc.courseTitle}
+                                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs"
+                                        >
+                                          <span className="font-black text-[#233876]">{cc.courseCode}</span>
+                                          <span className="text-slate-400">•</span>
+                                          <span>Wt {cc.weight}</span>
+                                          <span className="text-slate-400">•</span>
+                                          <span
+                                            className={
+                                              cc.scoreOutOf3 !== null
+                                                ? cc.scoreOutOf3 >= po.target
+                                                  ? 'text-emerald-700 font-black'
+                                                  : 'text-amber-700 font-black'
+                                                : 'text-slate-500'
+                                            }
+                                          >
+                                            {cc.scoreOutOf3 !== null ? cc.scoreOutOf3.toFixed(2) : 'Pending'}
+                                          </span>
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -2739,7 +4041,7 @@ export default function HodDashboardPage() {
       )}
 
       {/* ============================================================ */}
-      {/* 7. MODAL: LOCK DEPARTMENT ATTAINMENT SNAPSHOT                */}
+      {/* 7. MODAL: SHA-256 CRYPTOGRAPHIC ATTAINMENT LOCK              */}
       {/* ============================================================ */}
       {isLockModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
@@ -2748,7 +4050,7 @@ export default function HodDashboardPage() {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-[#233876]" />
                 <h3 className="text-base font-black text-slate-900">
-                  {isLocked ? 'NBA Attainment Snapshot Locked' : 'Lock Department Attainment Snapshot'}
+                  {isLocked ? 'Cryptographic Attainment Seal' : 'Lock Department Attainment'}
                 </h3>
               </div>
               <button
@@ -2759,44 +4061,69 @@ export default function HodDashboardPage() {
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-600">
-              <p>
-                Locking freezes the continuous internal evaluation (CIE) ledger and Course Outcome (CO) attainment scores for <strong>{activeDept.name} (AY 2026-27 Spring Semester)</strong>.
-              </p>
-
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Department:</span>
-                  <span className="font-bold text-slate-900">{activeDept.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Total Enrolled Cohort:</span>
-                  <span className="font-bold text-slate-900">{activeDept.metrics.cohort} ({activeDept.metrics.sections})</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Average Attainment:</span>
-                  <span className="font-bold text-emerald-700">{activeDept.metrics.deptAttainment}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Verification Authority:</span>
-                  <span className="font-bold text-slate-900">{activeDept.hodName}</span>
-                </div>
-                <div className="flex justify-between pt-1 border-t border-slate-200 font-mono text-xs font-semibold">
-                  <span className="text-slate-400">Audit Cryptographic Seal:</span>
-                  <span className="text-slate-700 font-bold">SHA256:7f9b8c2e...LPU</span>
+            {/* Live Department Readiness Summary Pills */}
+            <div className="grid grid-cols-3 gap-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-slate-500 font-bold">Cohort</div>
+                <div className="text-sm font-black text-slate-900 mt-0.5">
+                  {overview?.kpis.studentCohort.totalStudents ?? 0} Students
                 </div>
               </div>
-
-              {isLocked ? (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
-                  ✓ Snapshot locked on {lockTimestamp}. All grade changes now require Dean of Academic Affairs authorization.
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div className="text-emerald-800 font-bold">Attainment</div>
+                <div className="text-sm font-black text-emerald-900 mt-0.5">
+                  {overview?.kpis.deptAttainment.percentage ?? 0}%
                 </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-                  ⚠️ Note: After locking, faculty grade edits for this term will be sealed and external NBA peer evaluators will read this exact record.
+              </div>
+              <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div className="text-[#233876] font-bold">SAR Ready</div>
+                <div className="text-sm font-black text-[#233876] mt-0.5">
+                  {overview?.kpis.sarReadiness.percentage ?? 0}%
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-semibold">Department</span>
+                <span className="font-bold text-slate-900">
+                  {overview?.department.name || '—'} ({overview?.department.code || '—'})
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-semibold">Authority</span>
+                <span className="font-bold text-slate-900">{overview?.department.hodName || '—'}</span>
+              </div>
+              {lockTimestamp && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500 font-semibold">Sealed At</span>
+                  <span className="font-bold text-emerald-800">{lockTimestamp}</span>
                 </div>
               )}
             </div>
+
+            {/* Visual Cryptographic Seal Pill with 1-Click Copy */}
+            {isLocked && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Lock className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <span className="font-mono text-xs font-black text-emerald-900 truncate">
+                    {lockSha256
+                      ? `Sealed • SHA-256: ${lockSha256.slice(0, 8)}...${lockSha256.slice(-6)}`
+                      : 'Sealed • SHA-256 Verified'}
+                  </span>
+                </div>
+                {lockSha256 && (
+                  <button
+                    type="button"
+                    onClick={handleCopySha256}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-xs font-bold hover:bg-emerald-100 transition cursor-pointer shrink-0"
+                  >
+                    {copiedSha256 ? 'Copied!' : 'Copy Hash'}
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
               <button
@@ -2805,133 +4132,20 @@ export default function HodDashboardPage() {
               >
                 Close
               </button>
-              {!isLocked && (
-                <button
-                  onClick={handleConfirmLock}
-                  disabled={isProcessingLock}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
-                >
-                  {isProcessingLock ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Locking Ledger...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>Confirm &amp; Lock Snapshot</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ============================================================ */}
-      {/* 8. MODAL: ISSUE CQI REMEDIAL DIRECTIVE                       */}
-      {/* ============================================================ */}
-      {isDirectiveModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Send className="w-5 h-5 text-[#F15A24]" />
-                <h3 className="text-base font-black text-slate-900">
-                  Issue Continuous Quality Improvement (CQI) Directive
-                </h3>
-              </div>
               <button
-                onClick={() => setIsDirectiveModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3.5 text-xs">
-              <p className="text-slate-500">
-                Mandate targeted remedial action for course sections identified with Course Outcome (CO) attainment gaps.
-              </p>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Target Course &amp; Section:</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={directiveCourse}
-                    onChange={(e) => setDirectiveCourse(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
-                    placeholder="Course (e.g. CS303)"
-                  />
-                  <input
-                    type="text"
-                    value={directiveSection}
-                    onChange={(e) => setDirectiveSection(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
-                    placeholder="Section (e.g. Section D)"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Instructor In-Charge:</label>
-                <input
-                  type="text"
-                  value={directiveFaculty}
-                  onChange={(e) => setDirectiveFaculty(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold"
-                  placeholder="Faculty Name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">Mandated Remedial Action Type:</label>
-                <select
-                  value={directiveActionType}
-                  onChange={(e) => setDirectiveActionType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
-                >
-                  <option value="6-Hour Remedial Problem Clinic">6-Hour Remedial Problem Clinic</option>
-                  <option value="Doubt Clearing Tutorial Sessions">Doubt Clearing Tutorial Sessions</option>
-                  <option value="Supplementary Re-assessment Quiz">Supplementary Re-assessment Quiz</option>
-                  <option value="Faculty 1-on-1 Mentorship Session">Faculty 1-on-1 Mentorship Session</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">HOD Specific Instructions &amp; Timeline:</label>
-                <textarea
-                  rows={3}
-                  value={directiveNotes}
-                  onChange={(e) => setDirectiveNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium focus:bg-white focus:outline-none text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-              <button
-                onClick={() => setIsDirectiveModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDispatchDirective}
-                disabled={isDispatchingDirective}
+                onClick={handleConfirmLock}
+                disabled={isProcessingLock}
                 className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               >
-                {isDispatchingDirective ? (
+                {isProcessingLock ? (
                   <>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Dispatching...</span>
+                    <span>Sealing...</span>
                   </>
                 ) : (
                   <>
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Dispatch Directive to Faculty</span>
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>{isLocked ? 'Re-Seal with SHA-256' : 'Seal with SHA-256'}</span>
                   </>
                 )}
               </button>
@@ -2939,6 +4153,187 @@ export default function HodDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* ============================================================ */}
+      {/* 8. MODAL: ISSUE CQI REMEDIAL DIRECTIVE (PRISMA PERSISTED)    */}
+      {/* ============================================================ */}
+      {isDirectiveModalOpen && (() => {
+        const courseOptions = Array.from(
+          new Map(
+            [
+              ...coLedgerItems.map((c) => [c.courseCode, c.courseTitle] as const),
+              ...rosterItems.map((r) => [r.course.code, r.course.title] as const),
+              ...(directiveCourse ? [[directiveCourse, directiveCourse] as const] : []),
+            ]
+          ).entries()
+        );
+        const coOptions = Array.from(
+          new Set(
+            coLedgerItems
+              .filter((c) => !directiveCourse || c.courseCode === directiveCourse)
+              .map((c) => c.coCode)
+          )
+        );
+        const facultyOptions = Array.from(
+          new Set(
+            [
+              ...rosterItems.map((r) => r.faculty?.fullName).filter(Boolean) as string[],
+              ...(directiveFaculty ? [directiveFaculty] : []),
+            ]
+          )
+        );
+        const interventionTypes = [
+          'Remedial Class',
+          'Problem Clinic',
+          'Extra Assessment',
+          'Attendance Warning',
+        ];
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4 animate-in zoom-in-95 duration-150">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Send className="w-5 h-5 text-[#F15A24]" />
+                  <h3 className="text-base font-black text-slate-900">
+                    Issue CQI Directive
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setIsDirectiveModalOpen(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3.5 text-xs">
+                {/* Course & Target CO */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1">Course</label>
+                    <select
+                      value={directiveCourse}
+                      onChange={(e) => {
+                        setDirectiveCourse(e.target.value);
+                        setDirectiveCoCode('');
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
+                    >
+                      {courseOptions.map(([code, title]) => (
+                        <option key={code} value={code}>
+                          {code} {title !== code ? `— ${title}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1">Target CO</label>
+                    <select
+                      value={directiveCoCode}
+                      onChange={(e) => setDirectiveCoCode(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
+                    >
+                      <option value="">All COs</option>
+                      {coOptions.map((co) => (
+                        <option key={co} value={co}>
+                          {co}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Faculty & Due Date */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1">Faculty</label>
+                    <select
+                      value={directiveFaculty}
+                      onChange={(e) => setDirectiveFaculty(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
+                    >
+                      {facultyOptions.map((fac) => (
+                        <option key={fac} value={fac}>
+                          {fac}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-slate-700 font-bold mb-1">Due Date</label>
+                    <input
+                      type="date"
+                      value={directiveDueDate}
+                      onChange={(e) => setDirectiveDueDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Visual Pill Selectors for Intervention Type */}
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1.5">Intervention Type</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {interventionTypes.map((type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setDirectiveActionType(type)}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer text-center ${
+                          directiveActionType === type
+                            ? 'bg-[#233876] text-white border-[#233876] shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Minimal Notes */}
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Notes</label>
+                  <textarea
+                    rows={2}
+                    value={directiveNotes}
+                    onChange={(e) => setDirectiveNotes(e.target.value)}
+                    placeholder="Concise action instructions..."
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium focus:bg-white focus:outline-none text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button
+                  onClick={() => setIsDirectiveModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDispatchDirective}
+                  disabled={isDispatchingDirective}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {isDispatchingDirective ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Dispatch Directive</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );
