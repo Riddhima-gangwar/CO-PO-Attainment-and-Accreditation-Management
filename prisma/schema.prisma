@@ -1,0 +1,510 @@
+// Prisma Schema for Outcome360
+// Institutional OBE & Accreditation Management System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------------------
+// 1. INSTITUTION & GOVERNANCE HIERARCHY
+// -------------------------------------------------------------
+
+model Institution {
+  id            String       @id @default(cuid())
+  name          String
+  code          String       @unique // e.g. "INST-001" or "MIT-ENG"
+  legalName     String?
+  type          String       @default("AFFILIATED") // AFFILIATED, AUTONOMOUS, UNIVERSITY
+  address       String?
+  contactEmail  String
+  contactPhone  String?
+  website       String?
+  logoUrl       String?
+  status        String       @default("ACTIVE") // ACTIVE, INACTIVE, SUSPENDED
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  departments   Department[]
+  users         User[]
+  students      Student[]
+  auditLogs     AuditLog[]
+  accreditationCycles AccreditationCycle[]
+
+  @@map("institutions")
+}
+
+model Department {
+  id            String       @id @default(cuid())
+  institutionId String
+  name          String       // e.g. "Computer Science & Engineering"
+  code          String       // e.g. "CSE"
+  description   String?
+  status        String       @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  institution   Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  users         User[]
+  programs      Program[]
+  students      Student[]
+
+  @@unique([institutionId, code])
+  @@map("departments")
+}
+
+// -------------------------------------------------------------
+// 2. IDENTITY, AUTHENTICATION & ACCESS CONTROL (IAM)
+// -------------------------------------------------------------
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  passwordHash  String
+  fullName      String
+  phone         String?
+  avatarUrl     String?
+  
+  // High-level role: SUPER_ADMIN, INSTITUTION_ADMIN, HOD, PROGRAM_COORDINATOR, FACULTY, AUDITOR, STUDENT
+  role          String       @default("FACULTY")
+  
+  // Resource Scoping boundaries
+  institutionId String?
+  departmentId  String?
+  
+  status        String       @default("ACTIVE") // ACTIVE, INACTIVE, PENDING_INVITE
+  lastLoginAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  department    Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  auditLogs     AuditLog[]
+  sessions      Session[]
+  taughtOfferings CourseOffering[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// -------------------------------------------------------------
+// 3. AUDIT & ACTIVITY LOGGING
+// -------------------------------------------------------------
+
+model AuditLog {
+  id            String       @id @default(cuid())
+  institutionId String?
+  userId        String?
+  action        String       // e.g. "LOGIN", "CREATE_DEPARTMENT", "UPDATE_MARKS"
+  entityType    String       // e.g. "USER", "INSTITUTION", "DEPARTMENT"
+  entityId      String?
+  details       String?      // JSON string of changes
+  ipAddress     String?
+  createdAt     DateTime     @default(now())
+
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+// -------------------------------------------------------------
+// 4. ACADEMIC PROGRAMS, REGULATIONS & COURSES
+// -------------------------------------------------------------
+
+model Program {
+  id                     String                   @id @default(cuid())
+  departmentId           String
+  name                   String                   // e.g. "Bachelor of Technology in Computer Science & Engineering"
+  code                   String                   // e.g. "BTECH-CSE"
+  degree                 String                   @default("UG") // UG, PG, DIPLOMA, PH_D
+  durationYears          Int                      @default(4)
+  totalSemesters         Int                      @default(8)
+  description            String?
+  status                 String                   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+
+  department             Department               @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  regulations            AcademicRegulation[]
+  courses                Course[]
+  programOutcomes        ProgramOutcome[]
+  programSpecificOutcomes ProgramSpecificOutcome[]
+  programAttainmentRuns   ProgramAttainmentRun[]
+  accreditationCycles     AccreditationCycle[]
+
+  @@unique([departmentId, code])
+  @@map("programs")
+}
+
+model AcademicRegulation {
+  id                   String    @id @default(cuid())
+  programId            String
+  code                 String    // e.g. "R2022", "R2024"
+  name                 String    // e.g. "Academic Regulations 2022"
+  effectiveStartYear   Int       // e.g. 2022
+  totalCreditsRequired Int       @default(160)
+  status               String    @default("ACTIVE") // ACTIVE, ARCHIVED
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  program              Program   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  courses              Course[]
+
+  @@unique([programId, code])
+  @@map("academic_regulations")
+}
+
+model Course {
+  id             String           @id @default(cuid())
+  programId      String
+  regulationId   String?
+  code           String           // e.g. "CS301"
+  name           String           // e.g. "Data Structures and Algorithms"
+  semester       Int              // 1 to 8
+  credits        Float            // e.g. 4.0
+  lectureHours   Int              @default(3)
+  tutorialHours  Int              @default(1)
+  practicalHours Int              @default(0)
+  type           String           @default("THEORY") // THEORY, PRACTICAL, INTEGRATED, PROJECT, SEMINAR
+  isElective     Boolean          @default(false)
+  description    String?
+  status         String           @default("ACTIVE") // ACTIVE, ARCHIVED
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  program        Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  regulation     AcademicRegulation? @relation(fields: [regulationId], references: [id], onDelete: SetNull)
+  courseOutcomes CourseOutcome[]
+  offerings      CourseOffering[]
+
+  @@unique([programId, code])
+  @@map("courses")
+}
+
+// -------------------------------------------------------------
+// 5. OUTCOME ARCHITECTURE (PO, PSO, CO & MAPPING MATRICES)
+// -------------------------------------------------------------
+
+model ProgramOutcome {
+  id            String         @id @default(cuid())
+  programId     String
+  code          String         // PO1, PO2, ..., PO12
+  title         String         // e.g. "Engineering Knowledge"
+  description   String         // NBA standard description
+  targetScore   Float          @default(2.0) // 0-3 attainment scale target (e.g. 2.0 = 66.7%)
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  program       Program        @relation(fields: [programId], references: [id], onDelete: Cascade)
+  coPoMappings  CoPoMapping[]
+
+  @@unique([programId, code])
+  @@map("program_outcomes")
+}
+
+model ProgramSpecificOutcome {
+  id            String         @id @default(cuid())
+  programId     String
+  code          String         // PSO1, PSO2, PSO3
+  title         String         // e.g. "System Architecture & AI Systems"
+  description   String         // Specific program objective
+  targetScore   Float          @default(2.0)
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  program       Program        @relation(fields: [programId], references: [id], onDelete: Cascade)
+  coPsoMappings CoPsoMapping[]
+
+  @@unique([programId, code])
+  @@map("program_specific_outcomes")
+}
+
+model CourseOutcome {
+  id               String         @id @default(cuid())
+  courseId         String
+  code             String         // CO1, CO2, ..., CO6
+  description      String         // Action-oriented outcome statement
+  bloomLevel       String         // L1_REMEMBER, L2_UNDERSTAND, L3_APPLY, L4_ANALYZE, L5_EVALUATE, L6_CREATE
+  targetPercentage Float          @default(60.0) // Target class benchmark percentage
+  status           String         @default("ACTIVE")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  course           Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  coPoMappings     CoPoMapping[]
+  coPsoMappings    CoPsoMapping[]
+  assessmentQuestions AssessmentQuestion[]
+
+  @@unique([courseId, code])
+  @@map("course_outcomes")
+}
+
+model CoPoMapping {
+  id               String         @id @default(cuid())
+  courseOutcomeId  String
+  programOutcomeId String
+  correlationLevel Int            // 0 (None), 1 (Low/Slight), 2 (Medium/Moderate), 3 (High/Substantial)
+  justification    String?        // NBA audit justification
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  courseOutcome    CourseOutcome  @relation(fields: [courseOutcomeId], references: [id], onDelete: Cascade)
+  programOutcome   ProgramOutcome @relation(fields: [programOutcomeId], references: [id], onDelete: Cascade)
+
+  @@unique([courseOutcomeId, programOutcomeId])
+  @@map("co_po_mappings")
+}
+
+model CoPsoMapping {
+  id                     String                 @id @default(cuid())
+  courseOutcomeId        String
+  programSpecificOutcomeId String
+  correlationLevel       Int                    // 0, 1, 2, 3
+  justification          String?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+
+  courseOutcome          CourseOutcome          @relation(fields: [courseOutcomeId], references: [id], onDelete: Cascade)
+  programSpecificOutcome ProgramSpecificOutcome @relation(fields: [programSpecificOutcomeId], references: [id], onDelete: Cascade)
+
+  @@unique([courseOutcomeId, programSpecificOutcomeId])
+  @@map("co_pso_mappings")
+}
+
+// -------------------------------------------------------------
+// 6. OFFERINGS, ASSESSMENTS, STUDENTS & MARKS LEDGER
+// -------------------------------------------------------------
+
+model CourseOffering {
+  id           String       @id @default(cuid())
+  courseId     String
+  academicYear String       // e.g. "2024-2025"
+  semester     Int          // 1 to 8
+  section      String       // "A", "B", "C"
+  facultyId    String?      // Assigned instructor
+  status       String       @default("ACTIVE") // ACTIVE, MARKS_LOCKED, COMPLETED
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  faculty      User?        @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  assessments  Assessment[]
+  enrollments  Enrollment[]
+  studentMarks StudentMark[]
+  attainmentRuns AttainmentRun[]
+  evidenceFiles  EvidenceFile[]
+
+  @@unique([courseId, academicYear, semester, section])
+  @@map("course_offerings")
+}
+
+model Student {
+  id             String        @id @default(cuid())
+  institutionId  String
+  departmentId   String
+  rollNumber     String        // e.g. "22CSE001"
+  registerNumber String        // e.g. "12401001"
+  fullName       String
+  email          String?
+  batch          String        // e.g. "2022-2026"
+  currentSemester Int          @default(3)
+  status         String        @default("ACTIVE")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  institution    Institution   @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  department     Department    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  enrollments    Enrollment[]
+  studentMarks   StudentMark[]
+
+  @@unique([institutionId, rollNumber])
+  @@map("students")
+}
+
+model Enrollment {
+  id               String         @id @default(cuid())
+  courseOfferingId String
+  studentId        String
+  status           String         @default("ENROLLED") // ENROLLED, DROPPED
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  courseOffering   CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+  student          Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([courseOfferingId, studentId])
+  @@map("enrollments")
+}
+
+model Assessment {
+  id               String               @id @default(cuid())
+  courseOfferingId String
+  name             String               // e.g. "Internal Assessment 1 (IA-1)"
+  code             String               // e.g. "IA1", "IA2", "ASSIGNMENT1", "SEE"
+  type             String               // "CIE", "SEE", "INDIRECT"
+  maxMarks         Float                // Total maximum score for exam
+  weightage        Float                @default(1.0) // Calculation weight
+  examDate         DateTime?
+  status           String               @default("PUBLISHED") // DRAFT, PUBLISHED, LOCKED
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  courseOffering   CourseOffering       @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+  questions        AssessmentQuestion[]
+
+  @@unique([courseOfferingId, code])
+  @@map("assessments")
+}
+
+model AssessmentQuestion {
+  id              String        @id @default(cuid())
+  assessmentId    String
+  questionNumber  String        // "Q1a", "Q1b", "Q2", "Q3"
+  maxMarks        Float         // e.g. 5.0
+  courseOutcomeId String        // Mapped CO!
+  bloomLevel      String?       // Bloom's taxonomy level
+  description     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  assessment      Assessment    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  courseOutcome   CourseOutcome @relation(fields: [courseOutcomeId], references: [id], onDelete: Cascade)
+  studentMarks    StudentMark[]
+
+  @@unique([assessmentId, questionNumber])
+  @@map("assessment_questions")
+}
+
+model StudentMark {
+  id               String             @id @default(cuid())
+  courseOfferingId String
+  questionId       String
+  studentId        String
+  marksObtained    Float              // Scored marks
+  status           String             @default("PRESENT") // PRESENT, ABSENT, EXEMPT
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  courseOffering   CourseOffering     @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+  question         AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  student          Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, studentId])
+  @@map("student_marks")
+}
+
+// -------------------------------------------------------------
+// 7. ATTAINMENT COMPUTATION ENGINE & FREEZE SNAPSHOTS
+// -------------------------------------------------------------
+
+model AttainmentRun {
+  id                String         @id @default(cuid())
+  courseOfferingId  String
+  academicYear      String
+  resultsPayload    String         // JSON serialized calculation matrix
+  directWeightage   Float          @default(0.8)
+  indirectWeightage Float          @default(0.2)
+  overallScore      Float          // e.g. 2.54 (on 0-3 scale)
+  status            String         @default("PREVIEW") // PREVIEW, APPROVED, LOCKED
+  checksumSha256    String?        // Cryptographic integrity audit hash
+  approvedBy        String?        // Approving HOD user ID
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  courseOffering    CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+
+  @@map("attainment_runs")
+}
+
+// -------------------------------------------------------------
+// 8. PROGRAM ATTAINMENT RUNS (PO / PSO ACCREDITATION ROLLUP)
+// -------------------------------------------------------------
+
+model ProgramAttainmentRun {
+  id                String       @id @default(cuid())
+  programId         String       @map("program_id")
+  academicYear      String       @map("academic_year")
+  batch             String       // e.g. "2021-2025" or "2022-2026"
+  directWeightage   Float        @default(0.8) @map("direct_weightage")
+  indirectWeightage Float        @default(0.2) @map("indirect_weightage")
+  overallPoScore    Float        @map("overall_po_score") // Average across PO1-PO12 (0-3 scale)
+  resultsPayload    String       @map("results_payload") // JSON with PO1-PO12 and PSO1-PSO2 breakdowns
+  status            String       @default("LOCKED") // DRAFT, LOCKED, PUBLISHED
+  checksumSha256    String       @map("checksum_sha256")
+  approvedBy        String?      @map("approved_by")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  program           Program      @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@map("program_attainment_runs")
+}
+
+// -------------------------------------------------------------
+// 9. ACCREDITATION CYCLES & EVIDENCE VAULT (NBA / NAAC)
+// -------------------------------------------------------------
+
+model AccreditationCycle {
+  id            String         @id @default(cuid())
+  institutionId String         @map("institution_id")
+  programId     String?        @map("program_id")
+  framework     String         // "NBA_TIER_1", "NBA_TIER_2", "NAAC"
+  academicYear  String         @map("academic_year")
+  status        String         @default("IN_PROGRESS") // PREPARING, IN_PROGRESS, SUBMITTED, ACCREDITED
+  targetScore   Float          @default(750) // Out of 1000 for NBA
+  achievedScore Float?         @map("achieved_score")
+  criteriaData  String?        @map("criteria_data") // JSON checklist of criteria & subcriteria
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  institution   Institution    @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  program       Program?       @relation(fields: [programId], references: [id], onDelete: SetNull)
+  evidenceFiles EvidenceFile[]
+
+  @@map("accreditation_cycles")
+}
+
+model EvidenceFile {
+  id               String              @id @default(cuid())
+  institutionId    String              @map("institution_id")
+  cycleId          String?             @map("cycle_id")
+  courseOfferingId String?             @map("course_offering_id")
+  criteriaCode     String              // e.g. "CRITERION_3", "CRITERION_1.2"
+  title            String              // e.g. "Sample Question Papers & Rubrics"
+  fileName         String              // e.g. "CS301_IA1_Rubrics.pdf"
+  fileSize         Int                 // in bytes
+  fileType         String              // "application/pdf"
+  storagePath      String              // relative or local path
+  tags             String?             // comma-separated tags
+  verified         Boolean             @default(false)
+  uploadedBy       String?             @map("uploaded_by")
+  createdAt        DateTime            @default(now()) @map("created_at")
+  updatedAt        DateTime            @updatedAt @map("updated_at")
+
+  cycle            AccreditationCycle? @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  courseOffering   CourseOffering?     @relation(fields: [courseOfferingId], references: [id], onDelete: SetNull)
+
+  @@map("evidence_files")
+}
