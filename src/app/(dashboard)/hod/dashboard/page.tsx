@@ -206,6 +206,19 @@ interface SarMatrixOutcome {
   }>;
 }
 
+function formatBloomLevel(level?: string | null): string {
+  if (!level) return '—';
+  const map: Record<string, string> = {
+    L1_REMEMBER: 'Remember (L1)',
+    L2_UNDERSTAND: 'Understand (L2)',
+    L3_APPLY: 'Apply (L3)',
+    L4_ANALYZE: 'Analyze (L4)',
+    L5_EVALUATE: 'Evaluate (L5)',
+    L6_CREATE: 'Create (L6)',
+  };
+  return map[level.toUpperCase()] || level;
+}
+
 interface SarMatrixSummary {
   totalOutcomes: number;
   metCount: number;
@@ -326,6 +339,7 @@ export default function HodDashboardPage() {
   const [rosterFilter, setRosterFilter] = useState<'ALL' | 'GAP' | 'PENDING'>('ALL');
   const [rosterSearch, setRosterSearch] = useState('');
   const [expandedRosterCoKey, setExpandedRosterCoKey] = useState<string | null>(null);
+  const [remindingOfferingId, setRemindingOfferingId] = useState<string | null>(null);
 
   // Live Tab 2 CO Ledger State (from Prisma DB via /api/hod/co-ledger)
   const [coLedgerItems, setCoLedgerItems] = useState<CoLedgerItem[]>([]);
@@ -867,6 +881,37 @@ export default function HodDashboardPage() {
     setDirectiveFaculty(facultyName);
     setDirectiveCoCode(coCode);
     setIsDirectiveModalOpen(true);
+  };
+
+  // 1-Click Faculty Marks Entry Reminder via POST /api/hod/cqi
+  const handleRemindFaculty = async (row: RosterOffering) => {
+    setRemindingOfferingId(row.offeringId);
+    try {
+      const res = await fetch('/api/hod/cqi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          departmentId: selectedDepartmentId || overview?.department.id,
+          courseId: row.course.id,
+          courseCode: row.course.code,
+          section: `Section ${row.section}`,
+          facultyId: row.faculty?.id || null,
+          facultyName: row.faculty?.fullName || 'Course Faculty',
+          interventionType: 'Marks Entry Reminder',
+          notes: `Please complete remaining marks entry for ${row.course.code} Section ${row.section} (${row.marksCompletionPercent}% synced).`,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || 'Failed to send reminder');
+      }
+      showToast(`Marks entry reminder sent to ${row.faculty?.fullName || 'Faculty'} (${row.course.code}).`);
+      await fetchCqiDirectives(selectedDepartmentId);
+    } catch (err: any) {
+      showToast(err?.message || 'Error sending reminder');
+    } finally {
+      setRemindingOfferingId(null);
+    }
   };
 
   // Export Official NBA SAR Criterion 3 CSV via GET /api/hod/export-sar
@@ -1566,9 +1611,6 @@ export default function HodDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               {overview?.department.name || 'Department'} • Academic &amp; Outcome Oversight
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Head of Department portal for {overview?.department.school || 'Outcome360'}. Review assigned faculty teaching schedules, multi-section Course Outcome (CO) attainment, NBA SAR Criterion 3 readiness, and CQI remediation alerts.
-            </p>
 
             {/* Department Switcher — visible ONLY to ADMIN roles */}
             {overview?.canSwitchDepartment && overview.availableDepartments.length > 0 && (
@@ -2555,7 +2597,7 @@ export default function HodDashboardPage() {
                         {co.code}
                       </span>
                       <span className="text-xs font-bold text-slate-600">
-                        {co.bloomLevel} • {co.poMappingsCount} PO / {co.psoMappingsCount} PSO Maps
+                        {formatBloomLevel(co.bloomLevel)} • {co.poMappingsCount} PO / {co.psoMappingsCount} PSO Maps
                       </span>
                     </div>
                     <p className="text-xs font-semibold text-slate-800 leading-relaxed">
@@ -2854,22 +2896,24 @@ export default function HodDashboardPage() {
           })()}
 
           {/* ======================================================== */}
-          {/* 6. HOD WORKSPACE 4-TAB NAVIGATION BAR                    */}
+          {/* 6. HOD WORKSPACE ZERO-SLIDE 4-TAB GRID                   */}
           {/* ======================================================== */}
-          <div className="flex items-center gap-2 border-b-2 border-slate-200 overflow-x-auto scrollbar-none">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
             
-            {/* Tab 1: Faculty Roster */}
+            {/* Tab 1: Faculty & Sections */}
             <button
               onClick={() => setHodTab('faculties')}
-              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 border transition cursor-pointer ${
                 hodTab === 'faculties'
-                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/60 shadow-2xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <Users className={`w-4 h-4 ${hodTab === 'faculties' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>Faculty Teaching &amp; Student CO Roster</span>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              <span className="flex items-center gap-2 truncate">
+                <Users className={`w-4 h-4 shrink-0 ${hodTab === 'faculties' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+                <span className="truncate">Faculty &amp; Sections</span>
+              </span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${
                 hodTab === 'faculties'
                   ? 'bg-[#F15A24] text-white'
                   : 'bg-slate-200 text-slate-700'
@@ -2878,18 +2922,20 @@ export default function HodDashboardPage() {
               </span>
             </button>
 
-            {/* Tab 2: Course Attainment Ledger */}
+            {/* Tab 2: Course Outcomes */}
             <button
               onClick={() => setHodTab('courses')}
-              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 border transition cursor-pointer ${
                 hodTab === 'courses'
-                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/60 shadow-2xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <BookOpen className={`w-4 h-4 ${hodTab === 'courses' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>Course Outcome Attainment &amp; CQI Ledger</span>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+              <span className="flex items-center gap-2 truncate">
+                <BookOpen className={`w-4 h-4 shrink-0 ${hodTab === 'courses' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+                <span className="truncate">Course Outcomes</span>
+              </span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${
                 hodTab === 'courses'
                   ? 'bg-[#F15A24] text-white'
                   : 'bg-slate-200 text-slate-700'
@@ -2898,34 +2944,38 @@ export default function HodDashboardPage() {
               </span>
             </button>
 
-            {/* Tab 3: At-Risk Students Watchlist */}
+            {/* Tab 3: At-Risk Students */}
             <button
               onClick={() => setHodTab('at_risk')}
-              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 border transition cursor-pointer ${
                 hodTab === 'at_risk'
-                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/60 shadow-2xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <AlertTriangle className={`w-4 h-4 ${hodTab === 'at_risk' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>At-Risk Students &amp; Early Intervention</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">
+              <span className="flex items-center gap-2 truncate">
+                <AlertTriangle className={`w-4 h-4 shrink-0 ${hodTab === 'at_risk' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+                <span className="truncate">At-Risk Students</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white shrink-0">
                 {atRiskItems.length} Flagged
               </span>
             </button>
 
-            {/* Tab 4: NBA Criterion 3 Compliance Matrix */}
+            {/* Tab 4: NBA SAR Matrix */}
             <button
               onClick={() => setHodTab('nba_matrix')}
-              className={`pb-3.5 px-4 text-sm font-extrabold flex items-center gap-2.5 border-b-2 -mb-[2px] transition whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 border transition cursor-pointer ${
                 hodTab === 'nba_matrix'
-                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/40 rounded-t-xl'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+                  ? 'border-[#F15A24] text-[#F15A24] bg-orange-50/60 shadow-2xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <Award className={`w-4 h-4 ${hodTab === 'nba_matrix' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
-              <span>NBA SAR Criterion 3 Compliance Matrix</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#233876] text-white">
+              <span className="flex items-center gap-2 truncate">
+                <Award className={`w-4 h-4 shrink-0 ${hodTab === 'nba_matrix' ? 'text-[#F15A24]' : 'text-slate-400'}`} />
+                <span className="truncate">NBA SAR Matrix</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-[#233876] text-white shrink-0">
                 Tier-I
               </span>
             </button>
@@ -2938,6 +2988,13 @@ export default function HodDashboardPage() {
           {hodTab === 'faculties' && (
             <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
               
+              {/* Plain-English Guide Strip */}
+              <div className="px-4 sm:px-5 pt-4">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs text-slate-600 font-medium">
+                  Track faculty marks-entry progress and CO1–CO5 scores per section. Click any CO pill for details, Remind Faculty if marks are pending, or Assign CQI for gaps (&lt;80%).
+                </div>
+              </div>
+
               {/* Compact Filter Bar */}
               <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -3153,45 +3210,73 @@ export default function HodDashboardPage() {
 
                               {/* 6. Status & Action */}
                               <td className="py-4 px-4 text-right">
-                                <div className="inline-flex items-center justify-end gap-2">
-                                  <span
-                                    className={`px-2.5 py-1 rounded-full text-xs font-black border ${
-                                      row.overallStatus === 'MET'
-                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                        : row.overallStatus === 'GAP'
-                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                          : 'bg-slate-100 text-slate-700 border-slate-200'
-                                    }`}
-                                  >
-                                    {row.overallStatus}
-                                  </span>
+                                {(() => {
+                                  const isReminded = cqiDirectives.some(
+                                    (d) =>
+                                      d.status === 'OPEN' &&
+                                      d.interventionType === 'Marks Entry Reminder' &&
+                                      d.courseCode === row.course.code &&
+                                      d.section === `Section ${row.section}`
+                                  );
+                                  return (
+                                    <div className="inline-flex items-center justify-end gap-2">
+                                      <span
+                                        className={`px-2.5 py-1 rounded-full text-xs font-black border whitespace-nowrap ${
+                                          row.overallStatus === 'MET'
+                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                            : row.overallStatus === 'GAP'
+                                              ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                              : 'bg-slate-100 text-slate-700 border-slate-200'
+                                        }`}
+                                      >
+                                        {row.overallStatus}
+                                      </span>
 
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleOpenDirectiveFor(
-                                        row.course.code,
-                                        `Section ${row.section}`,
-                                        row.faculty?.fullName || 'Course Faculty'
-                                      )
-                                    }
-                                    className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                                  >
-                                    Assign CQI
-                                  </button>
+                                      {row.marksCompletionPercent < 100 && (
+                                        isReminded ? (
+                                          <span className="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold whitespace-nowrap">
+                                            Reminded ✓
+                                          </span>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            disabled={remindingOfferingId === row.offeringId}
+                                            onClick={() => handleRemindFaculty(row)}
+                                            className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer whitespace-nowrap disabled:opacity-50"
+                                          >
+                                            {remindingOfferingId === row.offeringId ? 'Sending...' : 'Remind'}
+                                          </button>
+                                        )
+                                      )}
 
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      row.faculty
-                                        ? handleSelectEntity('FACULTY', row.faculty.id)
-                                        : handleSelectEntity('COURSE', row.course.id)
-                                    }
-                                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
-                                  >
-                                    View 360°
-                                  </button>
-                                </div>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleOpenDirectiveFor(
+                                            row.course.code,
+                                            `Section ${row.section}`,
+                                            row.faculty?.fullName || 'Course Faculty'
+                                          )
+                                        }
+                                        className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer whitespace-nowrap"
+                                      >
+                                        Assign CQI
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          row.faculty
+                                            ? handleSelectEntity('FACULTY', row.faculty.id)
+                                            : handleSelectEntity('COURSE', row.course.id)
+                                        }
+                                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer whitespace-nowrap"
+                                      >
+                                        View 360°
+                                      </button>
+                                    </div>
+                                  );
+                                })()}
                               </td>
                             </tr>
 
@@ -3205,7 +3290,7 @@ export default function HodDashboardPage() {
                                         {activeExpandedCo.code}
                                       </span>
                                       <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-700">
-                                        Bloom&apos;s: {activeExpandedCo.bloomLevel}
+                                        Bloom&apos;s: {formatBloomLevel(activeExpandedCo.bloomLevel)}
                                       </span>
                                       <span className="font-semibold text-slate-800">
                                         {activeExpandedCo.description}
@@ -3247,6 +3332,92 @@ export default function HodDashboardPage() {
           {hodTab === 'courses' && (
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               
+              {/* Plain-English Guide Strip */}
+              <div className="px-4 sm:px-5 pt-4">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs text-slate-600 font-medium">
+                  Final CO Attainment = 80% Direct (CIA + Semester Exams) + 20% Indirect (Student Exit Survey). Target benchmark is 80%.
+                </div>
+              </div>
+
+              {/* Visual CO1-CO5 Bar Chart Card */}
+              {!isLoadingCoLedger && coLedgerItems.length > 0 && (() => {
+                const activeChartCourse =
+                  coLedgerCourseFilter !== 'ALL'
+                    ? coLedgerCourseFilter
+                    : coLedgerCourses[0]?.code || '';
+                const chartCos = coLedgerItems.filter(
+                  (c) => c.courseCode === activeChartCourse
+                );
+                if (chartCos.length === 0) return null;
+                return (
+                  <div className="mx-4 sm:mx-5 mt-4 p-4 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <BarChart4 className="w-4 h-4 text-[#233876]" />
+                        <span className="font-black text-slate-900">
+                          {activeChartCourse} • CO1–CO{chartCos.length} Attainment Overview
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 font-bold text-slate-600">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block" /> ≥ 80% Met
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block" /> &lt; 80% Gap
+                        </span>
+                        <span className="text-slate-800 font-black">80% Target</span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      {chartCos.map((co) => {
+                        const pct = co.finalPercent;
+                        return (
+                          <div
+                            key={co.coId}
+                            className="bg-white rounded-xl border border-slate-200 p-3 space-y-2"
+                          >
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-black text-[#233876]">{co.coCode}</span>
+                              <span
+                                className={`font-black ${
+                                  co.status === 'MET'
+                                    ? 'text-emerald-700'
+                                    : co.status === 'GAP'
+                                      ? 'text-amber-700'
+                                      : 'text-slate-500'
+                                }`}
+                              >
+                                {pct !== null ? `${pct}%` : 'Pending'}
+                              </span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
+                              <div
+                                className={`h-full rounded-full transition-all ${
+                                  co.status === 'MET'
+                                    ? 'bg-emerald-500'
+                                    : co.status === 'GAP'
+                                      ? 'bg-amber-500'
+                                      : 'bg-slate-300'
+                                }`}
+                                style={{ width: `${Math.min(100, pct ?? 0)}%` }}
+                              />
+                              <div
+                                className="absolute top-0 bottom-0 w-0.5 bg-slate-900 z-10"
+                                style={{ left: '80%' }}
+                                title="80% Target"
+                              />
+                            </div>
+                            <div className="text-xs font-semibold text-slate-500 truncate">
+                              {formatBloomLevel(co.bloomLevel)}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Filter Strip */}
               <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -3365,7 +3536,7 @@ export default function HodDashboardPage() {
                                   {item.courseCode} • {item.coCode}
                                 </span>
                                 <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
-                                  {item.bloomLevel}
+                                  {formatBloomLevel(item.bloomLevel)}
                                 </span>
                               </div>
                               <div className="text-xs font-semibold text-slate-600 mt-1 truncate max-w-xs">
@@ -3377,7 +3548,10 @@ export default function HodDashboardPage() {
                             <td className="py-3.5 px-4">
                               <div className="space-y-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="w-20 text-xs font-bold text-slate-600 shrink-0">Direct (80%)</span>
+                                  <div className="w-24 shrink-0 leading-tight">
+                                    <span className="text-xs font-bold text-slate-700 block">Direct (80%)</span>
+                                    <span className="text-xs text-slate-500">Exams &amp; CIA</span>
+                                  </div>
                                   <div className="flex-1 bg-slate-200/80 h-2 rounded-full overflow-hidden">
                                     <div
                                       className="bg-[#233876] h-full rounded-full transition-all"
@@ -3389,7 +3563,10 @@ export default function HodDashboardPage() {
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className="w-20 text-xs font-bold text-slate-600 shrink-0">Indirect (20%)</span>
+                                  <div className="w-24 shrink-0 leading-tight">
+                                    <span className="text-xs font-bold text-slate-700 block">Indirect (20%)</span>
+                                    <span className="text-xs text-slate-500">Exit Survey</span>
+                                  </div>
                                   <div className="flex-1 bg-slate-200/80 h-2 rounded-full overflow-hidden">
                                     <div
                                       className="bg-emerald-500 h-full rounded-full transition-all"
@@ -3452,7 +3629,7 @@ export default function HodDashboardPage() {
                             <td className="py-3.5 px-4 text-right">
                               {item.status === 'GAP' ? (
                                 item.hasActiveCqi ? (
-                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold whitespace-nowrap">
                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                     <span>CQI Active</span>
                                   </span>
@@ -3470,7 +3647,7 @@ export default function HodDashboardPage() {
                                       );
                                       setIsDirectiveModalOpen(true);
                                     }}
-                                    className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                                    className="px-3 py-1.5 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
                                   >
                                     <Send className="w-3.5 h-3.5" />
                                     <span>Issue CQI</span>
@@ -3480,7 +3657,7 @@ export default function HodDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleSelectEntity('COURSE', item.courseCode)}
-                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
+                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer whitespace-nowrap"
                                 >
                                   View 360°
                                 </button>
@@ -3502,6 +3679,13 @@ export default function HodDashboardPage() {
           {hodTab === 'at_risk' && (
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               
+              {/* Plain-English Guide Strip */}
+              <div className="px-4 sm:px-5 pt-4">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs text-slate-600 font-medium">
+                  Students scoring below 60% overall or lagging in specific Course Outcomes. Check boxes to schedule a joint Problem Clinic.
+                </div>
+              </div>
+
               {/* Clean Top Bar: Filter Pills, Course Filter & Bulk Mass Clinic */}
               <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -3548,27 +3732,11 @@ export default function HodDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {filteredAtRisk.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const visibleIds = filteredAtRisk.map((s) => s.studentId);
-                        const allSelected = visibleIds.every((id) => selectedAtRiskIds.includes(id));
-                        setSelectedAtRiskIds(allSelected ? [] : visibleIds);
-                      }}
-                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-bold transition cursor-pointer"
-                    >
-                      {filteredAtRisk.every((s) => selectedAtRiskIds.includes(s.studentId))
-                        ? 'Clear Selection'
-                        : `Select All (${filteredAtRisk.length})`}
-                    </button>
-                  )}
-
                   <button
                     type="button"
                     disabled={selectedAtRiskIds.length === 0 || isSchedulingClinic}
                     onClick={handleScheduleMassClinic}
-                    className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 whitespace-nowrap"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
@@ -3774,7 +3942,7 @@ export default function HodDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleSelectEntity('STUDENT', student.studentId)}
-                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer"
+                                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#233876] border border-slate-200 text-xs font-bold transition cursor-pointer whitespace-nowrap"
                                 >
                                   360° Dossier
                                 </button>
@@ -3793,7 +3961,7 @@ export default function HodDashboardPage() {
                                     );
                                     setIsDirectiveModalOpen(true);
                                   }}
-                                  className="p-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer"
+                                  className="p-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white transition shadow-xs cursor-pointer whitespace-nowrap shrink-0"
                                   aria-label={`Assign CQI for ${student.fullName}`}
                                 >
                                   <Send className="w-3.5 h-3.5" />
@@ -3816,6 +3984,13 @@ export default function HodDashboardPage() {
           {hodTab === 'nba_matrix' && (
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               
+              {/* Plain-English Guide Strip */}
+              <div className="px-4 sm:px-5 pt-4">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs text-slate-600 font-medium">
+                  Program Outcomes (PO1–PO12) &amp; PSOs calculated from mapped Course Outcomes. Target benchmark is 2.00 / 3.00. Click any row to see contributing courses.
+                </div>
+              </div>
+
               {/* Compact Summary Strip + Filter Pills */}
               <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2.5">

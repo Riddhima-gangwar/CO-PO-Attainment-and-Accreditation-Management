@@ -9,6 +9,7 @@ const VALID_INTERVENTION_TYPES = new Set([
   'Problem Clinic',
   'Extra Assessment',
   'Attendance Warning',
+  'Marks Entry Reminder',
 ]);
 
 async function resolveTargetDepartmentId(
