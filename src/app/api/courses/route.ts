@@ -1,36 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { getCurrentSession } from '@/lib/auth/session';
-import { isAuthorizedRole } from '@/lib/auth/roles';
+import { getCurrentSession, getCurrentUser } from '@/lib/auth/session';
 import { logAuditEvent } from '@/lib/audit';
+
+const ADMIN_ROLES = new Set(['SUPER_ADMIN', 'INSTITUTION_ADMIN', 'ADMIN']);
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getCurrentSession();
-    if (!session) {
+    const user = await getCurrentUser();
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const isAdmin = ADMIN_ROLES.has(user.role);
     const { searchParams } = new URL(req.url);
-    const departmentId = searchParams.get('departmentId');
+    const requestedDepartmentId = searchParams.get('departmentId')?.trim() || null;
     const programId = searchParams.get('programId');
     const regulationId = searchParams.get('regulationId');
     const semester = searchParams.get('semester');
     const type = searchParams.get('type');
     const status = searchParams.get('status') || 'ACTIVE';
-    const search = searchParams.get('search');
+    const search = searchParams.get('search')?.trim();
+
+    // RBAC: HOD/FACULTY strictly scoped to user.departmentId; only ADMIN may pass ?departmentId=
+    let targetDepartmentId: string | null = null;
+    if (isAdmin) {
+      if (requestedDepartmentId && requestedDepartmentId !== 'ALL') {
+        targetDepartmentId = requestedDepartmentId;
+      } else if (!requestedDepartmentId && user.departmentId) {
+        targetDepartmentId = user.departmentId;
+      }
+    } else {
+      if (!user.departmentId) {
+        return NextResponse.json(
+          { error: 'No department assigned to this account.' },
+          { status: 403 }
+        );
+      }
+      targetDepartmentId = user.departmentId;
+    }
 
     const whereClause: any = {};
 
-    // Status filter (Active by default, supports ARCHIVED or ALL)
     if (status !== 'ALL') {
       whereClause.status = status;
     }
 
-    if (departmentId && departmentId !== 'ALL') {
-      whereClause.program = {
-        departmentId,
-      };
+    if (targetDepartmentId) {
+      whereClause.program = { departmentId: targetDepartmentId };
     }
 
     if (programId && programId !== 'ALL') {
@@ -46,7 +63,10 @@ export async function GET(req: NextRequest) {
     }
 
     if (semester && semester !== 'ALL') {
-      whereClause.semester = parseInt(semester, 10);
+      const parsedSem = parseInt(semester, 10);
+      if (!isNaN(parsedSem)) {
+        whereClause.semester = parsedSem;
+      }
     }
 
     if (search) {
@@ -56,19 +76,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    // Role-based scoping
-    if (session.role === 'HOD' && session.departmentId && (!departmentId || departmentId === 'ALL')) {
-      whereClause.program = {
-        departmentId: session.departmentId,
-      };
-    } else if (session.role === 'FACULTY' && session.departmentId && (!departmentId || departmentId === 'ALL')) {
-      whereClause.OR = [
-        { program: { departmentId: session.departmentId } },
-        { offerings: { some: { facultyId: session.userId } } },
-      ];
-    }
-
-    const courses = await prisma.course.findMany({
+    const rawCourses = await prisma.course.findMany({
       where: whereClause,
       include: {
         program: {
@@ -85,6 +93,33 @@ export async function GET(req: NextRequest) {
         regulation: {
           select: { id: true, name: true, code: true },
         },
+        courseOutcomes: {
+          select: {
+            id: true,
+            _count: {
+              select: {
+                coPoMappings: {
+                  where: { correlationLevel: { gt: 0 } },
+                },
+              },
+            },
+          },
+        },
+        offerings: {
+          where: { status: { in: ['ACTIVE', 'MARKS_LOCKED', 'COMPLETED'] } },
+          select: {
+            id: true,
+            section: true,
+            academicYear: true,
+            faculty: {
+              select: { id: true, fullName: true },
+            },
+            _count: {
+              select: { enrollments: true },
+            },
+          },
+          orderBy: { section: 'asc' },
+        },
         _count: {
           select: { courseOutcomes: true, offerings: true },
         },
@@ -92,7 +127,80 @@ export async function GET(req: NextRequest) {
       orderBy: [{ semester: 'asc' }, { code: 'asc' }],
     });
 
-    return NextResponse.json({ courses });
+    const courses = rawCourses.map((c) => {
+      const coCount = c._count.courseOutcomes;
+      const mappedCoCount = c.courseOutcomes.filter(
+        (co) => co._count.coPoMappings > 0
+      ).length;
+      const offerings = c.offerings.map((o) => ({
+        id: o.id,
+        section: o.section,
+        academicYear: o.academicYear,
+        faculty: o.faculty ? { id: o.faculty.id, fullName: o.faculty.fullName } : null,
+        enrolledCount: o._count.enrollments,
+      }));
+      const hasAssignedFaculty = offerings.some((o) => o.faculty !== null);
+
+      const readinessStatus: 'READY' | 'PARTIAL' | 'SETUP_NEEDED' =
+        coCount === 0
+          ? 'SETUP_NEEDED'
+          : mappedCoCount > 0 && hasAssignedFaculty
+            ? 'READY'
+            : 'PARTIAL';
+
+      const courseType =
+        c.type === 'PRACTICAL'
+          ? 'Lab'
+          : c.isElective
+            ? 'Elective'
+            : 'Core';
+
+      return {
+        id: c.id,
+        programId: c.programId,
+        regulationId: c.regulationId,
+        code: c.code,
+        title: c.name,
+        name: c.name,
+        credits: c.credits,
+        semester: c.semester,
+        courseType,
+        type: c.type,
+        isElective: c.isElective,
+        lectureHours: c.lectureHours,
+        tutorialHours: c.tutorialHours,
+        practicalHours: c.practicalHours,
+        description: c.description,
+        status: c.status,
+        program: c.program,
+        regulation: c.regulation,
+        coCount,
+        mappedCoCount,
+        offerings,
+        readinessStatus,
+        _count: c._count,
+      };
+    });
+
+    const summary = {
+      totalCourses: courses.length,
+      totalCredits: Number(
+        courses.reduce((sum, c) => sum + (c.credits || 0), 0).toFixed(1)
+      ),
+      accreditationReadyCount: courses.filter(
+        (c) => c.readinessStatus === 'READY'
+      ).length,
+      missingCosCount: courses.filter(
+        (c) => c.readinessStatus === 'SETUP_NEEDED'
+      ).length,
+    };
+
+    return NextResponse.json({
+      success: true,
+      departmentId: targetDepartmentId,
+      summary,
+      courses,
+    });
   } catch (error) {
     console.error('Fetch courses error:', error);
     return NextResponse.json(
@@ -104,34 +212,42 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getCurrentSession();
-    if (!session) {
+    const user = await getCurrentUser();
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (session.role !== 'SUPER_ADMIN' && session.role !== 'HOD') {
-      return NextResponse.json({ error: 'Forbidden: Only Head of Department (HOD) or Super Admin can create courses' }, { status: 403 });
+    const isAdmin = ADMIN_ROLES.has(user.role);
+    if (!isAdmin && user.role !== 'HOD') {
+      return NextResponse.json(
+        { error: 'Forbidden: Only Head of Department (HOD) or Admin can create courses' },
+        { status: 403 }
+      );
     }
 
     const body = await req.json();
     const {
       programId,
+      departmentId,
       regulationId,
       code,
       name,
+      title,
       semester,
       credits,
       lectureHours = 3,
       tutorialHours = 0,
       practicalHours = 0,
-      type = 'THEORY',
-      isElective = false,
+      type,
+      courseType,
+      isElective,
       description,
     } = body;
 
-    if (!programId || !code || !name || !semester || credits === undefined) {
+    const resolvedName = (title || name || '').trim();
+    if (!code || !resolvedName || !semester || credits === undefined) {
       return NextResponse.json(
-        { error: 'Program, Course Code, Course Name, Semester, and Credits are required' },
+        { error: 'Course Code, Title, Semester, and Credits are required' },
         { status: 400 }
       );
     }
@@ -146,20 +262,44 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Semester must be between 1 and 8' }, { status: 400 });
     }
 
-    // Verify program exists
-    const program = await prisma.program.findUnique({
-      where: { id: programId },
-      include: { department: true },
-    });
+    // Resolve target Program (either explicit programId or department's primary program)
+    let program = null;
+    if (programId) {
+      program = await prisma.program.findUnique({
+        where: { id: programId },
+        include: { department: true },
+      });
+    } else {
+      const targetDeptId =
+        isAdmin && departmentId ? departmentId : user.departmentId;
+      if (targetDeptId) {
+        program = await prisma.program.findFirst({
+          where: { departmentId: targetDeptId, status: 'ACTIVE' },
+          include: { department: true },
+          orderBy: { createdAt: 'asc' },
+        });
+      }
+    }
 
     if (!program) {
-      return NextResponse.json({ error: 'Selected program does not exist' }, { status: 404 });
+      return NextResponse.json({ error: 'Target department program does not exist' }, { status: 404 });
     }
 
     // HOD department scope check
-    if (session.role === 'HOD' && session.departmentId !== program.departmentId) {
-      return NextResponse.json({ error: 'Forbidden: You can only add courses to your assigned department' }, { status: 403 });
+    if (!isAdmin && user.departmentId !== program.departmentId) {
+      return NextResponse.json(
+        { error: 'Forbidden: You can only add courses to your assigned department' },
+        { status: 403 }
+      );
     }
+
+    const resolvedType =
+      type ||
+      (courseType === 'Lab'
+        ? 'PRACTICAL'
+        : 'THEORY');
+    const resolvedElective =
+      typeof isElective === 'boolean' ? isElective : courseType === 'Elective';
 
     const formattedCode = code.trim().toUpperCase();
 
@@ -167,7 +307,7 @@ export async function POST(req: NextRequest) {
     const existing = await prisma.course.findUnique({
       where: {
         programId_code: {
-          programId,
+          programId: program.id,
           code: formattedCode,
         },
       },
@@ -182,17 +322,17 @@ export async function POST(req: NextRequest) {
 
     const course = await prisma.course.create({
       data: {
-        programId,
+        programId: program.id,
         regulationId: regulationId || null,
         code: formattedCode,
-        name: name.trim(),
+        name: resolvedName,
         semester: numSem,
         credits: numCredits,
         lectureHours: Number(lectureHours) || 0,
         tutorialHours: Number(tutorialHours) || 0,
         practicalHours: Number(practicalHours) || 0,
-        type,
-        isElective: Boolean(isElective),
+        type: resolvedType,
+        isElective: resolvedElective,
         description: description?.trim() || null,
         status: 'ACTIVE',
       },
@@ -204,11 +344,11 @@ export async function POST(req: NextRequest) {
 
     await logAuditEvent({
       institutionId: program.department.institutionId,
-      userId: session.userId,
+      userId: user.id,
       action: 'CREATE_COURSE',
       entityType: 'COURSE',
       entityId: course.id,
-      details: { code: course.code, name: course.name, programId, credits: numCredits },
+      details: { code: course.code, name: course.name, programId: program.id, credits: numCredits },
       ipAddress: req.headers.get('x-forwarded-for') || '127.0.0.1',
     });
 
