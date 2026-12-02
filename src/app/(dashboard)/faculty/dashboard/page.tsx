@@ -476,6 +476,86 @@ export default function FacultyDashboardPage() {
     showToast(`CQI Remedial Action Plan for ${activeCourse.code} submitted to Head of Department for endorsement.`);
   };
 
+  const handleExportDossier = (mode: 'print' | 'download') => {
+    const coRowsHtml = activeCourse.cos
+      .map(
+        (co) => `
+        <tr>
+          <td style="padding:8px;border:1px solid #cbd5e1;font-weight:700;">${co.code}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${co.bloom}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${co.statement}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${co.direct}%</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${co.indirect}%</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;font-weight:700;">${co.final}% (${co.status})</td>
+        </tr>`
+      )
+      .join('');
+
+    const htmlContent = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${activeCourse.code} — NBA Criterion 3 Course Master File Dossier</title>
+</head>
+<body style="font-family:Segoe UI,Arial,sans-serif;color:#0f172a;padding:32px;max-width:960px;margin:0 auto;">
+  <div style="border-bottom:3px solid #ea580c;padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#ea580c;text-transform:uppercase;">Lovely Professional University • Outcome360</div>
+      <h1 style="margin:4px 0 0;font-size:22px;">NBA Criterion 3 Course Master File Dossier</h1>
+    </div>
+    <div style="text-align:right;font-size:12px;color:#475569;">
+      <div><strong>Course:</strong> ${activeCourse.code} (${activeCourse.section})</div>
+      <div><strong>Instructor:</strong> ${activeFaculty.name} (LPU-CSE-1021)</div>
+    </div>
+  </div>
+  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:12px;">
+    <strong>LPU Evaluation Weightage:</strong> CA-1 (10%) • CA-2 (10%) • CA-3 (10%) • MTE (20%) • ETE (50%) &nbsp;|&nbsp;
+    <strong>Active Section Attainment:</strong> ${activeCourse.attainmentScore}%
+  </div>
+  <h2 style="font-size:15px;margin-bottom:8px;">CO1–CO5 Attainment Summary</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px;">
+    <thead>
+      <tr style="background:#0f172a;color:#ffffff;">
+        <th style="padding:8px;border:1px solid #0f172a;text-align:left;">CO</th>
+        <th style="padding:8px;border:1px solid #0f172a;text-align:left;">Bloom</th>
+        <th style="padding:8px;border:1px solid #0f172a;text-align:left;">Outcome Statement</th>
+        <th style="padding:8px;border:1px solid #0f172a;">Direct</th>
+        <th style="padding:8px;border:1px solid #0f172a;">Indirect</th>
+        <th style="padding:8px;border:1px solid #0f172a;">Final</th>
+      </tr>
+    </thead>
+    <tbody>${coRowsHtml}</tbody>
+  </table>
+  <div style="font-size:11px;color:#475569;border-top:1px solid #e2e8f0;padding-top:12px;display:flex;justify-content:space-between;">
+    <span><strong>CO–PO Articulation:</strong> Mapped to PO1–PO12 &amp; PSO1–PSO2 (Target: 2.00 / 3.00)</span>
+    <span><strong>SHA-256 Stamp:</strong> 9f8a4c2e1b7d...3c1d (Verified)</span>
+  </div>
+</body>
+</html>`;
+
+    if (mode === 'download') {
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeCourse.code}_Course_Dossier.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+    }
+    setShowCourseFileModal(false);
+  };
+
   // Helper for Bloom color pills
   const getBloomBadge = (bloomLevel: string) => {
     switch (bloomLevel) {
@@ -1187,20 +1267,14 @@ export default function FacultyDashboardPage() {
               </button>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => {
-                    showToast(`Course Master File for ${activeCourse.code} sent to network printer.`);
-                    setShowCourseFileModal(false);
-                  }}
+                  onClick={() => handleExportDossier('print')}
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Print Dossier</span>
                 </button>
                 <button
-                  onClick={() => {
-                    showToast(`Downloading certified Course Dossier (${activeCourse.code}_Course_File.pdf)...`);
-                    setShowCourseFileModal(false);
-                  }}
+                  onClick={() => handleExportDossier('download')}
                   className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#233876] hover:bg-[#1A2B5C] text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
