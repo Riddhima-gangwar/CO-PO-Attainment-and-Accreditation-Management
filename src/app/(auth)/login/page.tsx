@@ -26,8 +26,8 @@ import {
 import { useRouter } from 'next/navigation';
 
 const panelPresets = {
-  'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
-  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' }
+  'HOD Panel': { id: 'hod', name: 'HOD Office (CSE Department)' },
+  'Faculty Panel': { id: 'faculty', name: 'Course Faculty (CSE)' }
 } as const;
 
 const campusOptions = [
@@ -41,7 +41,7 @@ export default function LoginPage() {
   const [selectedCampus, setSelectedCampus] = useState<CampusType>('Main Campus (Phagwara)');
   const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
   const [userId, setUserId] = useState('hod');
-  const [password, setPassword] = useState('Hod@123');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,7 +56,8 @@ export default function LoginPage() {
     const preset = panelPresets[newPanel];
     if (preset) {
       setUserId(preset.id);
-      setPassword(preset.pass);
+      // Never prefill passwords — user must type their own credentials.
+      setPassword('');
     }
   };
 
