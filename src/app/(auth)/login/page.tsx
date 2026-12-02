@@ -27,8 +27,7 @@ import { useRouter } from 'next/navigation';
 
 const panelPresets = {
   'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
-  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' },
-  'Admin Panel': { id: 'admin', pass: 'Admin@123', name: 'Executive Dean & Institution Admin' }
+  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' }
 } as const;
 
 const campusOptions = [
@@ -394,12 +393,10 @@ export default function LoginPage() {
                   {panelPresets[selectedPanel].name}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
                 {(Object.keys(panelPresets) as PanelType[]).map((panel) => {
                   const isSelected = selectedPanel === panel;
-                  const shortLabel = 
-                    panel === 'HOD Panel' ? 'HOD' :
-                    panel === 'Faculty Panel' ? 'Faculty' : 'Admin / Dean';
+                  const shortLabel = panel === 'HOD Panel' ? 'HOD' : 'Faculty';
                   return (
                     <button
                       key={panel}
@@ -587,10 +584,9 @@ export default function LoginPage() {
                 </div>
                 <div className="text-[11px] text-slate-600 leading-relaxed">
                   Use your assigned institutional credentials:
-                  <div className="grid grid-cols-3 gap-1 pt-1 font-mono text-[10px]">
+                  <div className="grid grid-cols-2 gap-1 pt-1 font-mono text-[10px]">
                     <div>HOD: <span className="font-bold text-slate-800">hod</span></div>
                     <div>Faculty: <span className="font-bold text-slate-800">faculty</span></div>
-                    <div>Admin: <span className="font-bold text-slate-800">admin</span></div>
                   </div>
                 </div>
               </div>

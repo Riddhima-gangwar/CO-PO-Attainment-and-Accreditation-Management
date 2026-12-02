@@ -18,22 +18,13 @@ import {
 
 const ROLES = [
   {
-    role: 'SUPER_ADMIN',
-    title: 'Executive Dean / Admin',
-    name: 'Dr. Arthur Mitchell',
-    email: 'admin@outcome360.edu',
-    target: '/admin/dashboard',
-    badgeStyle: 'bg-orange-50 text-orange-700 border-orange-200',
-    desc: 'Institution & Multi-Department Governance, academic regulations, and global audit logs.',
-  },
-  {
     role: 'HOD',
     title: 'Head of Department (HOD)',
     name: 'Dr. Sarah Jenkins',
     email: 'hod.cse@outcome360.edu',
     target: '/hod/dashboard',
     badgeStyle: 'bg-slate-100 text-slate-800 border-slate-200',
-    desc: 'SCSE Course Allotment, Batch Enrollment, CQI Directives & Read-Only Audit.',
+    desc: 'Department Course & Section Allotment, Batch Enrollment, CO-PO Matrix Approval & Read-Only Audit.',
   },
   {
     role: 'FACULTY',
@@ -42,7 +33,7 @@ const ROLES = [
     email: 'faculty.cse@outcome360.edu',
     target: '/faculty/dashboard',
     badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    desc: 'CA-1/2/3, MTE, ETE Blueprints & Student Marks Ledger with live CO recalculation.',
+    desc: 'Allotted Section CO Tracking, CA-1/2/3, MTE, ETE Blueprints & Student Marks Entry.',
   },
 ];
 
@@ -225,7 +216,7 @@ export default function LandingPage() {
               1-Click Role Cockpit Launcher
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-              Sign in instantly as any of the 3 institutional roles to inspect live Prisma-backed workflows.
+              Sign in instantly as HOD or Course Faculty to inspect live Prisma-backed workflows.
             </p>
           </div>
           <Link
@@ -237,7 +228,7 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-5">
           {ROLES.map((r) => (
             <div
               key={r.role}
