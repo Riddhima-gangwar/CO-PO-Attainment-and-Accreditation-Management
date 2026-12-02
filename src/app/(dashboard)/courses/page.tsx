@@ -195,6 +195,10 @@ export default function CoursesPage() {
   const [sectionModalCourse, setSectionModalCourse] = useState<CourseItem | null>(null);
   const [courseOfferings, setCourseOfferings] = useState<any[]>([]);
   const [deptFacultyList, setDeptFacultyList] = useState<FacultyOption[]>([]);
+  const [deptStudents, setDeptStudents] = useState<Array<{ id: string; rollNumber: string; fullName: string; email?: string | null }>>([]);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [newStuRoll, setNewStuRoll] = useState('');
+  const [newStuName, setNewStuName] = useState('');
   const [isLoadingOfferings, setIsLoadingOfferings] = useState(false);
   const [isSavingSection, setIsSavingSection] = useState(false);
   const [secFormSection, setSecFormSection] = useState('A');
@@ -554,6 +558,11 @@ export default function CoursesPage() {
       if (!res.ok) throw new Error(data?.error || 'Failed to load offerings');
       setCourseOfferings(data.offerings || []);
       setDeptFacultyList(data.facultyList || []);
+      const stuList = data.departmentStudents || [];
+      setDeptStudents(stuList);
+      setSelectedStudentIds(stuList.map((s: { id: string }) => s.id));
+      setNewStuRoll('');
+      setNewStuName('');
       if (data.facultyList?.[0]?.id) {
         setSecFormFacultyId(data.facultyList[0].id);
       }
@@ -576,6 +585,11 @@ export default function CoursesPage() {
           section: secFormSection,
           academicYear: secFormYear,
           facultyId: secFormFacultyId || null,
+          studentIds: selectedStudentIds,
+          newStudent:
+            newStuRoll.trim() && newStuName.trim()
+              ? { rollNumber: newStuRoll.trim(), fullName: newStuName.trim() }
+              : undefined,
         }),
       });
       const data = await res.json();
@@ -1590,6 +1604,72 @@ export default function CoursesPage() {
                     ))}
                   </select>
                 )}
+              </div>
+
+              {/* Student Batch Enrollment */}
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-slate-700">
+                    Student Batch Enrollment ({selectedStudentIds.length}/{deptStudents.length})
+                  </label>
+                  {deptStudents.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedStudentIds(
+                          selectedStudentIds.length === deptStudents.length
+                            ? []
+                            : deptStudents.map((s) => s.id)
+                        )
+                      }
+                      className="text-[11px] font-bold text-[#233876] hover:underline cursor-pointer"
+                    >
+                      {selectedStudentIds.length === deptStudents.length ? 'Clear All' : 'Select All'}
+                    </button>
+                  )}
+                </div>
+                {deptStudents.length > 0 && (
+                  <div className="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2 space-y-1">
+                    {deptStudents.map((s) => {
+                      const checked = selectedStudentIds.includes(s.id);
+                      return (
+                        <label
+                          key={s.id}
+                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setSelectedStudentIds((prev) =>
+                                checked ? prev.filter((id) => id !== s.id) : [...prev, s.id]
+                              )
+                            }
+                            className="rounded text-[#233876]"
+                          />
+                          <span className="font-mono font-bold text-[#233876]">{s.rollNumber}</span>
+                          <span className="font-medium text-slate-800 truncate">{s.fullName}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={newStuRoll}
+                    onChange={(e) => setNewStuRoll(e.target.value.toUpperCase())}
+                    placeholder="New Roll No (e.g. 22CSE011)"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900"
+                  />
+                  <input
+                    type="text"
+                    value={newStuName}
+                    onChange={(e) => setNewStuName(e.target.value)}
+                    placeholder="New Student Name"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900"
+                  />
+                </div>
               </div>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2.5">

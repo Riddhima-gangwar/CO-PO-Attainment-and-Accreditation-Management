@@ -11,7 +11,12 @@ async function getScopedCourse(
   const course = await prisma.course.findUnique({
     where: { id: courseId },
     include: {
-      program: { select: { departmentId: true } },
+      program: {
+        select: {
+          departmentId: true,
+          department: { select: { institutionId: true } },
+        },
+      },
     },
   });
 
@@ -47,7 +52,7 @@ export async function GET(
     if (check.error) return check.error;
     const deptId = check.course!.program.departmentId;
 
-    const [offerings, facultyList] = await Promise.all([
+    const [offerings, facultyList, departmentStudents] = await Promise.all([
       prisma.courseOffering.findMany({
         where: { courseId: id },
         include: {
@@ -65,6 +70,14 @@ export async function GET(
         select: { id: true, fullName: true, email: true },
         orderBy: { fullName: 'asc' },
       }),
+      prisma.student.findMany({
+        where: {
+          departmentId: deptId,
+          status: 'ACTIVE',
+        },
+        select: { id: true, rollNumber: true, fullName: true, email: true },
+        orderBy: { rollNumber: 'asc' },
+      }),
     ]);
 
     return NextResponse.json({
@@ -72,6 +85,7 @@ export async function GET(
       courseId: id,
       offerings,
       facultyList,
+      departmentStudents,
     });
   } catch (error) {
     console.error('GET course offerings error:', error);
@@ -138,21 +152,109 @@ export async function POST(
       );
     }
 
-    const offering = await prisma.courseOffering.create({
-      data: {
-        courseId: id,
-        academicYear,
-        semester: course.semester,
-        section,
-        facultyId,
-        status: 'ACTIVE',
-      },
-      include: {
-        faculty: { select: { id: true, fullName: true, email: true } },
-      },
+    const studentIds: string[] = Array.isArray(body?.studentIds)
+      ? body.studentIds.filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0)
+      : [];
+    const newStudent =
+      body?.newStudent &&
+      typeof body.newStudent.rollNumber === 'string' &&
+      body.newStudent.rollNumber.trim() &&
+      typeof body.newStudent.fullName === 'string' &&
+      body.newStudent.fullName.trim()
+        ? {
+            rollNumber: body.newStudent.rollNumber.trim().toUpperCase(),
+            fullName: body.newStudent.fullName.trim(),
+            email:
+              typeof body.newStudent.email === 'string' && body.newStudent.email.trim()
+                ? body.newStudent.email.trim()
+                : null,
+          }
+        : null;
+
+    const result = await prisma.$transaction(async (tx) => {
+      const offering = await tx.courseOffering.create({
+        data: {
+          courseId: id,
+          academicYear,
+          semester: course.semester,
+          section,
+          facultyId,
+          status: 'ACTIVE',
+        },
+        include: {
+          faculty: { select: { id: true, fullName: true, email: true } },
+        },
+      });
+
+      let enrolledCount = 0;
+      for (const studentId of studentIds) {
+        await tx.enrollment.upsert({
+          where: {
+            courseOfferingId_studentId: {
+              courseOfferingId: offering.id,
+              studentId,
+            },
+          },
+          update: { status: 'ENROLLED' },
+          create: {
+            courseOfferingId: offering.id,
+            studentId,
+            status: 'ENROLLED',
+          },
+        });
+        enrolledCount += 1;
+      }
+
+      if (newStudent) {
+        const institutionId = course.program.department.institutionId;
+        const createdStudent = await tx.student.upsert({
+          where: {
+            institutionId_rollNumber: {
+              institutionId,
+              rollNumber: newStudent.rollNumber,
+            },
+          },
+          update: {
+            fullName: newStudent.fullName,
+            ...(newStudent.email ? { email: newStudent.email } : {}),
+          },
+          create: {
+            institutionId,
+            departmentId: course.program.departmentId,
+            rollNumber: newStudent.rollNumber,
+            registerNumber: newStudent.rollNumber,
+            fullName: newStudent.fullName,
+            email: newStudent.email,
+            batch: academicYear,
+            currentSemester: course.semester,
+            status: 'ACTIVE',
+          },
+        });
+
+        await tx.enrollment.upsert({
+          where: {
+            courseOfferingId_studentId: {
+              courseOfferingId: offering.id,
+              studentId: createdStudent.id,
+            },
+          },
+          update: { status: 'ENROLLED' },
+          create: {
+            courseOfferingId: offering.id,
+            studentId: createdStudent.id,
+            status: 'ENROLLED',
+          },
+        });
+        enrolledCount += 1;
+      }
+
+      return { offering, enrolledCount };
     });
 
-    return NextResponse.json({ success: true, offering }, { status: 201 });
+    return NextResponse.json(
+      { success: true, offering: result.offering, enrolledCount: result.enrolledCount },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('POST course offering error:', error);
     return NextResponse.json(

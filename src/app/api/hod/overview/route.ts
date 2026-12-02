@@ -12,6 +12,12 @@ export async function GET(req: NextRequest) {
     }
 
     const isAdmin = ADMIN_ROLES.has(user.role);
+    if (!isAdmin && user.role !== 'HOD') {
+      return NextResponse.json(
+        { error: 'Forbidden: HOD or Admin access required.' },
+        { status: 403 }
+      );
+    }
     const { searchParams } = new URL(req.url);
     const requestedDepartmentId = searchParams.get('departmentId')?.trim() || null;
 

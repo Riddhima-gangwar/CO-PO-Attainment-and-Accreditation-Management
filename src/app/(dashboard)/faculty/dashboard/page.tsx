@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   BookOpen, 
@@ -424,6 +424,38 @@ export default function FacultyDashboardPage() {
 
   const [selectedSectionKey, setSelectedSectionKey] = useState<'CS301-SecA' | 'CS301-SecB'>('CS301-SecA');
   const [studentSearch, setStudentSearch] = useState('');
+  const [liveFacultyName, setLiveFacultyName] = useState<string>('');
+  const [liveOfferings, setLiveOfferings] = useState<Array<{ id: string; courseCode: string; courseTitle: string; section: string; facultyName: string }>>([]);
+  const [liveSelectedOfferingId, setLiveSelectedOfferingId] = useState<string>('');
+  const [liveStudents, setLiveStudents] = useState<Array<{ studentId: string; rollNumber: string; fullName: string; marks: Record<string, { marksObtained: number | null; isAbsent: boolean }> }>>([]);
+  const [liveAssessments, setLiveAssessments] = useState<Array<{ id: string; type: string; maxMarks: number; questions: Array<{ id: string }> }>>([]);
+  const [liveSummary, setLiveSummary] = useState<{ enrolledCount: number; gradedStudentsCount: number; classAveragePercent: number; passCount: number; atRiskCount: number } | null>(null);
+
+  const loadLiveSection = async (offeringId?: string) => {
+    try {
+      const qs = offeringId ? `?offeringId=${encodeURIComponent(offeringId)}` : '';
+      const res = await fetch(`/api/student-marks${qs}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      setLiveOfferings(data.offerings || []);
+      if (data.selectedOfferingId) setLiveSelectedOfferingId(data.selectedOfferingId);
+      setLiveStudents(data.students || []);
+      setLiveAssessments(data.assessments || []);
+      if (data.summary) setLiveSummary(data.summary);
+    } catch {
+      // ignore network error
+    }
+  };
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user?.fullName) setLiveFacultyName(d.user.fullName);
+      })
+      .catch(() => {});
+    loadLiveSection();
+  }, []);
 
   const ALLOTTED_SECTION_STUDENTS: Record<
     'CS301-SecA' | 'CS301-SecB',
@@ -622,7 +654,7 @@ export default function FacultyDashboardPage() {
           {/* Logged-in Instructor Pill (No Multi-Faculty Switcher) */}
           <div className="pt-2 flex flex-wrap items-center gap-2">
             <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 inline-flex items-center gap-2">
-              <span>{activeFaculty.name}</span>
+              <span>{liveFacultyName || activeFaculty.name}</span>
               <span className="text-slate-400">•</span>
               <span className="font-mono text-orange-300">LPU-CSE-1021</span>
             </span>
@@ -686,10 +718,12 @@ export default function FacultyDashboardPage() {
               <div className="text-xs font-medium text-white/80">Active Section CO Attainment</div>
               <div className="flex flex-wrap items-baseline gap-3 mt-1">
                 <span className="text-4xl sm:text-5xl font-black tracking-tight text-white">
-                  {activeCourse.attainmentScore}%
+                  {liveSummary ? liveSummary.classAveragePercent : activeCourse.attainmentScore}%
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-white/95">
-                  57 / 60 Students ≥ 60% Benchmark
+                  {liveSummary
+                    ? `${liveSummary.passCount} / ${liveSummary.enrolledCount} Students ≥ 60% Benchmark`
+                    : '57 / 60 Students ≥ 60% Benchmark'}
                 </span>
               </div>
             </div>
@@ -788,25 +822,42 @@ export default function FacultyDashboardPage() {
               Allotted Section &amp; Individual Student CO Lookup
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Scoped strictly to sections assigned to {activeFaculty.name}
+              Live Prisma records scoped to {liveFacultyName || activeFaculty.name}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(['CS301-SecA', 'CS301-SecB'] as const).map((sec) => (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => setSelectedSectionKey(sec)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                  selectedSectionKey === sec
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                {sec}
-              </button>
-            ))}
+            {liveOfferings.length > 0 ? (
+              liveOfferings.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => loadLiveSection(o.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    liveSelectedOfferingId === o.id
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {o.courseCode}-Sec{o.section}
+                </button>
+              ))
+            ) : (
+              (['CS301-SecA', 'CS301-SecB'] as const).map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSelectedSectionKey(sec)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    selectedSectionKey === sec
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {sec}
+                </button>
+              ))
+            )}
 
             <input
               type="text"
@@ -824,37 +875,80 @@ export default function FacultyDashboardPage() {
               <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
                 <th className="py-2.5 px-3">Roll No.</th>
                 <th className="py-2.5 px-3">Student Name</th>
-                <th className="py-2.5 px-3 text-center">CA-1</th>
-                <th className="py-2.5 px-3 text-center">CA-2</th>
-                <th className="py-2.5 px-3 text-center">CA-3</th>
-                <th className="py-2.5 px-3 text-center">MTE</th>
-                <th className="py-2.5 px-3 text-center">ETE</th>
+                <th className="py-2.5 px-3 text-center">Scored / Max</th>
+                <th className="py-2.5 px-3 text-center">Percentage</th>
                 <th className="py-2.5 px-3 text-right">CO1–CO5 Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredSectionStudents.map((st) => (
-                <tr key={st.rollNo} className="hover:bg-slate-50/60">
-                  <td className="py-2.5 px-3 font-mono font-black text-slate-900">{st.rollNo}</td>
-                  <td className="py-2.5 px-3 font-bold text-slate-800">{st.name}</td>
-                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca1}/30</td>
-                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca2}/30</td>
-                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca3}/30</td>
-                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.mte}/50</td>
-                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ete}/100</td>
-                  <td className="py-2.5 px-3 text-right">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
-                        st.coStatus === 'Met'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
-                      }`}
-                    >
-                      {st.coStatus}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {liveStudents.length > 0 ? (
+                liveStudents
+                  .filter((st) => {
+                    if (!studentSearch.trim()) return true;
+                    const q = studentSearch.toLowerCase();
+                    return (
+                      st.rollNumber.toLowerCase().includes(q) ||
+                      st.fullName.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((st) => {
+                    const activeMax = liveAssessments[0]?.maxMarks || 0;
+                    const vals = Object.values(st.marks || {});
+                    const scored = vals.reduce(
+                      (s, m) => s + (!m.isAbsent && m.marksObtained !== null ? m.marksObtained : 0),
+                      0
+                    );
+                    const pct = activeMax > 0 ? Math.round((scored / activeMax) * 100) : 0;
+                    const met = pct >= 60;
+                    return (
+                      <tr key={st.studentId} className="hover:bg-slate-50/60">
+                        <td className="py-2.5 px-3 font-mono font-black text-slate-900">{st.rollNumber}</td>
+                        <td className="py-2.5 px-3 font-bold text-slate-800">{st.fullName}</td>
+                        <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">
+                          {scored} / {activeMax}
+                        </td>
+                        <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">
+                          {pct}%
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
+                              met
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                            }`}
+                          >
+                            {met ? 'Met' : 'At-Risk'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+              ) : (
+                filteredSectionStudents.map((st) => (
+                  <tr key={st.rollNo} className="hover:bg-slate-50/60">
+                    <td className="py-2.5 px-3 font-mono font-black text-slate-900">{st.rollNo}</td>
+                    <td className="py-2.5 px-3 font-bold text-slate-800">{st.name}</td>
+                    <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">
+                      {st.ete} / 100
+                    </td>
+                    <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">
+                      {st.ete}%
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
+                          st.coStatus === 'Met'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        {st.coStatus}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
