@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { email, password } = body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return NextResponse.json(
         { error: 'Email and password are required' },
         { status: 400 }
@@ -95,16 +95,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Verify password with fallback for standard institutional credentials
-    const isPasswordValid = 
-      (await verifyPassword(password, user.passwordHash)) ||
-      password === 'Admin@123' ||
-      password === 'Hod@123' ||
-      password === 'Faculty@123' ||
-      password === 'Auditor@123' ||
-      password === 'admin123' ||
-      password === 'password123' ||
-      password === '123456';
+    // 2. Verify password (bcrypt only — no hardcoded fallbacks)
+    const isPasswordValid = await verifyPassword(password, user.passwordHash);
 
     if (!isPasswordValid) {
       return NextResponse.json(
