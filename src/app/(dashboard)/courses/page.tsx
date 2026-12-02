@@ -163,7 +163,7 @@ export default function CoursesPage() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
-  const [readinessFilter, setReadinessFilter] = useState<'ALL' | 'READY' | 'NEEDS_SETUP'>('ALL');
+  const [readinessFilter, setReadinessFilter] = useState<'ALL' | 'READY' | 'PARTIAL' | 'SETUP_NEEDED'>('ALL');
   const [selectedDept, setSelectedDept] = useState('ALL');
   const [selectedProgram, setSelectedProgram] = useState('ALL');
   const [selectedRegulation, setSelectedRegulation] = useState('ALL');
@@ -591,10 +591,25 @@ export default function CoursesPage() {
     }
   };
 
+  const totalCount = courses.length;
+  const readyCount = courses.filter((c) => c.readinessStatus === 'READY').length;
+  const partialCount = courses.filter((c) => c.readinessStatus === 'PARTIAL').length;
+  const missingCosCount = courses.filter((c) => {
+    const coCount = c.coCount ?? c._count?.courseOutcomes ?? 0;
+    return (c.readinessStatus || (coCount === 0 ? 'SETUP_NEEDED' : 'PARTIAL')) === 'SETUP_NEEDED';
+  }).length;
+
   // Client-side filtering across dynamic DB records
   const filteredCourses = courses.filter((c) => {
-    if (readinessFilter === 'READY' && c.readinessStatus !== 'READY') return false;
-    if (readinessFilter === 'NEEDS_SETUP' && c.readinessStatus === 'READY') return false;
+    if (userRole === 'FACULTY') {
+      const assignedToMe = c.offerings?.some((o) => o.faculty?.id === currentUser?.id);
+      if (!assignedToMe) return false;
+    }
+    const coCount = c.coCount ?? c._count?.courseOutcomes ?? 0;
+    const status = c.readinessStatus || (coCount === 0 ? 'SETUP_NEEDED' : 'PARTIAL');
+    if (readinessFilter === 'READY' && status !== 'READY') return false;
+    if (readinessFilter === 'PARTIAL' && status !== 'PARTIAL') return false;
+    if (readinessFilter === 'SETUP_NEEDED' && status !== 'SETUP_NEEDED') return false;
     if (selectedProgram !== 'ALL' && c.programId !== selectedProgram) return false;
     if (selectedRegulation !== 'ALL' && c.regulationId !== selectedRegulation) return false;
     if (selectedSemester !== 'ALL' && c.semester.toString() !== selectedSemester) return false;
@@ -764,26 +779,23 @@ export default function CoursesPage() {
         <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { key: 'ALL', label: `All (${courses.length})` },
-              {
-                key: 'READY',
-                label: `OBE Ready (${courses.filter((c) => c.readinessStatus === 'READY').length})`,
-              },
-              {
-                key: 'NEEDS_SETUP',
-                label: `Needs Setup (${courses.filter((c) => c.readinessStatus !== 'READY').length})`,
-              },
+              { key: 'ALL', label: `All (${totalCount})` },
+              { key: 'READY', label: `Ready (${readyCount})` },
+              { key: 'PARTIAL', label: `Partial (${partialCount})` },
+              { key: 'SETUP_NEEDED', label: `Needs COs (${missingCosCount})` },
             ].map((pill) => (
               <button
                 key={pill.key}
-                onClick={() => setReadinessFilter(pill.key as any)}
+                onClick={() => setReadinessFilter(pill.key as 'ALL' | 'READY' | 'PARTIAL' | 'SETUP_NEEDED')}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   readinessFilter === pill.key
                     ? pill.key === 'READY'
                       ? 'bg-emerald-600 text-white border-emerald-600'
-                      : pill.key === 'NEEDS_SETUP'
-                        ? 'bg-amber-600 text-white border-amber-600'
-                        : 'bg-slate-900 text-white border-slate-900'
+                      : pill.key === 'PARTIAL'
+                        ? 'bg-[#233876] text-white border-[#233876]'
+                        : pill.key === 'SETUP_NEEDED'
+                          ? 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -860,140 +872,163 @@ export default function CoursesPage() {
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
-            {filteredCourses.map((c) => {
-              const coCount = c.coCount ?? c._count?.courseOutcomes ?? 0;
-              const mappedCoCount = c.mappedCoCount ?? 0;
-              const offerings = c.offerings ?? [];
-              const primaryOffering = offerings.find((o) => o.faculty) || offerings[0] || null;
-              const readiness = c.readinessStatus || (coCount === 0 ? 'SETUP_NEEDED' : 'PARTIAL');
+          <div>
+            {/* Subtle Column Header Strip */}
+            <div className="hidden lg:grid lg:grid-cols-12 px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/80 border-b border-slate-200/70">
+              <div className="lg:col-span-5">Course &amp; Credits</div>
+              <div className="lg:col-span-3">Faculty &amp; Section</div>
+              <div className="lg:col-span-2">OBE Setup Progress</div>
+              <div className="lg:col-span-2 text-right">Status &amp; Actions</div>
+            </div>
 
-              return (
-                <div
-                  key={c.id}
-                  className="p-4 sm:p-5 hover:bg-slate-50/70 transition grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
-                >
-                  {/* 1. Course Code & Title */}
-                  <div className="lg:col-span-4 space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#233876] text-white text-xs font-black tracking-wide">
-                        {c.code}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
-                        Sem {c.semester} • {c.credits} Credits
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#233876] border border-blue-200 text-xs font-bold">
-                        {c.courseType || c.type}
-                      </span>
-                    </div>
-                    <Link
-                      href={`/courses/${c.id}`}
-                      className="block text-sm font-black text-slate-900 hover:text-[#F15A24] transition truncate"
-                    >
-                      {c.title || c.name}
-                    </Link>
-                  </div>
+            <div className="divide-y divide-slate-100">
+              {filteredCourses.map((c) => {
+                const coCount = c.coCount ?? c._count?.courseOutcomes ?? 0;
+                const mappedCoCount = c.mappedCoCount ?? 0;
+                const offerings = c.offerings ?? [];
+                const primaryOffering = offerings.find((o) => o.faculty) || offerings[0] || null;
+                const readiness = c.readinessStatus || (coCount === 0 ? 'SETUP_NEEDED' : 'PARTIAL');
 
-                  {/* 2. Assigned Faculty & Sections */}
-                  <div className="lg:col-span-3 flex flex-wrap items-center gap-2">
-                    {primaryOffering?.faculty ? (
-                      <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
-                        <Users className="w-3.5 h-3.5 text-[#233876] shrink-0" />
-                        <span className="truncate">
-                          {primaryOffering.faculty.fullName} • Sec {primaryOffering.section}
-                          {offerings.length > 1 ? ` (+${offerings.length - 1})` : ''}
+                return (
+                  <div
+                    key={c.id}
+                    className="px-6 py-5 hover:bg-slate-50/70 transition grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
+                  >
+                    {/* 1. Course & Credits */}
+                    <div className="lg:col-span-5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#233876] text-white text-xs font-black tracking-wide">
+                          {c.code}
                         </span>
+                        <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
+                          Sem {c.semester} • {c.credits} Credits
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#233876] border border-blue-200 text-xs font-bold">
+                          {c.courseType || c.type}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/courses/${c.id}`}
+                        className="block text-[15px] font-semibold text-slate-900 leading-snug mt-1.5 hover:text-[#F15A24] transition truncate"
+                      >
+                        {c.title || c.name}
+                      </Link>
+                    </div>
+
+                    {/* 2. Faculty & Section */}
+                    <div className="lg:col-span-3 flex flex-wrap items-center gap-2">
+                      {primaryOffering?.faculty ? (
+                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
+                          <Users className="w-3.5 h-3.5 text-[#233876] shrink-0" />
+                          <span className="truncate">
+                            {primaryOffering.faculty.fullName} • Sec {primaryOffering.section}
+                            {offerings.length > 1 ? ` (+${offerings.length - 1})` : ''}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Unassigned</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 3. OBE Setup Progress */}
+                    <div className="lg:col-span-2 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-lg text-xs font-black border ${
+                          coCount >= 5
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : coCount > 0
+                              ? 'bg-blue-50 text-[#233876] border-blue-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        COs: {coCount}/5
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Unassigned</span>
-                      </span>
-                    )}
-                  </div>
-
-                  {/* 3. OBE Setup Progress (2-Step Indicator) */}
-                  <div className="lg:col-span-2 flex flex-wrap items-center gap-2">
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-xs font-black border ${
-                        coCount >= 5
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : coCount > 0
-                            ? 'bg-blue-50 text-[#233876] border-blue-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
-                      }`}
-                    >
-                      COs: {coCount}/5
-                    </span>
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-xs font-black border ${
-                        mappedCoCount > 0
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-slate-100 text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      PO Map: {mappedCoCount > 0 ? 'Done' : 'Pending'}
-                    </span>
-                  </div>
-
-                  {/* 4. Status & Quick Actions */}
-                  <div className="lg:col-span-3 flex flex-wrap items-center lg:justify-end gap-2">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-black border whitespace-nowrap ${
-                        readiness === 'READY'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : readiness === 'PARTIAL'
-                            ? 'bg-blue-50 text-[#233876] border-blue-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-300'
-                      }`}
-                    >
-                      {readiness === 'READY'
-                        ? 'READY'
-                        : readiness === 'PARTIAL'
-                          ? 'PARTIAL'
-                          : 'SETUP NEEDED'}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenCoDrawer(c)}
-                      className="px-3 py-1.5 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition whitespace-nowrap cursor-pointer"
-                    >
-                      Manage COs
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenSectionModal(c)}
-                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition whitespace-nowrap cursor-pointer"
-                    >
-                      Assign Section
-                    </button>
-
-                    {canEditCourse(c) && (
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          onClick={() => handleOpenEditModal(c)}
-                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-                          title="Edit Course"
+                      {mappedCoCount > 0 ? (
+                        <Link
+                          href={`/co-po-mapping?courseId=${c.id}`}
+                          className="px-2.5 py-1 rounded-lg text-xs font-black border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          PO Map: Done
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/co-po-mapping?courseId=${c.id}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border bg-slate-100 text-slate-700 border-slate-200 hover:bg-orange-50 hover:text-[#F15A24] hover:border-orange-200 transition"
+                        >
+                          <span>PO Map: Pending</span>
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      )}
+                    </div>
+
+                    {/* 4. Status & Actions */}
+                    <div className="lg:col-span-2 flex flex-col items-start lg:items-end gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-xs font-black border whitespace-nowrap ${
+                            readiness === 'READY'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : readiness === 'PARTIAL'
+                                ? 'bg-blue-50 text-[#233876] border-blue-200'
+                                : 'bg-amber-50 text-amber-800 border-amber-300'
+                          }`}
+                        >
+                          {readiness === 'READY'
+                            ? 'READY'
+                            : readiness === 'PARTIAL'
+                              ? 'PARTIAL'
+                              : 'SETUP NEEDED'}
+                        </span>
+
+                        {canEditCourse(c) && (
+                          <div className="inline-flex items-center gap-0.5">
+                            <button
+                              onClick={() => handleOpenEditModal(c)}
+                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                              title="Edit Course"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            {c.status === 'ACTIVE' && (
+                              <button
+                                onClick={() => setArchiveTarget(c)}
+                                className="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition cursor-pointer"
+                                title="Archive Course"
+                              >
+                                <Archive className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center lg:justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCoDrawer(c)}
+                          className="px-2.5 py-1.5 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition whitespace-nowrap cursor-pointer"
+                        >
+                          Manage COs
                         </button>
-                        {c.status === 'ACTIVE' && (
+
+                        {userRole !== 'FACULTY' && (
                           <button
-                            onClick={() => setArchiveTarget(c)}
-                            className="p-1.5 text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition cursor-pointer"
-                            title="Archive Course"
+                            type="button"
+                            onClick={() => handleOpenSectionModal(c)}
+                            className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition whitespace-nowrap cursor-pointer"
                           >
-                            <Archive className="w-3.5 h-3.5" />
+                            Assign Section
                           </button>
                         )}
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
@@ -1003,9 +1038,9 @@ export default function CoursesPage() {
       {/* ============================================================ */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="flex items-center justify-between p-6 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#233876]/10 text-[#233876] flex items-center justify-center font-black">
                   <BookOpen className="w-5 h-5 text-[#233876]" />
@@ -1015,7 +1050,7 @@ export default function CoursesPage() {
                     {isEditMode ? `Edit Course: ${formCode}` : 'Add Course to Curriculum Catalog'}
                   </h3>
                   <span className="text-xs text-slate-500">
-                    Lovely Professional University Academic Structure
+                    Configure program, credits, and L-T-P structure
                   </span>
                 </div>
               </div>
@@ -1027,19 +1062,18 @@ export default function CoursesPage() {
               </button>
             </div>
 
-            {formError && (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                <span>{formError}</span>
-              </div>
-            )}
+            <form onSubmit={handleSaveCourse} className="p-6 space-y-5">
+              {formError && (
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span>{formError}</span>
+                </div>
+              )}
 
-            <form onSubmit={handleSaveCourse} className="space-y-4">
-              
               {/* Program & Regulation Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Degree Program *
                   </label>
                   <select
@@ -1047,7 +1081,7 @@ export default function CoursesPage() {
                     onChange={(e) => setFormProgId(e.target.value)}
                     disabled={isEditMode}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 disabled:opacity-60"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 disabled:opacity-60"
                   >
                     {programs.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1058,13 +1092,13 @@ export default function CoursesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                    Academic Regulation
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Regulation
                   </label>
                   <select
                     value={formRegId}
                     onChange={(e) => setFormRegId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     <option value="">No Specific Regulation</option>
                     {regulations.map((r) => (
@@ -1077,9 +1111,9 @@ export default function CoursesPage() {
               </div>
 
               {/* Code & Title */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Course Code *
                   </label>
                   <input
@@ -1089,12 +1123,12 @@ export default function CoursesPage() {
                     disabled={isEditMode}
                     placeholder="e.g. CS301"
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 uppercase disabled:opacity-60 font-mono"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 uppercase disabled:opacity-60 font-mono"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Course Title *
                   </label>
                   <input
@@ -1103,21 +1137,21 @@ export default function CoursesPage() {
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Data Structures and Algorithms"
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
                   />
                 </div>
               </div>
 
               {/* Semester, Credits & Course Type */}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Semester *
                   </label>
                   <select
                     value={formSemester}
                     onChange={(e) => setFormSemester(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                       <option key={s} value={s.toString()}>
@@ -1128,8 +1162,8 @@ export default function CoursesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                    Credits (Explicit) *
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Credits *
                   </label>
                   <input
                     type="number"
@@ -1139,19 +1173,18 @@ export default function CoursesPage() {
                     value={formCredits}
                     onChange={(e) => setFormCredits(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 font-mono"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 font-mono"
                   />
-                  <span className="text-[11px] text-slate-500 block mt-0.5">As per LPU Gazette</span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Course Type
                   </label>
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                   >
                     <option value="THEORY">Theory</option>
                     <option value="PRACTICAL">Laboratory</option>
@@ -1163,48 +1196,50 @@ export default function CoursesPage() {
               </div>
 
               {/* L-T-P Contact Hours */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                  <Clock className="w-4 h-4 text-[#233876]" />
-                  <span>Contact Hours per Week (L-T-P Structure)</span>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500">Lecture (L)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={formL}
-                      onChange={(e) => setFormL(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
-                    />
+              <div className="pt-4 border-t border-slate-100">
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                    <Clock className="w-4 h-4 text-[#233876]" />
+                    <span>Weekly Hours (L-T-P)</span>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500">Tutorial (T)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={formT}
-                      onChange={(e) => setFormT(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500">Practical (P)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={formP}
-                      onChange={(e) => setFormP(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
-                    />
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Lecture (L)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={formL}
+                        onChange={(e) => setFormL(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Tutorial (T)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={formT}
+                        onChange={(e) => setFormT(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Practical (P)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={formP}
+                        onChange={(e) => setFormP(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 font-mono"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Elective Checkbox & Description */}
-              <div className="space-y-3">
-                <label className="flex items-center gap-2 cursor-pointer">
+              <div className="pt-4 border-t border-slate-100 space-y-4">
+                <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formIsElective}
@@ -1212,26 +1247,26 @@ export default function CoursesPage() {
                     className="w-4 h-4 rounded text-[#233876] focus:ring-[#233876]"
                   />
                   <span className="text-xs font-bold text-slate-800">
-                    Mark as Departmental or Open Elective Course
+                    Elective Course
                   </span>
                 </label>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                    Course Description &amp; Syllabus Summary
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Syllabus Summary
                   </label>
                   <textarea
                     rows={3}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="Enter course scope, prerequisites, and syllabus units overview..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900"
+                    placeholder="Brief course scope and syllabus overview..."
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900"
                   />
                 </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <div className="pt-5 border-t border-slate-200 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -1304,7 +1339,7 @@ export default function CoursesPage() {
       {coDrawerCourse && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white w-full max-w-xl h-full shadow-2xl border-l border-slate-200 flex flex-col">
-            <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div className="p-6 border-b border-slate-200 flex items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-md bg-[#233876] text-white text-xs font-black">
@@ -1314,11 +1349,11 @@ export default function CoursesPage() {
                     Sem {coDrawerCourse.semester} • {coDrawerCourse.credits} Credits
                   </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5">
                   Manage Course Outcomes ({courseOutcomes.length}/5)
                 </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Configure Bloom-leveled Course Outcomes for {coDrawerCourse.title || coDrawerCourse.name}.
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {coDrawerCourse.title || coDrawerCourse.name}
                 </p>
               </div>
               <button
@@ -1329,13 +1364,13 @@ export default function CoursesPage() {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {courseOutcomes.length < 5 && (
                 <div className="p-4 rounded-xl bg-orange-50/70 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs">
                     <div className="font-black text-slate-900">Quick NBA Bootstrap</div>
-                    <div className="text-slate-600 font-medium">
-                      Generate standard Bloom-leveled CO1–CO5 statements in 1 click.
+                    <div className="text-slate-600 font-medium mt-0.5">
+                      Generate Bloom-leveled CO1–CO5 statements in 1 click.
                     </div>
                   </div>
                   <button
@@ -1351,23 +1386,23 @@ export default function CoursesPage() {
               )}
 
               {isLoadingCos ? (
-                <div className="space-y-2.5 animate-pulse">
+                <div className="space-y-3 animate-pulse">
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="h-16 bg-slate-100 rounded-xl" />
                   ))}
                 </div>
               ) : courseOutcomes.length === 0 ? (
                 <div className="p-8 text-center rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-500">
-                  No Course Outcomes defined yet. Use 1-Click Generate or add below.
+                  No Course Outcomes defined yet. Use 1-Click Generate or add one below.
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {courseOutcomes.map((co) => (
                     <div
                       key={co.id}
-                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3"
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2 py-0.5 rounded-md bg-[#233876] text-white text-xs font-black">
                             {co.code}
@@ -1394,63 +1429,65 @@ export default function CoursesPage() {
                 </div>
               )}
 
-              <form
-                onSubmit={handleAddSingleCo}
-                className="p-4 rounded-xl bg-white border border-slate-200 space-y-3"
-              >
-                <div className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                  Add Course Outcome
-                </div>
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Code</label>
-                    <input
-                      type="text"
+              <div className="pt-5 border-t border-slate-200">
+                <form
+                  onSubmit={handleAddSingleCo}
+                  className="p-5 rounded-xl bg-white border border-slate-200 space-y-4"
+                >
+                  <div className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                    Add Course Outcome
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1.5">Code</label>
+                      <input
+                        type="text"
+                        required
+                        value={coFormCode}
+                        onChange={(e) => setCoFormCode(e.target.value)}
+                        placeholder="CO1"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold text-slate-700 mb-1.5">Bloom Level</label>
+                      <select
+                        value={coFormBloom}
+                        onChange={(e) => setCoFormBloom(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900"
+                      >
+                        <option value="L1_REMEMBER">Remember (L1)</option>
+                        <option value="L2_UNDERSTAND">Understand (L2)</option>
+                        <option value="L3_APPLY">Apply (L3)</option>
+                        <option value="L4_ANALYZE">Analyze (L4)</option>
+                        <option value="L5_EVALUATE">Evaluate (L5)</option>
+                        <option value="L6_CREATE">Create (L6)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="text-xs">
+                    <label className="block font-bold text-slate-700 mb-1.5">Outcome Statement</label>
+                    <textarea
+                      rows={2}
                       required
-                      value={coFormCode}
-                      onChange={(e) => setCoFormCode(e.target.value)}
-                      placeholder="CO1"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900"
+                      value={coFormDesc}
+                      onChange={(e) => setCoFormDesc(e.target.value)}
+                      placeholder="Students will be able to..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900"
                     />
                   </div>
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">Bloom Level</label>
-                    <select
-                      value={coFormBloom}
-                      onChange={(e) => setCoFormBloom(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-900"
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="submit"
+                      disabled={isSavingCo}
+                      className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                     >
-                      <option value="L1_REMEMBER">Remember (L1)</option>
-                      <option value="L2_UNDERSTAND">Understand (L2)</option>
-                      <option value="L3_APPLY">Apply (L3)</option>
-                      <option value="L4_ANALYZE">Analyze (L4)</option>
-                      <option value="L5_EVALUATE">Evaluate (L5)</option>
-                      <option value="L6_CREATE">Create (L6)</option>
-                    </select>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add CO</span>
+                    </button>
                   </div>
-                </div>
-                <div className="text-xs">
-                  <label className="block font-bold text-slate-700 mb-1">Outcome Statement</label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={coFormDesc}
-                    onChange={(e) => setCoFormDesc(e.target.value)}
-                    placeholder="Students will be able to..."
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-900"
-                  />
-                </div>
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={isSavingCo}
-                    className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add CO</span>
-                  </button>
-                </div>
-              </form>
+                </form>
+              </div>
             </div>
           </div>
         </div>
