@@ -31,10 +31,7 @@ const panelPresets = {
 } as const;
 
 const campusOptions = [
-  'Main Campus (Phagwara)',
-  'HeadOffice',
-  'Camp Office',
-  'Distance Education'
+  'Main Campus (Phagwara)'
 ] as const;
 
 type PanelType = keyof typeof panelPresets;
