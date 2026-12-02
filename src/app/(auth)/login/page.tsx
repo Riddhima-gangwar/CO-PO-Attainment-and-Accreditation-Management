@@ -27,10 +27,8 @@ import { useRouter } from 'next/navigation';
 
 const panelPresets = {
   'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
-  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Faculty Teaching Hub' },
-  'Admin Panel': { id: 'admin', pass: 'Admin@123', name: 'Central University Admin' },
-  'Accreditation Panel': { id: 'accreditation', pass: 'Admin@123', name: 'NBA Accreditation Cell' },
-  'Auditor Panel': { id: 'auditor', pass: 'Auditor@123', name: 'External Academic Auditor' }
+  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' },
+  'Admin Panel': { id: 'admin', pass: 'Admin@123', name: 'Executive Dean & Institution Admin' }
 } as const;
 
 const campusOptions = [
@@ -175,16 +173,15 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col lg:flex-row font-sans selection:bg-[#FFE3D4] selection:text-[#F15A24] bg-[#FAF5F2]">
       
       {/* ============================================================ */}
-      {/* 1. LEFT SIDE - DEEP UNIVERSITY BLUE (ums.lpu.in EXACT SLIDE) */}
+      {/* 1. LEFT SIDE - DEEP CHARCOAL + LPU SAFFRON ORANGE            */}
       {/* ============================================================ */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-[#233876] p-10 xl:p-14 text-white flex-col justify-between overflow-hidden select-none">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-10 xl:p-14 text-white flex-col justify-between overflow-hidden select-none">
         
         {/* Subtle Background Radial Gradient & Architectural Mesh Pattern */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#2D4594] via-[#233876] to-[#142048] opacity-95"></div>
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:32px_32px]"></div>
         
         {/* Ambient Glow Orbs */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#EA580C]/15 rounded-full blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-10 right-10 w-80 h-80 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Top Header: LPU Official Logo + Outcome360 Co-Branding + Carousel Dots */}
@@ -397,14 +394,12 @@ export default function LoginPage() {
                   {panelPresets[selectedPanel].name}
                 </span>
               </div>
-              <div className="grid grid-cols-5 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
                 {(Object.keys(panelPresets) as PanelType[]).map((panel) => {
                   const isSelected = selectedPanel === panel;
                   const shortLabel = 
                     panel === 'HOD Panel' ? 'HOD' :
-                    panel === 'Faculty Panel' ? 'Faculty' :
-                    panel === 'Admin Panel' ? 'Admin' :
-                    panel === 'Accreditation Panel' ? 'Accred.' : 'Auditor';
+                    panel === 'Faculty Panel' ? 'Faculty' : 'Admin / Dean';
                   return (
                     <button
                       key={panel}
@@ -592,11 +587,10 @@ export default function LoginPage() {
                 </div>
                 <div className="text-[11px] text-slate-600 leading-relaxed">
                   Use your assigned institutional credentials:
-                  <div className="grid grid-cols-2 gap-1 pt-1 font-mono text-[10px]">
-                    <div>Admin: <span className="font-bold text-slate-800">admin</span></div>
+                  <div className="grid grid-cols-3 gap-1 pt-1 font-mono text-[10px]">
                     <div>HOD: <span className="font-bold text-slate-800">hod</span></div>
                     <div>Faculty: <span className="font-bold text-slate-800">faculty</span></div>
-                    <div>Auditor: <span className="font-bold text-slate-800">auditor</span></div>
+                    <div>Admin: <span className="font-bold text-slate-800">admin</span></div>
                   </div>
                 </div>
               </div>
