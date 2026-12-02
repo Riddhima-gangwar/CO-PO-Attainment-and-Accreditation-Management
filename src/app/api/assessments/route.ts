@@ -254,6 +254,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (user.role === 'HOD') {
+      return NextResponse.json(
+        { error: 'HOD role has read-only audit access to exam blueprints' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const courseOfferingId =
       typeof body?.courseOfferingId === 'string' ? body.courseOfferingId.trim() : '';
@@ -457,6 +464,13 @@ export async function DELETE(req: NextRequest) {
     if (READ_ONLY_ROLES.has(user.role)) {
       return NextResponse.json(
         { error: 'Forbidden: Read-only role cannot delete assessment blueprints.' },
+        { status: 403 }
+      );
+    }
+
+    if (user.role === 'HOD') {
+      return NextResponse.json(
+        { error: 'HOD role has read-only audit access to exam blueprints' },
         { status: 403 }
       );
     }

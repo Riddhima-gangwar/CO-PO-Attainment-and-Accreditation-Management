@@ -1,148 +1,57 @@
-# Outcome360
+# Outcome360 — NBA OBE & Attainment Management Platform
 
-## CO-PO Attainment & Accreditation Management System
-
-Outcome360 is a full-stack web application designed to provide a centralized platform for managing **Outcome-Based Education (OBE)**, academic outcomes, assessment data, CO-PO/PSO mapping, attainment analysis, accreditation activities, evidence, and academic reports.
-
-The system connects the complete outcome-management lifecycle, starting from defining program and course outcomes, collecting assessment data, calculating attainment, mapping course outcomes with program outcomes, analyzing program-level performance, and maintaining accreditation-related evidence and documentation.
+Outcome360 is a full-stack Outcome-Based Education (OBE) and NBA accreditation management platform built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Prisma ORM**.
 
 ---
 
-## Table of Contents
+## 1. Architecture & LPU OBE Workflow
 
-- [About the Project](#about-the-project)
-- [Problem Statement](#problem-statement)
-- [Proposed Solution](#proposed-solution)
-- [Project Objectives](#project-objectives)
-- [Understanding OBE](#understanding-obe)
-- [Core Concepts](#core-concepts)
-- [Complete System Workflow](#complete-system-workflow)
-- [System Modules](#system-modules)
-- [User Roles](#user-roles)
-- [Program Management](#program-management)
-- [PEO Management](#peo-management)
-- [PO Management](#po-management)
-- [PSO Management](#pso-management)
-- [Course Management](#course-management)
-- [CO Management](#co-management)
-- [Assessment Management](#assessment-management)
-- [Student Performance Management](#student-performance-management)
-- [CO Attainment](#co-attainment)
-- [CO-PO Mapping](#co-po-mapping)
-- [PO/PSO Attainment](#popsо-attainment)
-- [Continuous Improvement](#continuous-improvement)
-- [Accreditation Management](#accreditation-management)
-- [Evidence Management](#evidence-management)
-- [Dashboard and Analytics](#dashboard-and-analytics)
-- [Reports](#reports)
-- [Notifications](#notifications)
-- [Audit and Activity Logs](#audit-and-activity-logs)
-- [Authentication and Authorization](#authentication-and-authorization)
-- [System Architecture](#system-architecture)
-- [Application Architecture](#application-architecture)
-- [Database Architecture](#database-architecture)
-- [Entity Relationships](#entity-relationships)
-- [API Architecture](#api-architecture)
-- [Project Structure](#project-structure)
-- [Technology Stack](#technology-stack)
-- [Installation](#installation)
-- [Environment Variables](#environment-variables)
-- [Database Setup](#database-setup)
-- [Running the Project](#running-the-project)
-- [Development Roadmap](#development-roadmap)
-- [Security](#security)
-- [Future Enhancements](#future-enhancements)
-- [Project Status](#project-status)
-- [License](#license)
+Outcome360 models Lovely Professional University's evaluation structure (**CA-1**, **CA-2**, **CA-3**, **MTE**, **ETE**) end-to-end:
+
+1. **Course & CO Setup (`/courses`)**: Manage department courses, assign faculty sections, and configure Bloom-leveled Course Outcomes (`CO1–CO5`).
+2. **CO–PO / CO–PSO Articulation (`/co-po-mapping`)**: Interactive click-to-cycle (`—`, `1`, `2`, `3`) matrix with Bloom auto-fill and live row/column averages.
+3. **Assessment Blueprints (`/assessments`)**: Faculty map exam questions (`Q1`, `Q2`...) to `CO1–CO5` with max marks, weightages, and topics.
+4. **Student Marks & Live CO Engine (`/student-marks`)**: Question-wise marks entry, CSV template download/import, and automatic Direct CO attainment recalculation (`60%` target benchmark).
+5. **HOD Governance & SAR Criterion 3 (`/hod/dashboard`)**: Department-wide KPIs, CO attainment ledger, closed-loop CQI directives, at-risk student watchlist, PO1–PO12 / PSO1–PSO2 rollup, SHA-256 cryptographic lock, and SAR CSV export.
 
 ---
 
-# About the Project
+## 2. Two-Role RBAC & Demo Credentials
 
-Educational institutions maintain a large amount of academic and outcome-related information. Program outcomes, course outcomes, assessments, student performance, attainment calculations, course-to-program mappings, accreditation documents, and reports are often maintained using separate spreadsheets, documents, and manual processes.
-
-Outcome360 is designed to bring these activities into one centralized application.
-
-Instead of treating academic outcome management, attainment calculation, and accreditation documentation as separate processes, Outcome360 connects them through a single data flow.
-
-The application is intended to allow administrators, faculty members, and accreditation teams to work with the same structured academic data while maintaining appropriate access control.
+| Role | Email | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **HOD (Governance & Audit)** | `hod.cse@outcome360.edu` | `password123` | Full `/hod/dashboard`, `/courses`, `/co-po-mapping`; **Read-Only Audit** on `/assessments`; **Read-Only Audit** on `/student-marks` with explicit **Unlock HOD Override** toggle |
+| **Faculty (Execution)** | `david.chen@outcome360.edu` | `password123` | Create/delete assessment blueprints on `/assessments`; enter/import student marks & trigger CO recalculation on `/student-marks` |
 
 ---
 
-# Problem Statement
+## 3. Key API Endpoints
 
-Outcome-Based Education requires institutions to continuously measure whether students are achieving the expected learning outcomes.
-
-In a traditional workflow, this process may involve:
-
-- Maintaining course outcomes manually
-- Maintaining program outcomes in separate documents
-- Creating CO-PO mapping spreadsheets
-- Recording assessment marks separately
-- Manually calculating CO attainment
-- Manually deriving PO/PSO attainment
-- Maintaining accreditation evidence in folders
-- Preparing reports manually
-- Repeating the same calculations every semester
-
-This approach can create several problems:
-
-### Data Fragmentation
-
-Academic data may exist across spreadsheets, documents, and different systems, making it difficult to maintain a single source of truth.
-
-### Manual Calculations
-
-Attainment calculations can require repeated spreadsheet operations and may become difficult to maintain as the number of courses, students, and assessments increases.
-
-### Difficult Traceability
-
-It can be difficult to trace how a final PO attainment value was derived from student assessment data and CO-PO mappings.
-
-### Accreditation Preparation
-
-Accreditation teams need structured evidence and reports. Finding and organizing supporting documents manually can consume significant time.
-
-### Limited Analytics
-
-Raw marks and spreadsheets do not always provide an easy way to understand program-level outcome performance.
+| Endpoint | Methods | Purpose |
+| :--- | :--- | :--- |
+| `/api/health` | `GET` | Production health & Prisma DB connectivity check (`courses`, `assessments`, `studentMarks` counts) |
+| `/api/courses` | `GET`, `POST` | Department-scoped course catalog & creation |
+| `/api/co-po-mapping` | `GET`, `POST` | CO–PO / CO–PSO articulation matrix & `AuditLog` persistence |
+| `/api/assessments` | `GET`, `POST`, `DELETE` | LPU exam blueprints (`CA-1`, `CA-2`, `CA-3`, `MTE`, `ETE`) with HOD read-only enforcement |
+| `/api/student-marks` | `GET`, `POST` | Question-wise marks ledger, bounds validation, & live `AttainmentRun` CO recalculation |
+| `/api/hod/*` | `GET`, `POST` | HOD overview, CO ledger, CQI directives, at-risk watchlist, SAR matrix, SHA-256 lock & CSV export |
 
 ---
 
-# Proposed Solution
+## 4. Known Limitations
 
-Outcome360 provides a centralized outcome-management platform.
+- **SAR PDF Export**: Currently exports official NBA SAR Criterion 3 data as structured CSV; formatted PDF generation is slated for the next release.
+- **Multi-Department Dean Rollup**: Cross-department Executive Dean comparison dashboards are scoped for the next milestone.
 
-The system connects academic information with assessment and accreditation processes.
+---
 
-The overall process is:
+## 5. AI Engineering Log (Week 1–13)
 
-```text
-Program
-   ↓
-PEO / PO / PSO
-   ↓
-Courses
-   ↓
-Course Outcomes
-   ↓
-Assessments
-   ↓
-Assessment Questions
-   ↓
-Student Performance
-   ↓
-CO Attainment
-   ↓
-CO-PO / CO-PSO Mapping
-   ↓
-PO / PSO Attainment
-   ↓
-Performance Analysis
-   ↓
-Continuous Improvement
-   ↓
-Accreditation Evidence
-   ↓
-Reports
-```
+| Milestone | Scope | Verification |
+| :--- | :--- | :--- |
+| **HOD Dashboard (`/hod/dashboard`)** | 4-tab visual-first governance, 360° omnisearch, CQI loop, SAR matrix, SHA-256 lock | `npx tsc --noEmit` + live Prisma API verification |
+| **Courses (`/courses`)** | Department course catalog, CO1–CO5 generator drawer, faculty section assignment | `npx tsc --noEmit` + live `POST` outcomes & offerings |
+| **CO–PO Mapping (`/co-po-mapping`)** | Click-to-cycle `PO1–PO12` & `PSO1–PSO2` matrix with Bloom auto-fill | `npx tsc --noEmit` + live `GET`/`POST` matrix persistence |
+| **Assessments (`/assessments`)** | LPU `CA-1..CA-3, MTE, ETE` blueprints, CO marks strip, 100% weightage tracker | `npx tsc --noEmit` + live `GET`/`POST`/`DELETE` |
+| **Student Marks (`/student-marks`)** | Marks ledger, CSV import/export, live `AttainmentRun` CO recalculation | `npx tsc --noEmit` + bounds check (`400`) & `POST` (`200`) |
+| **Week-13 Production Lock** | Two-role RBAC (`HOD` audit vs `Faculty` execution), `/api/health`, `README.md` | `npx tsc --noEmit` + `npm run build` |

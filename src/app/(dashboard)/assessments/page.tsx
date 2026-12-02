@@ -103,6 +103,7 @@ function AssessmentsContent() {
   const [courseOutcomes, setCourseOutcomes] = useState<CourseOutcomeOption[]>([]);
   const [assessments, setAssessments] = useState<AssessmentItem[]>([]);
   const [coDistribution, setCoDistribution] = useState<CoDistributionItem[]>([]);
+  const [userRole, setUserRole] = useState<string>('');
 
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -146,9 +147,17 @@ function AssessmentsContent() {
   };
 
   useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user?.role) setUserRole(d.user.role);
+      })
+      .catch(() => {});
     loadAssessments(initialOfferingId || undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const isHodReadOnly = userRole === 'HOD';
 
   const handleOfferingChange = (nextOfferingId: string) => {
     setSelectedOfferingId(nextOfferingId);
@@ -385,15 +394,21 @@ function AssessmentsContent() {
               )}
             </select>
 
-            <button
-              type="button"
-              onClick={handleOpenCreateModal}
-              disabled={!selectedOfferingId || courseOutcomes.length === 0}
-              className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create Assessment Blueprint</span>
-            </button>
+            {isHodReadOnly ? (
+              <span className="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black">
+                HOD Audit Mode (Read-Only)
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenCreateModal}
+                disabled={!selectedOfferingId || courseOutcomes.length === 0}
+                className="px-4 py-2 rounded-xl bg-[#F15A24] hover:bg-[#D94F1E] text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create Assessment Blueprint</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -627,7 +642,7 @@ function AssessmentsContent() {
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
 
-                    {!assessment.hasMarks && assessment.marksCompletionPercent === 0 && (
+                    {!isHodReadOnly && !assessment.hasMarks && assessment.marksCompletionPercent === 0 && (
                       <button
                         type="button"
                         onClick={() => handleDeleteAssessment(assessment)}
