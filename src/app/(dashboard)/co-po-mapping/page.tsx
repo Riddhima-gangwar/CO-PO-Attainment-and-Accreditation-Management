@@ -118,6 +118,7 @@ function CoPoMappingContent() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [userRole, setUserRole] = useState<string>('');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const showToast = (type: 'success' | 'error', message: string) => {
@@ -173,6 +174,12 @@ function CoPoMappingContent() {
   };
 
   useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user?.role) setUserRole(d.user.role);
+      })
+      .catch(() => {});
     loadMatrix(initialCourseId || undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -376,6 +383,11 @@ function CoPoMappingContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {userRole === 'HOD' && (
+              <span className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black">
+                HOD Review &amp; Approval Mode
+              </span>
+            )}
             <select
               value={selectedCourseId}
               onChange={(e) => handleCourseChange(e.target.value)}

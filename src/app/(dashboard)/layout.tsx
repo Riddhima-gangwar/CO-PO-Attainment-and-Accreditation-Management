@@ -248,41 +248,26 @@ export default function DashboardLayout({
       academicSection = {
         title: 'DEPARTMENT OBE',
         items: [
-          { href: '/courses', label: 'Department Courses', icon: BookOpen, section: 'Academics' },
-          { href: '/co-po-mapping', label: 'CO-PO Articulation Matrix', icon: PieChart, section: 'Academics' },
-          { href: '/assessments', label: 'Assessments', icon: ClipboardList, section: 'Academics' },
-          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
-          { href: '/co-attainment', label: 'Attainment Analytics', icon: BarChart4, section: 'Academics' },
-          { href: '/accreditation', label: 'NBA SAR Criterion 3', icon: ShieldCheck, section: 'Academics' },
-          { href: '/reports', label: 'Department Reports & SAR', icon: FileText, section: 'Academics' },
+          { href: '/courses', label: 'Courses & Allotment', icon: BookOpen, section: 'Academics' },
+          { href: '/co-po-mapping', label: 'CO-PO Matrix (Audit)', icon: PieChart, section: 'Academics' },
+          { href: '/assessments', label: 'Assessments (Audit)', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Marks Ledger (Audit)', icon: PenTool, section: 'Academics' },
+          { href: '/co-attainment', label: 'Course Attainment', icon: BarChart4, section: 'Academics' },
         ],
       };
-      adminSection = {
-        title: 'DEPARTMENT GOVERNANCE',
-        items: [
-          { href: '/departments', label: 'Faculty & Workload', icon: Users, section: 'Governance' },
-          { href: '/settings', label: 'Audit Records', icon: FileCheck, section: 'Governance' },
-        ],
-      };
+      adminSection = { title: '', items: [] };
     } else if (role === 'FACULTY') {
       academicSection = {
         title: 'MY COURSE OBE',
         items: [
-          { href: '/courses', label: 'My Assigned Courses', icon: BookOpen, section: 'Academics' },
+          { href: '/courses', label: 'My Courses', icon: BookOpen, section: 'Academics' },
           { href: '/co-po-mapping', label: 'CO-PO Matrix', icon: PieChart, section: 'Academics' },
-          { href: '/assessments', label: 'CIE & SEE Blueprints', icon: ClipboardList, section: 'Academics' },
-          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
+          { href: '/assessments', label: 'Assessments', icon: ClipboardList, section: 'Academics' },
+          { href: '/student-marks', label: 'Student Marks', icon: PenTool, section: 'Academics' },
           { href: '/co-attainment', label: 'Course Attainment', icon: BarChart4, section: 'Academics' },
-          { href: '/reports', label: 'Course Dossier (B.3.1.1)', icon: FileText, section: 'Academics' },
         ],
       };
-      adminSection = {
-        title: 'COMPLIANCE',
-        items: [
-          { href: '/accreditation', label: 'NBA Evidence', icon: ShieldCheck, section: 'Governance' },
-          { href: '/settings', label: 'Profile & Settings', icon: SettingsIcon, section: 'Governance' },
-        ],
-      };
+      adminSection = { title: '', items: [] };
     } else if (role === 'ACCREDITATION_COORDINATOR' || role === 'PROGRAM_COORDINATOR') {
       academicSection = {
         title: 'ACCREDITATION MANAGEMENT',

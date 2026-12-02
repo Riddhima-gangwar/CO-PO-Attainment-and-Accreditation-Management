@@ -422,6 +422,41 @@ export default function FacultyDashboardPage() {
 
   const activeCourse = activeFaculty.courses.find(c => c.code === selectedCourseCode) || activeFaculty.courses[0];
 
+  const [selectedSectionKey, setSelectedSectionKey] = useState<'CS301-SecA' | 'CS301-SecB'>('CS301-SecA');
+  const [studentSearch, setStudentSearch] = useState('');
+
+  const ALLOTTED_SECTION_STUDENTS: Record<
+    'CS301-SecA' | 'CS301-SecB',
+    Array<{
+      rollNo: string;
+      name: string;
+      ca1: number;
+      ca2: number;
+      ca3: number;
+      mte: number;
+      ete: number;
+      coStatus: 'Met' | 'At-Risk';
+    }>
+  > = {
+    'CS301-SecA': [
+      { rollNo: '22CSE001', name: 'Aarav Sharma', ca1: 26, ca2: 24, ca3: 27, mte: 42, ete: 78, coStatus: 'Met' },
+      { rollNo: '22CSE002', name: 'Ananya Verma', ca1: 28, ca2: 27, ca3: 29, mte: 45, ete: 84, coStatus: 'Met' },
+      { rollNo: '22CSE003', name: 'Rohan Kulkarni', ca1: 14, ca2: 16, ca3: 15, mte: 24, ete: 48, coStatus: 'At-Risk' },
+      { rollNo: '22CSE004', name: 'Sneha Patel', ca1: 25, ca2: 23, ca3: 24, mte: 39, ete: 74, coStatus: 'Met' },
+    ],
+    'CS301-SecB': [
+      { rollNo: '22CSE061', name: 'Kabir Mehta', ca1: 24, ca2: 25, ca3: 23, mte: 38, ete: 72, coStatus: 'Met' },
+      { rollNo: '22CSE062', name: 'Ishita Nair', ca1: 15, ca2: 13, ca3: 16, mte: 22, ete: 46, coStatus: 'At-Risk' },
+      { rollNo: '22CSE063', name: 'Vikram Singh', ca1: 27, ca2: 26, ca3: 28, mte: 44, ete: 81, coStatus: 'Met' },
+    ],
+  };
+
+  const filteredSectionStudents = ALLOTTED_SECTION_STUDENTS[selectedSectionKey].filter((st) => {
+    if (!studentSearch.trim()) return true;
+    const q = studentSearch.toLowerCase();
+    return st.rollNo.toLowerCase().includes(q) || st.name.toLowerCase().includes(q);
+  });
+
   const handleSwitchFaculty = (facId: string) => {
     setSelectedFacultyId(facId);
     const target = FACULTY_REGISTRY.find(f => f.id === facId);
@@ -504,33 +539,13 @@ export default function FacultyDashboardPage() {
             </p>
           </div>
 
-          {/* Switch Faculty Perspective Pills */}
+          {/* Logged-in Instructor Pill (No Multi-Faculty Switcher) */}
           <div className="pt-2 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Switch Instructor:</span>
-            {FACULTY_REGISTRY.map((fac) => {
-              const isSelected = fac.id === selectedFacultyId;
-              return (
-                <button
-                  key={fac.id}
-                  onClick={() => handleSwitchFaculty(fac.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#233876] text-white border-[#233876] shadow-xs'
-                      : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  <span>{fac.name}</span>
-                  <span className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                  }`}>
-                    {fac.departmentCode}
-                  </span>
-                  {fac.status === 'GAP' && (
-                    <span className="w-2 h-2 rounded-full bg-amber-400" title="CQI Gap Alert" />
-                  )}
-                </button>
-              );
-            })}
+            <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 inline-flex items-center gap-2">
+              <span>{activeFaculty.name}</span>
+              <span className="text-slate-400">•</span>
+              <span className="font-mono text-orange-300">LPU-CSE-1021</span>
+            </span>
           </div>
 
         </div>
@@ -588,13 +603,13 @@ export default function FacultyDashboardPage() {
             </div>
 
             <div className="pt-3">
-              <div className="text-xs font-medium text-white/80">Active Section Attainment Index</div>
-              <div className="flex items-baseline gap-3 mt-1">
+              <div className="text-xs font-medium text-white/80">Active Section CO Attainment</div>
+              <div className="flex flex-wrap items-baseline gap-3 mt-1">
                 <span className="text-4xl sm:text-5xl font-black tracking-tight text-white">
                   {activeCourse.attainmentScore}%
                 </span>
-                <span className="text-sm font-bold text-white/90">
-                  / {activeCourse.cgpaAverage} Avg CGPA
+                <span className="text-xs sm:text-sm font-bold text-white/95">
+                  57 / 60 Students ≥ 60% Benchmark
                 </span>
               </div>
             </div>
@@ -681,6 +696,88 @@ export default function FacultyDashboardPage() {
 
         </div>
 
+      </div>
+
+      {/* ========================================================= */}
+      {/* 2B. ALLOTTED SECTION & INDIVIDUAL STUDENT REPORT LOOKUP   */}
+      {/* ========================================================= */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+              Allotted Section &amp; Individual Student CO Lookup
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Scoped strictly to sections assigned to {activeFaculty.name}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(['CS301-SecA', 'CS301-SecB'] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => setSelectedSectionKey(sec)}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  selectedSectionKey === sec
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {sec}
+              </button>
+            ))}
+
+            <input
+              type="text"
+              value={studentSearch}
+              onChange={(e) => setStudentSearch(e.target.value)}
+              placeholder="Search student by Roll No. or Name in selected section..."
+              className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none min-w-[260px]"
+            />
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
+                <th className="py-2.5 px-3">Roll No.</th>
+                <th className="py-2.5 px-3">Student Name</th>
+                <th className="py-2.5 px-3 text-center">CA-1</th>
+                <th className="py-2.5 px-3 text-center">CA-2</th>
+                <th className="py-2.5 px-3 text-center">CA-3</th>
+                <th className="py-2.5 px-3 text-center">MTE</th>
+                <th className="py-2.5 px-3 text-center">ETE</th>
+                <th className="py-2.5 px-3 text-right">CO1–CO5 Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredSectionStudents.map((st) => (
+                <tr key={st.rollNo} className="hover:bg-slate-50/60">
+                  <td className="py-2.5 px-3 font-mono font-black text-slate-900">{st.rollNo}</td>
+                  <td className="py-2.5 px-3 font-bold text-slate-800">{st.name}</td>
+                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca1}/30</td>
+                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca2}/30</td>
+                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ca3}/30</td>
+                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.mte}/50</td>
+                  <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700">{st.ete}/100</td>
+                  <td className="py-2.5 px-3 text-right">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
+                        st.coStatus === 'Met'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}
+                    >
+                      {st.coStatus}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* ========================================================= */}
