@@ -10,6 +10,7 @@ async function resolveTargetDepartmentId(
   requestedDepartmentId: string | null
 ): Promise<string | null> {
   const isAdmin = ADMIN_ROLES.has(user.role);
+  if (!isAdmin && user.role !== 'HOD') return null;
   if (isAdmin && requestedDepartmentId) {
     return requestedDepartmentId;
   }
