@@ -17,7 +17,7 @@ export async function POST(request) {
             await connectToDatabase();
             dbConnected = true;
             await seedDefaultUsers();
-            const userDoc = await User.findOne({ email: cleanEmail });
+            const userDoc = await User.findOne({ email: cleanEmail }).select('+password');
             if (userDoc) {
                 const isMatch = verifyPassword(password, userDoc.password || '');
                 if (isMatch) {

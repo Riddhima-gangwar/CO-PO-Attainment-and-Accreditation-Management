@@ -16,6 +16,7 @@ const UserSchema = new Schema({
     password: {
         type: String,
         required: [true, 'Password is required'],
+        select: false, // Never returned by default queries — prevents hash leaks
     },
     role: {
         type: String,
@@ -79,7 +80,7 @@ export const DEFAULT_USERS = [
  */
 export async function seedDefaultUsers() {
     for (const u of DEFAULT_USERS) {
-        const existing = await User.findOne({ email: u.email.toLowerCase() });
+        const existing = await User.findOne({ email: u.email.toLowerCase() }).select('+password');
         if (!existing) {
             await User.create({
                 name: u.name,
