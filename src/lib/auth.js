@@ -50,7 +50,11 @@ export function verifyPassword(password, storedHash) {
         const [salt, key] = storedHash.split(':');
         if (salt && key) {
             const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
-            return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(key, 'hex'));
+            const hashBuf = Buffer.from(hash, 'hex');
+            const keyBuf = Buffer.from(key, 'hex');
+            // timingSafeEqual throws on length mismatch — guard explicitly
+            if (hashBuf.length !== keyBuf.length) return false;
+            return crypto.timingSafeEqual(hashBuf, keyBuf);
         }
         return false;
     }
