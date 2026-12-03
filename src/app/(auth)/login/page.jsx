@@ -317,7 +317,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    alert(`Default password for ${activeRole}: ${ROLE_PRESETS[activeRole].pass}`);
+                    alert('For password reset, please contact your department administrator or the ICT support desk.');
                   }}
                   className="text-xs text-gray-700 hover:text-gray-900 font-medium"
                 >
