@@ -55,9 +55,13 @@ export function getDbConnectionState() {
         2: 'connecting',
         3: 'disconnecting',
     };
+    // Sanitize URI for API responses: strip credentials (user:pass@) so
+    // Atlas passwords are never leaked to clients. Settings page still
+    // shows protocol/host/db for diagnostics.
+    const sanitizedUri = MONGODB_URI.replace(/\/\/[^@]+@/, '//***:***@');
     return {
         isConnected: readyState === 1,
         stateName: states[readyState] || 'unknown',
-        uri: MONGODB_URI,
+        uri: sanitizedUri,
     };
 }
