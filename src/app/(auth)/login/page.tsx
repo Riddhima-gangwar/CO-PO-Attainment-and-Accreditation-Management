@@ -56,8 +56,7 @@ export default function LoginPage() {
     const preset = panelPresets[newPanel];
     if (preset) {
       setUserId(preset.id);
-      setPassword(preset.pass);
-    }
+      setPassword(preset.pass); }
   };
 
   // Slide content for presentation side
@@ -206,7 +205,8 @@ export default function LoginPage() {
                 key={idx}
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
+                aria-label={`Go to sl
+                  ide ${idx + 1}`}
                 className={`transition-all duration-300 rounded-full cursor-pointer ${
                   currentSlide === idx 
                     ? 'w-3.5 h-3.5 bg-[#FF7A29] shadow-xs' 
@@ -482,14 +482,22 @@ export default function LoginPage() {
                   <span>Remember User ID</span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() => setShowSupportModal(true)}
-                  className="hover:text-[#F15A24] transition cursor-pointer flex items-center gap-1 font-medium"
-                >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  <span>Trouble logging in?</span>
-                </button>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="/forgot-password"
+                    className="hover:text-[#F15A24] transition font-bold text-slate-700"
+                  >
+                    Forgot Password?
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setShowSupportModal(true)}
+                    className="hover:text-[#F15A24] transition cursor-pointer flex items-center gap-1 font-medium"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>Trouble logging in?</span>
+                  </button>
+                </div>
               </div>
 
               {/* Solid Vibrant Orange Login Button */}
