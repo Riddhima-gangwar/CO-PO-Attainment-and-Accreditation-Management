@@ -79,7 +79,7 @@ export async function POST(request) {
             databaseStatus: getDbConnectionState(),
         });
         response.cookies.set(AUTH_COOKIE_NAME, sessionToken, {
-            httpOnly: false, // Accessible to client-side auth state
+            httpOnly: true, // JS cannot read cookie (XSS protection); server reads via headers
             sameSite: 'lax',
             path: '/',
             maxAge: SESSION_EXPIRATION_SECONDS, // 15 minutes (900s)

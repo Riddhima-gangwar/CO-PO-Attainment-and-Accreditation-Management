@@ -62,7 +62,7 @@ export async function POST(request) {
             database: getDbConnectionState(),
         });
         response.cookies.set(AUTH_COOKIE_NAME, token, {
-            httpOnly: false,
+            httpOnly: true,
             sameSite: 'lax',
             path: '/',
             maxAge: SESSION_EXPIRATION_SECONDS, // 15 minutes (900s)

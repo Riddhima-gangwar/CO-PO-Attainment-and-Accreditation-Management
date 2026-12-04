@@ -6,7 +6,7 @@ export async function POST() {
         message: 'Logged out successfully',
     });
     response.cookies.set(AUTH_COOKIE_NAME, '', {
-        httpOnly: false,
+        httpOnly: true,
         path: '/',
         maxAge: 0,
     });
