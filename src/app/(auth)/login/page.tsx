@@ -26,8 +26,8 @@ import {
 import { useRouter } from 'next/navigation';
 
 const panelPresets = {
-  'HOD Panel': { id: 'hod', name: 'HOD Office (CSE Department)' },
-  'Faculty Panel': { id: 'faculty', name: 'Course Faculty (CSE)' }
+  'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
+  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' }
 } as const;
 
 const campusOptions = [
@@ -41,7 +41,7 @@ export default function LoginPage() {
   const [selectedCampus, setSelectedCampus] = useState<CampusType>('Main Campus (Phagwara)');
   const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
   const [userId, setUserId] = useState('hod');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('Hod@123');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,9 +56,7 @@ export default function LoginPage() {
     const preset = panelPresets[newPanel];
     if (preset) {
       setUserId(preset.id);
-      // Never prefill passwords — user must type their own credentials.
-      setPassword('');
-    }
+      setPassword(preset.pass); }
   };
 
   // Slide content for presentation side
@@ -207,7 +205,8 @@ export default function LoginPage() {
                 key={idx}
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
+                aria-label={`Go to sl
+                  ide ${idx + 1}`}
                 className={`transition-all duration-300 rounded-full cursor-pointer ${
                   currentSlide === idx 
                     ? 'w-3.5 h-3.5 bg-[#FF7A29] shadow-xs' 
@@ -483,14 +482,22 @@ export default function LoginPage() {
                   <span>Remember User ID</span>
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() => setShowSupportModal(true)}
-                  className="hover:text-[#F15A24] transition cursor-pointer flex items-center gap-1 font-medium"
-                >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  <span>Trouble logging in?</span>
-                </button>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="/forgot-password"
+                    className="hover:text-[#F15A24] transition font-bold text-slate-700"
+                  >
+                    Forgot Password?
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setShowSupportModal(true)}
+                    className="hover:text-[#F15A24] transition cursor-pointer flex items-center gap-1 font-medium"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>Trouble logging in?</span>
+                  </button>
+                </div>
               </div>
 
               {/* Solid Vibrant Orange Login Button */}
