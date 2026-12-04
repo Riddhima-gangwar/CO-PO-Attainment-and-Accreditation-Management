@@ -2,6 +2,7 @@
 const nextConfig = {
   /* config options here */
   reactCompiler: true,
+  poweredByHeader: false, // Hide X-Powered-By: Next.js (fingerprinting)
   async headers() {
     return [
       {
