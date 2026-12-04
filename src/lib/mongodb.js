@@ -26,7 +26,8 @@ export async function connectToDatabase() {
         cached.promise = mongoose
             .connect(MONGODB_URI, opts)
             .then((m) => {
-            console.log(`[MongoDB] Connected successfully to ${MONGODB_URI}`);
+            // Never log credentials — sanitize URI (same as getDbConnectionState)
+            console.log(`[MongoDB] Connected successfully to ${MONGODB_URI.replace(/\/\/[^@]+@/, '//***:***@')}`);
             return m;
         })
             .catch((err) => {
