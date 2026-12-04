@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import nodemailer from 'nodemailer';
 import prisma from '@/lib/prisma';
 
 export async function POST(req: NextRequest) {
@@ -47,8 +48,6 @@ export async function POST(req: NextRequest) {
     let deliveryMode: 'smtp' | 'dev-log' = 'dev-log';
     if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
       try {
-        const modName = 'nodemailer';
-        const nodemailer = (await import(/* webpackIgnore: true */ modName)) as any;
         const transporter = nodemailer.createTransport({
           host: process.env.SMTP_HOST,
           port: Number(process.env.SMTP_PORT || 587),
