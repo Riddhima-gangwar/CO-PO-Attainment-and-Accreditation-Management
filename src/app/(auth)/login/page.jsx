@@ -451,22 +451,33 @@ export default function LoginPage() {
                 Select Your Role <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-2 gap-1.5">
-                {USER_ROLES.map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setRegRole(r.id)}
-                    className={`py-2 px-2.5 rounded-xl border text-left transition-all ${
-                      regRole === r.id
-                        ? 'border-blue-500 bg-blue-50/80 text-blue-900 shadow-xs'
-                        : 'border-gray-200 bg-[#F8FAFC] text-gray-700 hover:bg-gray-100/70'
-                    }`}
-                  >
-                    <div className="text-[11px] font-bold">{r.id}</div>
-                    <div className="text-[9px] text-gray-500 truncate">{r.label}</div>
-                  </button>
-                ))}
+                {USER_ROLES.map((r) => {
+                  const privileged = r.id !== 'Faculty'; // self-service signup is Faculty-only
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      disabled={privileged}
+                      title={privileged ? 'Contact your administrator to request this role' : undefined}
+                      onClick={() => { if (!privileged) setRegRole(r.id); }}
+                      className={`py-2 px-2.5 rounded-xl border text-left transition-all ${
+                        privileged
+                          ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                          : regRole === r.id
+                            ? 'border-blue-500 bg-blue-50/80 text-blue-900 shadow-xs'
+                            : 'border-gray-200 bg-[#F8FAFC] text-gray-700 hover:bg-gray-100/70'
+                      }`}
+                    >
+                      <div className="text-[11px] font-bold">{r.id}</div>
+                      <div className="text-[9px] text-gray-500 truncate">{r.label}</div>
+                    </button>
+                  );
+                })}
               </div>
+              <p className="mt-1.5 px-0.5 text-[10px] text-gray-500">
+                Self-registration creates a <span className="font-semibold">Faculty</span> account.
+                HOD, Accreditation and Admin roles are provisioned by your administrator.
+              </p>
             </div>
 
             {/* Department */}

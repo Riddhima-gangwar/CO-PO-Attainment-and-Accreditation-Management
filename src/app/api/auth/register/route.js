@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase, getDbConnectionState } from '@/lib/mongodb';
 import { User } from '@/models/User';
-import { hashPassword, signSessionToken, AUTH_COOKIE_NAME, USER_ROLES, SESSION_EXPIRATION_SECONDS } from '@/lib/auth';
+import { hashPassword, signSessionToken, AUTH_COOKIE_NAME, USER_ROLES, SESSION_EXPIRATION_SECONDS, authenticateRequest } from '@/lib/auth';
 export async function POST(request) {
     try {
         const body = await request.json();
@@ -12,6 +12,15 @@ export async function POST(request) {
         const validRoles = USER_ROLES.map((r) => r.id);
         if (!validRoles.includes(role)) {
             return NextResponse.json({ success: false, error: `Invalid role specified. Must be one of: ${validRoles.join(', ')}` }, { status: 400 });
+        }
+        // Issue #3 fix: public self-registration may only create Faculty accounts.
+        // Privileged roles (Admin, HOD, Accreditation) require an authenticated Admin
+        // caller — e.g. the /users "Add User" page, which sends the admin session cookie.
+        const caller = authenticateRequest(request);
+        const isAdminCaller = caller.authenticated && caller.user && caller.user.role === 'Admin';
+        const PRIVILEGED_ROLES = ['Admin', 'HOD', 'Accreditation'];
+        if (!isAdminCaller && PRIVILEGED_ROLES.includes(role)) {
+            return NextResponse.json({ success: false, error: 'Self-registration is limited to Faculty accounts. Privileged roles must be provisioned by an administrator.' }, { status: 403 });
         }
         try {
             await connectToDatabase();
