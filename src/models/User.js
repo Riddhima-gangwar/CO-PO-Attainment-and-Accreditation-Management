@@ -100,7 +100,7 @@ export async function seedDefaultUsers() {
             if (!matches) {
                 existing.password = hashPassword(u.passwordRaw);
                 await existing.save();
-                console.log(`[Seed] Updated ${u.role} user (${u.email}) password to test@123 with bcrypt salt`);
+                console.log(`[Seed] Updated ${u.role} user (${u.email}) password hash`);
             }
         }
     }
