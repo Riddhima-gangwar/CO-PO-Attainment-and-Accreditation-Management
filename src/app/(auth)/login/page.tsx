@@ -27,7 +27,8 @@ import { useRouter } from 'next/navigation';
 
 const panelPresets = {
   'HOD Panel': { id: 'hod', pass: 'Hod@123', name: 'HOD Office (CSE Department)' },
-  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' }
+  'Faculty Panel': { id: 'faculty', pass: 'Faculty@123', name: 'Course Faculty (CSE)' },
+  'Admin Panel': { id: 'admin@outcome360.edu', pass: 'Admin@123', name: 'Super Admin' }
 } as const;
 
 const campusOptions = [
@@ -390,10 +391,10 @@ export default function LoginPage() {
                   {panelPresets[selectedPanel].name}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80">
                 {(Object.keys(panelPresets) as PanelType[]).map((panel) => {
                   const isSelected = selectedPanel === panel;
-                  const shortLabel = panel === 'HOD Panel' ? 'HOD' : 'Faculty';
+                  const shortLabel = panel === 'HOD Panel' ? 'HOD' : panel === 'Faculty Panel' ? 'Faculty' : 'Admin';
                   return (
                     <button
                       key={panel}
