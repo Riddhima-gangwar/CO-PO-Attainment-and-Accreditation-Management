@@ -61,9 +61,9 @@ export async function middleware(request: NextRequest) {
   // 3. Role-Based Route Boundaries Guard
   const userRole = session.role;
 
-  // Admin section: Only SUPER_ADMIN and INSTITUTION_ADMIN
+  // Admin section: SUPER_ADMIN, INSTITUTION_ADMIN, and HOD
   if (pathname.startsWith('/admin')) {
-    if (userRole !== 'SUPER_ADMIN' && userRole !== 'INSTITUTION_ADMIN') {
+    if (userRole !== 'SUPER_ADMIN' && userRole !== 'INSTITUTION_ADMIN' && userRole !== 'HOD') {
       return NextResponse.redirect(new URL(getRoleDashboard(userRole), request.url));
     }
   }
