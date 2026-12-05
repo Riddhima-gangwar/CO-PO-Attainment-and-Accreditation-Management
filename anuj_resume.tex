@@ -1,0 +1,127 @@
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=0.55in, right=0.55in, top=0.45in, bottom=0.45in]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+% Accent Colors (matching anuj_resume8.pdf)
+\definecolor{primary}{HTML}{0D2C6C}   % Deep Navy Blue for Name, Project Titles & Headings
+\definecolor{linkblue}{HTML}{1A56DB}  % Blue for Hyperlinks
+
+% Hyperlink configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,
+    urlcolor=linkblue,
+    pdftitle={Anuj Goyal - Resume},
+    pdfauthor={Anuj Goyal}
+}
+
+% Section formatting with horizontal line
+\titleformat{\section}
+  {\color{primary}\large\bfseries\uppercase}
+  {}{0pt}{}
+  [\color{black}\vspace{-0.5em}\rule{\textwidth}{0.5pt}]
+
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+
+% Tight itemize spacing to fit perfectly on a single page
+\setlist[itemize]{
+    leftmargin=1.25em,
+    itemsep=2pt,
+    parsep=0pt,
+    topsep=2pt,
+    partopsep=0pt,
+    label={\small\textbullet}
+}
+
+\pagestyle{empty} % Disable page numbers
+
+\begin{document}
+
+% ===================== HEADER =====================
+\noindent
+\begin{minipage}[t]{0.58\textwidth}
+    {\fontsize{22pt}{24pt}\selectfont \textbf{\color{primary} Anuj Goyal}}\\[3pt]
+    LinkedIn: \href{https://linkedin.com/in/anuj-goyal25}{linkedin.com/in/anuj-goyal25}\\[2pt]
+    GitHub: \href{https://github.com/anujgoyal2787}{github.com/anujgoyal2787}
+\end{minipage}%
+\begin{minipage}[t]{0.42\textwidth}
+    \raggedleft
+    Email: \href{mailto:anujgoyal226@gmail.com}{anujgoyal226@gmail.com}\\[2pt]
+    Mobile: +91-7817035087
+\end{minipage}
+
+\vspace{-2pt}
+
+% ===================== SKILLS =====================
+\section{Skills}
+\begin{itemize}
+    \item \textbf{Languages:} C++ (STL, Multithreading, OOP), JavaScript (ES6+), SQL
+    \item \textbf{Systems \& Backend:} Low-Latency Systems, Node.js, Express.js, REST APIs, MVC Architecture, WebSocket, WebRTC
+    \item \textbf{Authentication:} JWT, Passport.js, Session \& Cookie-based Auth, Role-Based Access Control
+    \item \textbf{Frontend:} React.js, Redux, Next.js, HTML5, Tailwind CSS, Responsive Design
+    \item \textbf{Databases:} MongoDB, Mongoose, MySQL, Schema Validation \& Middleware
+    \item \textbf{Cloud \& DevOps:} AWS, Docker, CI/CD, Kubernetes, Render, Git, GitHub
+    \item \textbf{Core Subjects:} Data Structures \& Algorithms, Operating Systems, Computer Networks, DBMS, OOP
+\end{itemize}
+
+% ===================== TRAINING =====================
+\section{Training}
+\noindent
+\textbf{\color{primary} CPP Programming with OOPs Programming Language (CipherSchools)} \textbar\ \href{https://example.com}{Certificate} \hfill Jun 2026 -- Aug 2026
+\begin{itemize}
+    \item \textbf{Mastered C++ programming and Object-Oriented Programming (OOP)} concepts, including classes, objects, inheritance, polymorphism, encapsulation, and abstraction.
+    \item \textbf{Developed a Library Management System using C++ and STL}, implementing efficient management of books and member records using appropriate data structures.
+    \item \textbf{Applied concepts of modular programming, STL containers, and file handling} to build a structured and practical application.
+\end{itemize}
+
+% ===================== PROFESSIONAL EXPERIENCE & PROJECTS =====================
+\section{Professional Experience \& Projects}
+
+\noindent
+\textbf{\color{primary} FutureSelector} \textbar\ \href{https://github.com/anujgoyal2787}{GitHub} \hfill Sep 2026
+\begin{itemize}
+    \item \textbf{Engineered a high-impact EdTech SaaS platform} with isolated portals (Admin, Student, Institute) to streamline admissions, leveraging \textbf{React.js} and \textbf{Node.js} for a scalable architecture.
+    \item \textbf{Designed a sophisticated lead-tracking engine} and integrated a commission-based revenue dashboard with \textbf{Razorpay} payments to facilitate seamless institute onboarding.
+    \item \textbf{Optimized heavy read operations using MongoDB aggregation pipelines and compound indexing}, significantly reducing query latency, and architected a dynamic \textbf{referral engine} to drive user acquisition.
+    \item \textbf{Deployed RESTful APIs} using clean architecture principles and implemented robust state management to enhance overall UI/UX and ensure high availability.
+\end{itemize}
+
+\vspace{3pt}
+\noindent
+\textbf{\color{primary} Ultimate DSA Visualizer} \textbar\ \href{https://github.com/anujgoyal2787}{GitHub} \hfill May 2026
+\begin{itemize}
+    \item \textbf{Engineered a high-performance interactive learning platform} using \textbf{JavaScript (ES6+)}, \textbf{HTML5}, and \textbf{CSS3} to visualize the step-by-step execution of complex algorithms.
+    \item \textbf{Implemented dynamic simulations for Searching, Sorting, and Data Structures} utilizing \textbf{asynchronous programming} and optimized \textbf{DOM manipulation} for real-time state updates.
+    \item \textbf{Architected an event-driven UI/UX} with responsive components and animated transitions, significantly improving user engagement and algorithmic comprehension.
+    \item \textbf{Developed a robust internal state management system} to seamlessly handle pause, play, and step-by-step execution workflows for educational purposes.
+\end{itemize}
+
+% ===================== CERTIFICATIONS =====================
+\section{Certifications}
+\begin{itemize}
+    \item \textbf{Data Platform Certified Foundations Associate --- Oracle} \textbar\ SQL \& Data Management \textbar\ \href{https://example.com}{Certificate} \hfill May 2026
+    \item \textbf{AI Foundations Associate --- Oracle} \textbar\ AI \& Machine Learning \textbar\ \href{https://example.com}{Certificate} \hfill May 2026
+    \item \textbf{Decode DSA with C++ 2.0 --- Physics Wallah} \textbar\ Core DSA Principles \textbar\ \href{https://example.com}{Certificate} \hfill Sep 2024
+\end{itemize}
+
+% ===================== ACHIEVEMENTS =====================
+\section{Achievements}
+\begin{itemize}
+    \item \textbf{Solved 700+ algorithmic problems on LeetCode}, strengthening core DSA fundamentals. \textbar\ \href{https://leetcode.com}{LeetCode} \hfill Aug 2026
+\end{itemize}
+
+% ===================== EDUCATION =====================
+\section{Education}
+\begin{itemize}
+    \item \textbf{\color{primary} Lovely Professional University} \hfill Phagwara, Punjab\\
+    Bachelor of Technology - Computer Science and Engineering; \textbf{CGPA: 8.23} \hfill Aug 2024 -- Present
+\end{itemize}
+
+\end{document}
