@@ -45,6 +45,7 @@ interface AssessmentQuestionItem {
   courseOutcomeId: string;
   coCode: string;
   bloomLevel: string;
+  correctOption?: string;
 }
 
 interface AssessmentItem {
@@ -671,6 +672,12 @@ function AssessmentsContent() {
                       <span className="text-[#233876] font-black">{q.coCode}</span>
                       <span className="text-slate-400">•</span>
                       <span className="text-emerald-700 font-black">{q.maxMarks}M</span>
+                      {q.correctOption && (
+                        <>
+                          <span className="text-slate-400">•</span>
+                          <span className="text-orange-700 font-black">Key: {q.correctOption}</span>
+                        </>
+                      )}
                     </span>
                   ))}
                 </div>
