@@ -400,6 +400,7 @@ model AssessmentQuestion {
   maxMarks        Float         // e.g. 5.0
   courseOutcomeId String        // Mapped CO!
   bloomLevel      String?       // Bloom's taxonomy level
+  correctOption   String?       // OMR Answer Key: "A" | "B" | "C" | "D"
   description     String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt

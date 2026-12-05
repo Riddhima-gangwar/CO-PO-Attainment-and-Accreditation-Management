@@ -177,6 +177,7 @@ export async function GET(req: NextRequest) {
           courseOutcomeId: q.courseOutcomeId,
           coCode,
           bloomLevel: q.bloomLevel || q.courseOutcome.bloomLevel,
+          correctOption: q.correctOption || 'A',
         };
       });
 
@@ -238,6 +239,7 @@ interface IncomingQuestion {
   maxMarks: number;
   courseOutcomeId: string;
   bloomLevel?: string;
+  correctOption?: string;
 }
 
 export async function POST(req: NextRequest) {
@@ -370,12 +372,15 @@ export async function POST(req: NextRequest) {
       }
 
       seenQNumbers.add(questionNumber.toUpperCase());
+      const rawOpt = typeof q.correctOption === 'string' ? q.correctOption.trim().toUpperCase() : 'A';
+      const correctOption = ['A', 'B', 'C', 'D'].includes(rawOpt) ? rawOpt : 'A';
       validatedQuestions.push({
         questionNumber,
         text,
         maxMarks,
         courseOutcomeId,
         bloomLevel,
+        correctOption,
       });
     }
 
@@ -406,6 +411,7 @@ export async function POST(req: NextRequest) {
               maxMarks: q.maxMarks,
               courseOutcomeId: q.courseOutcomeId,
               bloomLevel: q.bloomLevel || null,
+              correctOption: q.correctOption || 'A',
               description: q.text || null,
             })),
           },
