@@ -366,7 +366,7 @@ export default function OmrScannerPage() {
     let max = 0;
     const coMap = new Map<string, { coCode: string; earned: number; max: number }>();
 
-    for (const q of questions) {
+    for (const q of dbQuestions) {
       const sel = detectedAnswers[q.id] ?? null;
       const key = (q.correctOption || 'A').toUpperCase();
       const qEarned = sel !== null && sel === key ? q.maxMarks : 0;
@@ -382,7 +382,7 @@ export default function OmrScannerPage() {
     }
 
     return { earned, max, coList: Array.from(coMap.values()) };
-  }, [questions, detectedAnswers]);
+  }, [dbQuestions, detectedAnswers]);
 
   const handleConfirmAndSync = async () => {
     if (!selectedOfferingId || !selectedAssessmentId || !selectedStudentId) return;
@@ -651,8 +651,16 @@ export default function OmrScannerPage() {
             </div>
           )}
           {syncResult && (
-            <div className="mt-2 text-xs font-bold text-emerald-700">
-              ✓ Saved to Prisma DB &amp; recalculated AttainmentRun ({syncResult.totalScored}/{syncResult.totalMax}M)
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-emerald-700">
+              <span>
+                ✓ Saved to Prisma DB &amp; recalculated AttainmentRun ({syncResult.totalScored}/{syncResult.totalMax}M)
+              </span>
+              <a
+                href={`/student-marks?offeringId=${selectedOfferingId}&assessmentId=${selectedAssessmentId}`}
+                className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition"
+              >
+                View in Student Marks →
+              </a>
             </div>
           )}
         </div>
