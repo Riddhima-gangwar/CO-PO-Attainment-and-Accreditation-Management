@@ -189,7 +189,10 @@ function CoPoMappingContent() {
     loadMatrix(nextId);
   };
 
+  const isHodReadOnly = userRole === 'HOD';
+
   const handleCycleCell = (coId: string, targetId: string) => {
+    if (isHodReadOnly) return;
     setMatrixGrid((prev) => {
       const current = prev[coId]?.[targetId] ?? 0;
       const next = ((current + 1) % 4) as 0 | 1 | 2 | 3;
@@ -405,34 +408,38 @@ function CoPoMappingContent() {
               )}
             </select>
 
-            <button
-              type="button"
-              onClick={handleAutoFillFromBloom}
-              disabled={isLoading || outcomes.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F15A24] border border-orange-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Auto-Fill from Bloom Levels</span>
-            </button>
+            {!isHodReadOnly && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleAutoFillFromBloom}
+                  disabled={isLoading || outcomes.length === 0}
+                  className="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#F15A24] border border-orange-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Auto-Fill from Bloom Levels</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={handleSaveMatrix}
-              disabled={isLoading || isSaving || outcomes.length === 0}
-              className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isSaving ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Save className="w-3.5 h-3.5" />
-              )}
-              <span>{isSaving ? 'Saving...' : 'Save Articulation Matrix'}</span>
-              {hasUnsavedChanges && !isSaving && (
-                <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black">
-                  Unsaved
-                </span>
-              )}
-            </button>
+                <button
+                  type="button"
+                  onClick={handleSaveMatrix}
+                  disabled={isLoading || isSaving || outcomes.length === 0}
+                  className="px-4 py-2 rounded-xl bg-[#233876] hover:bg-[#1a2b5c] text-white text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isSaving ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isSaving ? 'Saving...' : 'Save Articulation Matrix'}</span>
+                  {hasUnsavedChanges && !isSaving && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black">
+                      Unsaved
+                    </span>
+                  )}
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -622,11 +629,16 @@ function CoPoMappingContent() {
                         >
                           <button
                             type="button"
+                            disabled={isHodReadOnly}
                             onClick={() => handleCycleCell(co.id, target.id)}
-                            title={`${co.code} → ${target.code} (${target.title}): Click to cycle`}
-                            className={`w-11 h-10 rounded-xl border text-xs font-black transition cursor-pointer inline-flex items-center justify-center ${getCellStyle(
-                              level
-                            )}`}
+                            title={
+                              isHodReadOnly
+                                ? `${co.code} → ${target.code} (${target.title}): Read-Only`
+                                : `${co.code} → ${target.code} (${target.title}): Click to cycle`
+                            }
+                            className={`w-11 h-10 rounded-xl border text-xs font-black transition inline-flex items-center justify-center ${
+                              isHodReadOnly ? 'cursor-default ' : 'cursor-pointer '
+                            }${getCellStyle(level)}`}
                           >
                             {level === 0 ? '—' : level}
                           </button>
