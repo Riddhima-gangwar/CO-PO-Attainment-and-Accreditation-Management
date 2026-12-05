@@ -41,8 +41,8 @@ type CampusType = typeof campusOptions[number];
 export default function LoginPage() {
   const [selectedCampus, setSelectedCampus] = useState<CampusType>('Main Campus (Phagwara)');
   const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
-  const [userId, setUserId] = useState('hod');
-  const [password, setPassword] = useState('Hod@123');
+  const [userId, setUserId] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
