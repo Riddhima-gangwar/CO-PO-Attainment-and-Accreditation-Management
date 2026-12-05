@@ -291,7 +291,7 @@ export default function OmrScannerPage() {
 
         const nextDetected: Record<string, BubbleOption | null> = {};
 
-        for (let idx = 0; idx < Math.min(TOTAL_OMR_QUESTIONS, questions.length); idx++) {
+        for (let idx = 0; idx < TOTAL_OMR_QUESTIONS; idx++) {
           const q = questions[idx];
           let bestOpt: BubbleOption | null = null;
           let bestDarkness = 0.35;
@@ -305,8 +305,10 @@ export default function OmrScannerPage() {
             }
           }
 
-          nextDetected[q.id] = bestOpt;
-          const answerKey = (q.correctOption || 'A').toUpperCase();
+          if (q) {
+            nextDetected[q.id] = bestOpt;
+          }
+          const answerKey = ((q?.correctOption || OPTIONS[idx % 4]).toUpperCase() as BubbleOption);
 
           if (bestOpt) {
             const { x, y } = getBubbleCenter(idx, bestOpt);
