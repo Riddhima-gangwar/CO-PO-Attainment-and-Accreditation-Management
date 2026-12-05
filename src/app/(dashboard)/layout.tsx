@@ -88,9 +88,46 @@ export default function DashboardLayout({
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationsRead, setNotificationsRead] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchResults, setSearchResults] = useState<{
+    students: Array<{ id: string; rollNumber: string; fullName: string; semester: number; section: string; overallMarksPercent: number | null; isAtRisk: boolean }>;
+    faculty: Array<{ id: string; fullName: string; email?: string; assignedCourses?: Array<{ courseCode: string }> }>;
+    courses: Array<{ id: string; code: string; name: string; credits?: number }>;
+  } | null>(null);
   const [selectedTerm] = useState('AY 2026-27 (Spring)');
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!showSearchModal || q.length < 2) {
+      setSearchResults(null);
+      setSearchLoading(false);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setSearchLoading(true);
+      try {
+        const res = await fetch(`/api/hod/omnisearch?q=${encodeURIComponent(q)}`);
+        if (res.ok) {
+          const data = await res.json();
+          setSearchResults({
+            students: data.students || [],
+            faculty: data.faculty || [],
+            courses: data.courses || [],
+          });
+        } else {
+          setSearchResults({ students: [], faculty: [], courses: [] });
+        }
+      } catch {
+        setSearchResults({ students: [], faculty: [], courses: [] });
+      } finally {
+        setSearchLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery, showSearchModal]);
 
   useEffect(() => {
     async function checkAuth() {
@@ -404,9 +441,11 @@ export default function DashboardLayout({
                   title="University Notifications"
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#F15A24] text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-xs">
-                    60
-                  </span>
+                  {!notificationsRead && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#F15A24] text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-xs">
+                      3
+                    </span>
+                  )}
                 </button>
 
                 {/* Notifications Dropdown Sheet */}
@@ -415,8 +454,16 @@ export default function DashboardLayout({
                     <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
                     <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                        <span className="text-xs font-bold text-slate-800">UMS Notifications (60)</span>
-                        <span className="text-[10px] font-bold text-[#F15A24] cursor-pointer hover:underline">Mark all read</span>
+                        <span className="text-xs font-bold text-slate-800">
+                          Notifications {!notificationsRead ? '(3)' : '(0)'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setNotificationsRead(true)}
+                          className="text-[10px] font-bold text-[#F15A24] cursor-pointer hover:underline"
+                        >
+                          {notificationsRead ? 'All caught up' : 'Mark all read'}
+                        </button>
                       </div>
                       <div className="py-2 space-y-2 text-xs">
                         <div className="p-2.5 rounded-xl bg-orange-50/70 border border-orange-100 text-slate-700">
@@ -719,48 +766,133 @@ export default function DashboardLayout({
             </div>
 
             <div className="p-3 max-h-80 overflow-y-auto space-y-2 text-xs">
-              <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Quick Suggestions</div>
-              <div 
-                onClick={() => { router.push('/hod/dashboard'); setShowSearchModal(false); }}
-                className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2.5">
-                  <GraduationCap className="w-4 h-4 text-[#F15A24]" />
-                  <div>
-                    <div className="font-bold text-slate-900">Aarav Sharma • 12104523</div>
-                    <div className="text-[11px] text-slate-500">B.Tech CSE • Sem 2 • CGPA 8.42</div>
+              {searchQuery.trim().length < 2 ? (
+                <>
+                  <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Quick Navigation</div>
+                  <div
+                    onClick={() => { router.push('/courses'); setShowSearchModal(false); }}
+                    className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <BookOpen className="w-4 h-4 text-[#233876]" />
+                      <div>
+                        <div className="font-bold text-slate-900">Courses &amp; Offerings</div>
+                        <div className="text-[11px] text-slate-500">Browse active courses, COs, and syllabus</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Courses</span>
                   </div>
-                </div>
-                <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Active</span>
-              </div>
 
-              <div 
-                onClick={() => { router.push('/courses'); setShowSearchModal(false); }}
-                className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2.5">
-                  <BookOpen className="w-4 h-4 text-[#233876]" />
-                  <div>
-                    <div className="font-bold text-slate-900">CSE320: Software Engineering &amp; Testing</div>
-                    <div className="text-[11px] text-slate-500">4 Credits • Prof. David Chen • 5 COs Mapped</div>
+                  <div
+                    onClick={() => { router.push('/hod/dashboard'); setShowSearchModal(false); }}
+                    className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <UserCheck className="w-4 h-4 text-[#F15A24]" />
+                      <div>
+                        <div className="font-bold text-slate-900">Department Hub</div>
+                        <div className="text-[11px] text-slate-500">HOD oversight, attainment lock &amp; CQI directives</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">HOD</span>
                   </div>
-                </div>
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Tier-I</span>
-              </div>
 
-              <div 
-                onClick={() => { router.push('/hod/dashboard'); setShowSearchModal(false); }}
-                className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2.5">
-                  <UserCheck className="w-4 h-4 text-[#E5A93C]" />
-                  <div>
-                    <div className="font-bold text-slate-900">Dr. Sarah Jenkins (HOD - CSE)</div>
-                    <div className="text-[11px] text-slate-500">Department Head • 42 Courses Under Supervision</div>
+                  <div
+                    onClick={() => { router.push('/assessments'); setShowSearchModal(false); }}
+                    className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <GraduationCap className="w-4 h-4 text-emerald-600" />
+                      <div>
+                        <div className="font-bold text-slate-900">Assessments &amp; Marks</div>
+                        <div className="text-[11px] text-slate-500">Manage exams, OMR sheets &amp; student marks</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Marks</span>
                   </div>
+                </>
+              ) : searchLoading ? (
+                <div className="py-8 text-center text-slate-400 font-medium">Searching records...</div>
+              ) : searchResults && (searchResults.students.length > 0 || searchResults.courses.length > 0 || searchResults.faculty.length > 0) ? (
+                <>
+                  {searchResults.students.length > 0 && (
+                    <div>
+                      <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Students</div>
+                      {searchResults.students.map((s) => (
+                        <div
+                          key={s.id}
+                          onClick={() => { router.push('/hod/dashboard'); setShowSearchModal(false); }}
+                          className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <GraduationCap className="w-4 h-4 text-[#F15A24]" />
+                            <div>
+                              <div className="font-bold text-slate-900">{s.fullName} • {s.rollNumber}</div>
+                              <div className="text-[11px] text-slate-500">
+                                Sem {s.semester} • Sec {s.section}
+                                {s.overallMarksPercent !== null ? ` • ${s.overallMarksPercent}%` : ''}
+                              </div>
+                            </div>
+                          </div>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${s.isAtRisk ? 'text-rose-600 bg-rose-50' : 'text-emerald-600 bg-emerald-50'}`}>
+                            {s.isAtRisk ? 'At Risk' : 'Active'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {searchResults.courses.length > 0 && (
+                    <div>
+                      <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Courses</div>
+                      {searchResults.courses.map((c) => (
+                        <div
+                          key={c.id}
+                          onClick={() => { router.push('/courses'); setShowSearchModal(false); }}
+                          className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <BookOpen className="w-4 h-4 text-[#233876]" />
+                            <div>
+                              <div className="font-bold text-slate-900">{c.code}: {c.name}</div>
+                              <div className="text-[11px] text-slate-500">{c.credits ?? 3} Credits</div>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Course</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {searchResults.faculty.length > 0 && (
+                    <div>
+                      <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Faculty</div>
+                      {searchResults.faculty.map((f) => (
+                        <div
+                          key={f.id}
+                          onClick={() => { router.push('/hod/dashboard'); setShowSearchModal(false); }}
+                          className="p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 cursor-pointer flex items-center justify-between transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <UserCheck className="w-4 h-4 text-[#E5A93C]" />
+                            <div>
+                              <div className="font-bold text-slate-900">{f.fullName}</div>
+                              <div className="text-[11px] text-slate-500">
+                                {f.assignedCourses?.length ? `${f.assignedCourses.length} Assigned Courses` : f.email || 'Faculty'}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">Faculty</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="py-8 text-center text-slate-400 font-medium">
+                  No matching students, courses, or faculty found for &ldquo;{searchQuery}&rdquo;.
                 </div>
-                <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">HOD</span>
-              </div>
+              )}
             </div>
 
             <div className="p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
