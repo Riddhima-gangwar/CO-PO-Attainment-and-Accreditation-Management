@@ -144,7 +144,21 @@ export default function OmrScannerPage() {
   const activeOffering = offerings.find((o) => o.id === selectedOfferingId) || null;
   const activeAssessment = assessments.find((a) => a.id === selectedAssessmentId) || null;
   const activeStudent = students.find((s) => s.studentId === selectedStudentId) || null;
-  const questions = activeAssessment?.questions || [];
+  const dbQuestions = activeAssessment?.questions || [];
+  const questions: QuestionOption[] = useMemo(() => {
+    if (dbQuestions.length === 0) return [];
+    return Array.from({ length: TOTAL_OMR_QUESTIONS }, (_, idx) => {
+      if (dbQuestions[idx]) return dbQuestions[idx];
+      return {
+        id: `omr-q-${idx + 1}`,
+        questionNumber: `Q${idx + 1}`,
+        text: '',
+        maxMarks: 0.5,
+        coCode: `CO${(idx % 5) + 1}`,
+        correctOption: OPTIONS[idx % 4],
+      };
+    });
+  }, [dbQuestions]);
 
   // 1. Generate Sample Filled OMR (PNG)
   const handleGenerateSampleOmr = () => {
@@ -366,7 +380,7 @@ export default function OmrScannerPage() {
     if (!selectedOfferingId || !selectedAssessmentId || !selectedStudentId) return;
     setIsSyncing(true);
     try {
-      const answers = questions.map((q) => ({
+      const answers = dbQuestions.map((q) => ({
         questionId: q.id,
         selectedOption: detectedAnswers[q.id] ?? null,
       }));
