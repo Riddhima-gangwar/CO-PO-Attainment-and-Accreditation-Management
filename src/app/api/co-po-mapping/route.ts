@@ -213,6 +213,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (user.role === 'HOD') {
+      return NextResponse.json(
+        { error: 'HOD role has read-only review access to CO-PO articulation matrix.' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const courseId = typeof body?.courseId === 'string' ? body.courseId.trim() : '';
     const rawMappings: unknown[] = Array.isArray(body?.mappings) ? body.mappings : [];
