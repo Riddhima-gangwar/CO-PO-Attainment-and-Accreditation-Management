@@ -225,25 +225,13 @@ export default function DashboardLayout({
 
     if (role === 'SUPER_ADMIN' || role === 'INSTITUTION_ADMIN') {
       academicSection = {
-        title: 'OUTCOME OPERATIONS',
+        title: 'INSTITUTION GOVERNANCE',
         items: [
-          { href: '/courses', label: 'Curriculum & Syllabi', icon: BookOpen, section: 'Academics' },
-          { href: '/co-po-mapping', label: 'CO-PO Matrix', icon: PieChart, section: 'Academics' },
-          { href: '/assessments', label: 'Assessment Blueprints', icon: ClipboardList, section: 'Academics' },
-          { href: '/student-marks', label: 'Student Marks Ledger', icon: PenTool, section: 'Academics' },
-          { href: '/co-attainment', label: 'Attainment Engine', icon: BarChart4, section: 'Academics' },
-          { href: '/accreditation', label: 'NBA Accreditation Hub', icon: ShieldCheck, section: 'Academics' },
-          { href: '/reports', label: 'Institutional Reports', icon: FileText, section: 'Academics' },
+          { href: '/hod/dashboard', label: 'Department Hub', icon: Building2, section: 'Academics' },
+          { href: '/courses', label: 'Courses & Allotment', icon: BookOpen, section: 'Academics' },
         ],
       };
-      adminSection = {
-        title: 'GOVERNANCE & AUDIT',
-        items: [
-          { href: '/departments', label: 'Schools & Depts', icon: FolderTree, section: 'Governance' },
-          { href: '/users', label: 'User Admin', icon: Users, section: 'Governance' },
-          { href: '/settings', label: 'System Security', icon: SettingsIcon, section: 'Governance' },
-        ],
-      };
+      adminSection = { title: '', items: [] };
     } else if (role === 'HOD') {
       academicSection = {
         title: 'DEPARTMENT OBE',
