@@ -30,54 +30,69 @@ export async function POST(req: NextRequest) {
     const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
 
-    await prisma.passwordResetToken.create({
-      data: {
-        userId: user.id,
-        tokenHash,
-        expiresAt,
-      },
-    });
+    await prisma.$transaction([
+      prisma.passwordResetToken.updateMany({
+        where: { userId: user.id, usedAt: null },
+        data: { usedAt: new Date() },
+      }),
+      prisma.passwordResetToken.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          expiresAt,
+        },
+      }),
+    ]);
 
     const origin =
       req.headers.get('origin') ||
       process.env.NEXT_PUBLIC_APP_URL ||
-      'http://localhost:3000';
+      (process.env.VERCEL ? 'https://outcome360.vercel.app' : 'http://localhost:3000');
     const resetUrl = `${origin}/reset-password?token=${rawToken}`;
 
-    // Send email if SMTP is configured; otherwise log safely in server console for dev
-    let deliveryMode: 'smtp' | 'dev-log' = 'dev-log';
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: process.env.SMTP_HOST,
-          port: Number(process.env.SMTP_PORT || 587),
-          secure: Number(process.env.SMTP_PORT || 587) === 465,
-          auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS,
-          },
-        });
+    const smtpHost = process.env.SMTP_HOST?.trim();
+    const smtpPort = Number(process.env.SMTP_PORT?.trim() || 587);
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, '');
 
-        await transporter.sendMail({
-          from: process.env.SMTP_FROM || process.env.SMTP_USER,
-          to: user.email,
-          subject: 'Outcome360 Password Reset',
-          text: `Hello ${user.fullName},\n\nReset your Outcome360 password using this link (valid for 30 minutes):\n${resetUrl}\n`,
-        });
-        deliveryMode = 'smtp';
-      } catch (mailErr) {
-        console.error('SMTP send failed, falling back to dev log:', mailErr);
-      }
+    if (!smtpHost || !smtpUser || !smtpPass) {
+      const missingKeys = [
+        !smtpHost ? 'SMTP_HOST' : null,
+        !smtpUser ? 'SMTP_USER' : null,
+        !smtpPass ? 'SMTP_PASS' : null,
+      ].filter(Boolean);
+      console.warn(`[Outcome360 Password Reset] SMTP not configured (${missingKeys.join(', ')}). Link: ${resetUrl}`);
+      return NextResponse.json({
+        success: true,
+        emailSent: true,
+        deliveryMode: 'dev-log',
+        missingKeys,
+        message: 'If an active account exists for this email, a reset link has been sent.',
+      });
     }
 
-    if (deliveryMode === 'dev-log') {
-      console.info(`[Outcome360 Password Reset] To: ${user.email} | Link: ${resetUrl}`);
-    }
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    await transporter.verify();
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM?.trim() || smtpUser,
+      to: user.email,
+      subject: 'Outcome360 Password Reset',
+      text: `Hello ${user.fullName},\n\nReset your Outcome360 password using this link (valid for 30 minutes):\n${resetUrl}\n`,
+    });
 
     return NextResponse.json({
       success: true,
       emailSent: true,
-      deliveryMode,
+      deliveryMode: 'smtp',
       message: 'If an active account exists for this email, a reset link has been sent.',
     });
   } catch (error) {
