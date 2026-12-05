@@ -44,6 +44,7 @@ interface StudentOption {
   studentId: string;
   rollNumber: string;
   fullName: string;
+  marks?: Record<string, { marksObtained: number | null; isAbsent: boolean }>;
 }
 
 type BubbleOption = 'A' | 'B' | 'C' | 'D';
@@ -410,6 +411,7 @@ export default function OmrScannerPage() {
         totalMax: data.totalMax,
         coBreakdown: data.coBreakdown || [],
       });
+      await loadData(selectedOfferingId, selectedAssessmentId);
       showToast(
         'success',
         `Synced ${data.totalScored}/${data.totalMax} marks & recalculated CO1–CO5 attainment!`
@@ -508,7 +510,12 @@ export default function OmrScannerPage() {
 
             <select
               value={selectedStudentId}
-              onChange={(e) => setSelectedStudentId(e.target.value)}
+              onChange={(e) => {
+                setSelectedStudentId(e.target.value);
+                setDetectedAnswers({});
+                setPreviewDataUrl('');
+                setSyncResult(null);
+              }}
               disabled={isLoading}
               className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
             >
@@ -631,6 +638,18 @@ export default function OmrScannerPage() {
               </span>
             ))}
           </div>
+          {activeStudent?.marks && dbQuestions.length > 0 && (
+            <div className="mt-2 text-xs font-semibold text-slate-600">
+              Saved DB Marks for {activeStudent.rollNumber}:{' '}
+              <span className="font-black text-slate-900">
+                {dbQuestions.reduce(
+                  (s, q) => s + (activeStudent.marks?.[q.id]?.marksObtained ?? 0),
+                  0
+                )}{' '}
+                / {dbQuestions.reduce((s, q) => s + q.maxMarks, 0)}M
+              </span>
+            </div>
+          )}
           {syncResult && (
             <div className="mt-2 text-xs font-bold text-emerald-700">
               ✓ Saved to Prisma DB &amp; recalculated AttainmentRun ({syncResult.totalScored}/{syncResult.totalMax}M)
