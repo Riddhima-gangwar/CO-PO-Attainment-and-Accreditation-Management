@@ -160,8 +160,8 @@ export default function OmrScannerPage() {
     });
   }, [dbQuestions]);
 
-  // 1. Generate Sample Filled OMR (PNG)
-  const handleGenerateSampleOmr = () => {
+  // 1. Generate Sample Filled OMR (PNG) or Blank Printable OMR
+  const handleGenerateSampleOmr = (blankOnly = false) => {
     if (!activeOffering || !activeAssessment || !activeStudent || questions.length === 0) {
       showToast('error', 'Select an offering, assessment, and student first.');
       return;
@@ -244,7 +244,7 @@ export default function OmrScannerPage() {
         const { x } = getBubbleCenter(idx, opt);
         ctx.beginPath();
         ctx.arc(x, y, BUBBLE_RADIUS, 0, Math.PI * 2);
-        if (opt === chosen) {
+        if (!blankOnly && opt === chosen) {
           ctx.fillStyle = '#0F172A';
           ctx.fill();
         } else {
@@ -258,9 +258,16 @@ export default function OmrScannerPage() {
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `OMR_${activeStudent.rollNumber}_${activeOffering.courseCode}_${activeAssessment.type}.png`;
+    a.download = blankOnly
+      ? `BLANK_OMR_${activeOffering.courseCode}_${activeAssessment.type}.png`
+      : `OMR_${activeStudent.rollNumber}_${activeOffering.courseCode}_${activeAssessment.type}.png`;
     a.click();
-    showToast('success', `Sample OMR PNG generated for ${activeStudent.rollNumber}.`);
+    showToast(
+      'success',
+      blankOnly
+        ? `Blank 60-Q OMR sheet downloaded for ${activeOffering.courseCode}.`
+        : `Sample OMR PNG generated for ${activeStudent.rollNumber}.`
+    );
   };
 
   // 2. Pixel-Based Bubble Detection on Uploaded OMR Image
@@ -529,11 +536,37 @@ export default function OmrScannerPage() {
 
             <button
               type="button"
-              onClick={handleGenerateSampleOmr}
+              onClick={() => handleGenerateSampleOmr(true)}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Blank 60-Q OMR</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleGenerateSampleOmr(false)}
               className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Generate Sample Filled OMR (PNG)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const idx = students.findIndex((s) => s.studentId === selectedStudentId);
+                if (idx >= 0 && idx + 1 < students.length) {
+                  setSelectedStudentId(students[idx + 1].studentId);
+                  setDetectedAnswers({});
+                  setPreviewDataUrl('');
+                  setSyncResult(null);
+                }
+              }}
+              disabled={students.length <= 1}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+            >
+              Next Student →
             </button>
           </div>
 
