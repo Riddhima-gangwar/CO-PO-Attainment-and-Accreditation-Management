@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -20,8 +20,8 @@ const ROLES = [
   {
     role: 'HOD',
     title: 'Head of Department (HOD)',
-    name: 'Dr. Sarah Jenkins',
-    email: 'hod.cse@outcome360.edu',
+    name: 'Department Governance',
+    email: 'Department Oversight & Approvals',
     target: '/hod/dashboard',
     badgeStyle: 'bg-slate-100 text-slate-800 border-slate-200',
     desc: 'Department Course & Section Allotment, Batch Enrollment, CO-PO Matrix Approval & Read-Only Audit.',
@@ -29,8 +29,8 @@ const ROLES = [
   {
     role: 'FACULTY',
     title: 'Course Faculty',
-    name: 'Prof. David Chen',
-    email: 'faculty.cse@outcome360.edu',
+    name: 'Course & Marks Execution',
+    email: 'Assessments & Attainment',
     target: '/faculty/dashboard',
     badgeStyle: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     desc: 'Allotted Section CO Tracking, CA-1/2/3, MTE, ETE Blueprints & Student Marks Entry.',
@@ -77,6 +77,15 @@ const MODULES = [
 ];
 
 export default function LandingPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => {
+        if (res.ok) setIsAuthenticated(true);
+      })
+      .catch(() => {});
+  }, []);
   const [launchingRole, setLaunchingRole] = useState<string | null>(null);
 
   const handleQuickLaunch = (roleObj: (typeof ROLES)[number]) => {
@@ -124,35 +133,107 @@ export default function LandingPage() {
               <span>SAR Reports</span>
             </Link>
             <Link
-              href="/login"
+              href={isAuthenticated ? '/dashboard' : '/login'}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-[#EA580C] rounded-xl transition shadow-xs"
             >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              {isAuthenticated ? <ArrowRight className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              <span>{isAuthenticated ? 'Go to Dashboard' : 'Sign In'}</span>
             </Link>
           </div>
         </div>
       </header>
 
       {/* 2. Light Architectural Hero Section */}
-      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 border-b border-slate-200 py-14 sm:py-18 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-10">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-orange-700">
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Outcome-Based Education &amp; NBA Tier-I Platform</span>
+      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-orange-50/80 via-white to-slate-50 border-b border-slate-200 py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-xs font-bold text-orange-700 shadow-2xs">
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Outcome-Based Education &amp; NBA Tier-I Platform</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.12]">
+                Precision <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EA580C] to-amber-600">NBA Accreditation Engine</span> for Modern Universities
+              </h1>
+              <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed max-w-2xl">
+                End-to-end CO–PO articulation, LPU exam blueprints (CA-1, CA-2, CA-3, MTE, ETE), live student marks attainment, and SHA-256 locked SAR Criterion 3 governance.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href={isAuthenticated ? '/dashboard' : '/login'}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-[#EA580C] rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  <span>{isAuthenticated ? 'Open Workspace' : 'Get Started'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl transition-all duration-200 shadow-2xs"
+                >
+                  <BookOpen className="w-4 h-4 text-[#EA580C]" />
+                  <span>Explore Courses</span>
+                </Link>
+              </div>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-              Precision <span className="text-orange-600">NBA Accreditation Engine</span> for Modern Universities
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
-              End-to-end CO–PO articulation, LPU exam blueprints (CA-1, CA-2, CA-3, MTE, ETE), live student marks attainment, and SHA-256 locked SAR Criterion 3 governance.
-            </p>
+
+            {/* Right: Live Attainment Preview Card */}
+            <div className="lg:col-span-5">
+              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/50 p-6 space-y-5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center">
+                      <BarChart4 className="w-4 h-4 text-[#EA580C]" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black text-slate-900">CO–PO Attainment Snapshot</div>
+                      <div className="text-[11px] font-medium text-slate-500">NBA Tier-I • SAR Criterion 3</div>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black">
+                    <ShieldCheck className="w-3 h-3" />
+                    SHA-256 Sealed
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    { label: 'CO1 • Knowledge & Fundamentals', pct: 84, color: 'bg-emerald-500' },
+                    { label: 'CO2 • Problem Analysis & Design', pct: 78, color: 'bg-[#EA580C]' },
+                    { label: 'CO3 • Modern Tool & Testing', pct: 72, color: 'bg-blue-600' },
+                  ].map((item) => (
+                    <div key={item.label} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-700">{item.label}</span>
+                        <span className="font-black text-slate-900">{item.pct}%</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className={`h-full rounded-full ${item.color}`} style={{ width: `${item.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 text-center">
+                  <div className="p-2.5 rounded-xl bg-slate-50">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">Direct</div>
+                    <div className="text-sm font-black text-slate-900 mt-0.5">80%</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-50">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase">Indirect</div>
+                    <div className="text-sm font-black text-slate-900 mt-0.5">20%</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-orange-50/80 border border-orange-100">
+                    <div className="text-[10px] font-bold text-orange-700 uppercase">PO Index</div>
+                    <div className="text-sm font-black text-[#EA580C] mt-0.5">2.7 / 3.0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* 4 Clean White KPI Stat Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 hover:border-orange-200 p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 SAR Criterion 3
               </div>
@@ -215,11 +296,11 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {ROLES.map((r) => (
             <div
               key={r.role}
-              className="bg-white rounded-2xl border border-slate-200 hover:border-orange-300 p-6 shadow-xs transition flex flex-col justify-between space-y-5"
+              className="bg-white rounded-2xl border border-slate-200 hover:border-orange-300 p-6 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-5"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
