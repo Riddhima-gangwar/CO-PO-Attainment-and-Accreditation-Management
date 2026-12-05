@@ -276,6 +276,57 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 2.5. 3-Step Accreditation Workflow */}
+      <section className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div className="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-slate-800">
+            <div>
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#EA580C]">
+                End-to-End OBE Pipeline
+              </span>
+              <h2 className="text-lg sm:text-xl font-black mt-0.5">
+                From Syllabus Mapping to NBA SAR Criterion 3 in 3 Steps
+              </h2>
+            </div>
+            <Link
+              href={isAuthenticated ? '/dashboard' : '/login'}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-400 hover:text-orange-300 transition"
+            >
+              <span>Start Workflow</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+            {[
+              {
+                step: '01',
+                title: 'Map COs to POs & PSOs',
+                desc: 'Define CO1–CO5 outcomes, set 1–3 correlation levels, and validate Bloom’s Taxonomy articulation.',
+              },
+              {
+                step: '02',
+                title: 'Enter Marks & OMR Scores',
+                desc: 'Record CA-1, CA-2, CA-3, MTE & ETE marks question-by-question with automatic 60% target tracking.',
+              },
+              {
+                step: '03',
+                title: 'Seal & Export SAR Dossier',
+                desc: 'HOD locks attainment with a SHA-256 audit seal and exports NBA-ready Criterion 3 reports.',
+              },
+            ].map((item) => (
+              <div key={item.step} className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-2">
+                <span className="inline-block text-xs font-black text-[#EA580C] bg-orange-500/10 border border-orange-500/20 px-2.5 py-0.5 rounded-lg">
+                  STEP {item.step}
+                </span>
+                <h3 className="text-sm font-black text-white">{item.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 3. 1-Click Role Cockpit Launcher (Exact 3-Role LPU Hierarchy) */}
       <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
