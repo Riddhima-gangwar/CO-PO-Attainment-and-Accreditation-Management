@@ -49,18 +49,29 @@ interface StudentOption {
 type BubbleOption = 'A' | 'B' | 'C' | 'D';
 const OPTIONS: BubbleOption[] = ['A', 'B', 'C', 'D'];
 
-// Deterministic 800x1100 OMR Geometry
+// Deterministic 800x1100 3-Column 60-Question OMR Geometry (Q1-Q20, Q21-Q40, Q41-Q60)
 const OMR_W = 800;
 const OMR_H = 1100;
-const BUBBLE_RADIUS = 14;
-const ROW_START_Y = 250;
-const ROW_STEP_Y = 58;
-const OPTION_X: Record<BubbleOption, number> = {
-  A: 260,
-  B: 360,
-  C: 460,
-  D: 560,
+const TOTAL_OMR_QUESTIONS = 60;
+const BUBBLE_RADIUS = 9;
+const ROW_START_Y = 230;
+const ROW_STEP_Y = 40;
+const COL_BASE_X = [115, 345, 575];
+const OPT_OFFSET_X: Record<BubbleOption, number> = {
+  A: 0,
+  B: 32,
+  C: 64,
+  D: 96,
 };
+
+function getBubbleCenter(qIndex: number, opt: BubbleOption): { x: number; y: number } {
+  const col = Math.floor(qIndex / 20);
+  const row = qIndex % 20;
+  return {
+    x: COL_BASE_X[col] + OPT_OFFSET_X[opt],
+    y: ROW_START_Y + row * ROW_STEP_Y,
+  };
+}
 
 export default function OmrScannerPage() {
   const [userRole, setUserRole] = useState<string>('');
@@ -186,43 +197,49 @@ export default function OmrScannerPage() {
     ctx.lineTo(OMR_W - 70, 165);
     ctx.stroke();
 
-    // Column Headers
+    // Column Headers (3 Columns: Q1-20, Q21-40, Q41-60)
     ctx.fillStyle = '#0F172A';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('Question', 95, 210);
-    for (const opt of OPTIONS) {
-      ctx.fillText(opt, OPTION_X[opt] - 5, 210);
+    ctx.font = 'bold 13px sans-serif';
+    for (let col = 0; col < 3; col++) {
+      ctx.fillText('Q#', COL_BASE_X[col] - 42, 195);
+      for (const opt of OPTIONS) {
+        ctx.fillText(opt, COL_BASE_X[col] + OPT_OFFSET_X[opt] - 4, 195);
+      }
     }
 
     const targetProb =
       accuracyPreset === 'HIGH' ? 0.85 : accuracyPreset === 'AVG' ? 0.65 : 0.4;
 
-    questions.slice(0, 14).forEach((q, idx) => {
-      const y = ROW_START_Y + idx * ROW_STEP_Y;
-      ctx.fillStyle = '#0F172A';
-      ctx.font = 'bold 15px monospace';
-      ctx.fillText(`${q.questionNumber} (${q.coCode})`, 95, y + 5);
+    for (let idx = 0; idx < TOTAL_OMR_QUESTIONS; idx++) {
+      const col = Math.floor(idx / 20);
+      const row = idx % 20;
+      const y = ROW_START_Y + row * ROW_STEP_Y;
+      const q = questions[idx];
 
-      const key = ((q.correctOption || 'A').toUpperCase() as BubbleOption);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`Q${idx + 1}`, COL_BASE_X[col] - 42, y + 4);
+
+      const key = ((q?.correctOption || OPTIONS[idx % 4]).toUpperCase() as BubbleOption);
       const isCorrectRoll = Math.random() < targetProb;
       const chosen: BubbleOption = isCorrectRoll
         ? key
         : OPTIONS.filter((o) => o !== key)[idx % 3];
 
       for (const opt of OPTIONS) {
-        const cx = OPTION_X[opt];
+        const { x } = getBubbleCenter(idx, opt);
         ctx.beginPath();
-        ctx.arc(cx, y, BUBBLE_RADIUS, 0, Math.PI * 2);
+        ctx.arc(x, y, BUBBLE_RADIUS, 0, Math.PI * 2);
         if (opt === chosen) {
           ctx.fillStyle = '#0F172A';
           ctx.fill();
         } else {
           ctx.strokeStyle = '#64748B';
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         }
       }
-    });
+    }
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
@@ -274,13 +291,14 @@ export default function OmrScannerPage() {
 
         const nextDetected: Record<string, BubbleOption | null> = {};
 
-        questions.slice(0, 14).forEach((q, idx) => {
-          const y = ROW_START_Y + idx * ROW_STEP_Y;
+        for (let idx = 0; idx < Math.min(TOTAL_OMR_QUESTIONS, questions.length); idx++) {
+          const q = questions[idx];
           let bestOpt: BubbleOption | null = null;
-          let bestDarkness = 0.35; // threshold for filled bubble
+          let bestDarkness = 0.35;
 
           for (const opt of OPTIONS) {
-            const darkness = sampleBubbleDarkness(OPTION_X[opt], y, BUBBLE_RADIUS);
+            const { x, y } = getBubbleCenter(idx, opt);
+            const darkness = sampleBubbleDarkness(x, y, BUBBLE_RADIUS);
             if (darkness > bestDarkness) {
               bestDarkness = darkness;
               bestOpt = opt;
@@ -290,21 +308,22 @@ export default function OmrScannerPage() {
           nextDetected[q.id] = bestOpt;
           const answerKey = (q.correctOption || 'A').toUpperCase();
 
-          // Annotated Visual Overlay
           if (bestOpt) {
+            const { x, y } = getBubbleCenter(idx, bestOpt);
             ctx.beginPath();
-            ctx.arc(OPTION_X[bestOpt], y, BUBBLE_RADIUS + 4, 0, Math.PI * 2);
+            ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
             ctx.strokeStyle = bestOpt === answerKey ? '#10B981' : '#EF4444';
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 2.5;
             ctx.stroke();
           } else {
+            const { x, y } = getBubbleCenter(idx, 'A');
             ctx.beginPath();
-            ctx.arc(OPTION_X.A, y, BUBBLE_RADIUS + 4, 0, Math.PI * 2);
+            ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
             ctx.strokeStyle = '#F59E0B';
             ctx.lineWidth = 2;
             ctx.stroke();
           }
-        });
+        }
 
         setDetectedAnswers(nextDetected);
         setPreviewDataUrl(canvas.toDataURL('image/png'));
