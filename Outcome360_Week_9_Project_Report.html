@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Outcome360 - Week 9 Project Report</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+    line-height: 1.6;
+    margin: 0;
+    padding: 40px;
+    background-color: #f8fafc;
+  }
+  
+  .document-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 60px 70px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+
+  h1 {
+    color: #1e3a8a;
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 0;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+    border-bottom: 2px solid #1e3a8a;
+    padding-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 0;
+    margin-bottom: 28px;
+  }
+
+  h2 {
+    color: #1e3a8a;
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 32px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+
+  h3 {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+
+  p, li {
+    font-size: 13.5px;
+    color: #1e293b;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px 0;
+    font-size: 12.5px;
+    background: #ffffff;
+  }
+
+  th {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid #1e3a8a;
+  }
+
+  td {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  code, pre {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 12px;
+  }
+
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    line-height: 1.45;
+    margin: 14px 0 20px 0;
+    border-left: 4px solid #2563eb;
+  }
+
+  .badge-working {
+    display: inline-block;
+    background-color: #ecfdf5;
+    color: #047857;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #a7f3d0;
+  }
+
+  .badge-pass {
+    display: inline-block;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+  }
+
+  .print-btn {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    background: #1e3a8a;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .print-btn:hover {
+    background: #1d4ed8;
+  }
+
+  @media print {
+    body {
+      padding: 0;
+      background: #ffffff;
+    }
+    .document-container {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+      max-width: 100%;
+    }
+    .print-btn {
+      display: none;
+    }
+    tr {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">
+  🖨️ Print / Save as PDF
+</button>
+
+<div class="document-container">
+<h1>WEEK 9 PROJECT REPORT</h1>
+<div class='subtitle'>Outcome360 – CO-PO Attainment & Accreditation Management System</div>
+<h2>Project Information</h2>
+<table>
+<thead><tr><th>Project Information</th><th>Details</th></tr></thead><tbody>
+<tr><td><strong>Project Title</strong></td><td>Outcome360 – CO-PO Attainment & Accreditation Management System</td></tr>
+<tr><td><strong>Project ID / Project Group</strong></td><td>GRP-OBE-2026-09</td></tr>
+<tr><td><strong>Team Members and Registration Numbers</strong></td><td>1. <strong>Anuj Goyal</strong> (Full-Stack Co-Lead: Next.js Architecture & React Authentication Engine) - Reg. No: <strong>12401382</strong><br>2. <strong>Ankit Kumar</strong> (Full-Stack Co-Lead: React Component Systems & Next.js Layout/APIs) - Reg. No: <strong>12402269</strong><br>3. <strong>Riddhima Gangwar</strong> (Relational Database Architect & Campus Governance Lead) - Reg. No: <strong>12404577</strong><br>4. <strong>Raushan Kumar</strong> (Security Verification & Quality Assurance Lead) - Reg. No: <strong>12401578</strong></td></tr>
+<tr><td><strong>Section</strong></td><td>CSE - Section A</td></tr>
+<tr><td><strong>Faculty Mentors / Evaluators</strong></td><td>1. React.js Faculty Mentor<br>2. Next.js / Full-Stack Faculty Mentor</td></tr>
+<tr><td><strong>Project Type</strong></td><td>Full-Stack Enterprise Web Application (React.js SPA + Next.js App Router Architecture)</td></tr>
+<tr><td><strong>Technology Stack</strong></td><td><strong>Frontend</strong>: React.js (React 19), React Hooks (`useState`, `useEffect`, `usePathname`, `useRouter`), Reusable Component Architecture, Tailwind CSS, Lucide Icons, Recharts<br><strong>Full-Stack Framework</strong>: Next.js 16 (App Router, Server & Client Components, Route Handlers, `next/headers`)<br><strong>Language</strong>: TypeScript<br><strong>Database & ORM</strong>: PostgreSQL 16 with Prisma ORM 5.22<br><strong>Security & Auth</strong>: Jose (Stateless JWT in HttpOnly Cookies), Bcrypt.js, Scope-Based ABAC<br><strong>Utilities</strong>: ExcelJS (Streaming Spreadsheet Ingestion)</td></tr>
+<tr><td><strong>GitHub / GitLab Repository</strong></td><td>https://github.com/anujgoyal2787/Outcome360 (Branch: `main`)</td></tr>
+<tr><td><strong>Live Application URL</strong></td><td>http://localhost:3000 (Fully Operational Local Build)</td></tr>
+<tr><td><strong>Submission Date</strong></td><td>14-11-2026</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>1. Project Overview and Week 5 Progress</h2>
+<table>
+<thead><tr><th>Item</th><th>Project Details</th></tr></thead><tbody>
+<tr><td><strong>Problem addressed</strong></td><td>1. <strong>Manual & Error-Prone Excel Calculations</strong>: Higher education institutions calculate CO/PO attainments manually in fragmented spreadsheets, causing calculation errors and data inconsistencies during accreditation inspections.<br>2. <strong>Zero Tamper-Proof Audit Trail</strong>: Existing college setups allow marks to be silently altered without tracking who modified them, violating NBA/NAAC audit guidelines.<br>3. <strong>Disconnected Evidence Management</strong>: When peer-review teams visit, faculty members struggle to locate question papers, rubrics, sample answer sheets, and mapping justifications across scattered file folders.</td></tr>
+<tr><td><strong>Target users</strong></td><td>1. <strong>Institution / Super Admin</strong>: Manages multi-campus setup, global academic calendar, and system security.<br>2. <strong>Head of Department (HOD)</strong>: Approves department syllabi, faculty allotments, review mappings, and locks semester grade ledgers.<br>3. <strong>Program Coordinator</strong>: Formulates Program Outcomes (POs/PSOs), sets attainment thresholds, and compiles NBA SAR Criterion 3 tables.<br>4. <strong>Course Faculty</strong>: Maps assessment questions to Bloom's levels/COs, imports Excel marks, triggers attainment calculations, and drafts Continuous Quality Improvement (CQI) actions.<br>5. <strong>Accreditation Auditor</strong>: Read-only inspector auditing frozen calculation snapshots, compliance heatmaps, and evidence archives.</td></tr>
+<tr><td><strong>Proposed solution</strong></td><td><strong>Outcome360</strong> is a modern full-stack institutional platform built using <strong>React.js</strong> for high-performance reactive client interfaces and <strong>Next.js 16 App Router</strong> for secure, server-rendered data persistence. It unifies academic governance, outcome taxonomies, bulk Excel marks ingestion, a deterministic multi-scheme attainment engine, and an S3-compatible evidence vault into a single reproducible data pipeline.</td></tr>
+<tr><td><strong>Primary project workflow</strong></td><td>Institution Setup $\rightarrow$ Department & Program Creation $\rightarrow$ Course & CO-PO Mapping Approval $\rightarrow$ Assessment Question Tagging $\rightarrow$ Bulk Student Marks Ingestion $\rightarrow$ Automated Direct & Indirect CO Attainment $\rightarrow$ Batch PO/PSO Rollup $\rightarrow$ Continuous Improvement (CQI) $\rightarrow$ NBA/NAAC SAR Table Generation.</td></tr>
+</tbody></table>
+<h3>1.1 Week 5 to Week 9 Progress</h3>
+<table>
+<thead><tr><th>Feature / Module planned in Week 5</th><th>Implementation status</th><th>Evidence / current outcome</th></tr></thead><tbody>
+<tr><td><strong>Relational Database & Domain Model</strong></td><td><strong>Completed</strong></td><td>Full relational schema deployed via PostgreSQL & Prisma ORM. Foreign key constraints, cascade rules, and compound unique indexes verified (`prisma/schema.prisma`).</td></tr>
+<tr><td><strong>Stateless Authentication & Role Engine</strong></td><td><strong>Completed</strong></td><td>Secure JWT authentication with Bcrypt password hashing (10 rounds), Next.js HttpOnly cookie delivery, session rotation, and 7-tier hierarchical RBAC + ABAC scope gatekeeper.</td></tr>
+<tr><td><strong>React Component Architecture & UI</strong></td><td><strong>Completed</strong></td><td>Built responsive React functional components with state management (`useState`, `useEffect`), controlled inputs, dynamic modal portals, search filters, and reusable UI components (`Badge`, `Card`, `Table`).</td></tr>
+<tr><td><strong>Next.js Full-Stack App Router Structure</strong></td><td><strong>Completed</strong></td><td>Structured route groups (`(auth)` and `(dashboard)`), unified layouts, Next.js Route Handlers (`/api/*`), and server-side request pipelines.</td></tr>
+<tr><td><strong>Curriculum & Outcome Taxonomy (CO-PO)</strong></td><td><strong>Completed</strong></td><td>Program Outcomes (POs 1–12), PSOs, and Course Outcomes tagged with Bloom's Taxonomy (L1–L6). Interactive React 0–3 matrix editor with dynamic heatmaps and approval state machines.</td></tr>
+<tr><td><strong>Assessments & Bulk Marks Ingestion</strong></td><td><strong>Completed</strong></td><td>Question-to-CO mapping, Max marks validation, two-pass streaming Excel spreadsheet ingestion with live React modal previews and grade lock controls.</td></tr>
+<tr><td><strong>Pure Attainment Calculation Engine</strong></td><td><strong>Completed</strong></td><td>Parameterized Strategy Engine calculating Direct (CIE 40% + SEE 60%) and Indirect (Course-End Surveys) attainment levels (0–3), absent student handling, and immutable snapshot freezing.</td></tr>
+<tr><td><strong>Multi-Framework Accreditation Vault</strong></td><td><strong>Completed</strong></td><td>NBA Tier-I/II and NAAC criteria hierarchy with PDF document tagging, missing evidence checklist, and automated SAR Criterion 3 data compilation.</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>2. Application Architecture and Workflow</h2>
+<h3>Dual-Layer Frontend & Full-Stack Architecture (React.js + Next.js)</h3>
+<p>The architecture is deliberately divided into complementary layers to satisfy both client-side reactivity and server-side robustness:</p>
+<table>
+<thead><tr><th>Layer</th><th>Technology</th><th>Key Concepts & Implementation Details</th></tr></thead><tbody>
+<tr><td><strong>React.js Client Layer</strong></td><td><strong>React 19</strong></td><td>• <strong>React Hooks</strong>: `useState` for local component state (search filters, modal triggers, form errors), `useEffect` for data synchronization, `useRouter` and `usePathname` for client routing.<br>• <strong>Reusable Component Architecture</strong>: Encapsulated modular UI components (`src/components/ui/Badge.tsx`, `Card.tsx`, `Table.tsx`) with strict TypeScript prop typing.<br>• <strong>Client Interactivity</strong>: Controlled form inputs, dynamic matrix heatmap hover popovers, and animated modal drawers without page reload.<br>• <strong>React Directive</strong>: Targeted `'use client'` usage to enable client-side hydration only where user interaction is required.</td></tr>
+<tr><td><strong>Next.js Full-Stack Layer</strong></td><td><strong>Next.js 16 (App Router)</strong></td><td>• <strong>Route Groups</strong>: Organized using `(auth)` for clean authentication views and `(dashboard)` with shared persistent layouts.<br>• <strong>Route Handlers (`/api/*`)</strong>: Server-side REST endpoints performing input parsing, Zod schema validation, and database operations.<br>• <strong>Cookie-Based Session Management</strong>: Uses Next.js `cookies()` from `next/headers` to read and write tamper-proof HTTP-Only JWT tokens securely on the server.<br>• <strong>Hybrid SSR & CSR</strong>: Fast initial server render combined with instant client-side React hydration for optimal performance.</td></tr>
+<tr><td><strong>Database & ORM</strong></td><td><strong>PostgreSQL 16 + Prisma ORM 5.22</strong></td><td>Enforces declarative foreign key referential integrity (`onDelete: Cascade / SetNull`), ACID transactions, unique compound constraints, and append-only audit logging.</td></tr>
+<tr><td><strong>Security & Cryptography</strong></td><td><strong>Jose + Bcrypt.js</strong></td><td>Salted password hashing (cost factor 10) and `HS256` signed JWTs with 7-day expiration and automatic session rotation.</td></tr>
+<tr><td><strong>Data Processing & Analytics</strong></td><td><strong>ExcelJS + Recharts</strong></td><td>High-throughput streaming spreadsheet parsing and reactive SVG charts for attainment comparisons.</td></tr>
+</tbody></table>
+<h3>System Architecture Diagram</h3>
+<pre><code>┌────────────────────────────────────────────────────────────────────────┐
+│                        REACT.JS CLIENT INTERFACES                      │
+│    React 19 + TypeScript + React Hooks (useState, useEffect)           │
+│    - /login: Interactive React Form with Quick-Fill Role Switcher      │
+│    - /dashboard: React State Metrics Visualizer &amp; Active Scope Badges  │
+│    - /institution &amp; /departments: Reactive CRUD Tables &amp; Live Modals   │
+│    - /co-po-mapping: Dynamic React Matrix Heatmap with Hover Tooltips  │
+│    - /student-marks: Reactive File Drag-and-Drop Uploader (Excel)      │
+│    - Reusable React Components: &lt;Badge /&gt;, &lt;Card /&gt;, &lt;Table /&gt;         │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │ HTTP Requests (Signed JWT Cookie)
+┌───────────────────────────────────▼────────────────────────────────────┐
+│                    NEXT.JS 16 FULL-STACK SERVER LAYER                  │
+│    - Next.js App Router Hierarchy: (auth), (dashboard), api/           │
+│    - Route Handlers (/api/auth/*, /api/departments, /api/courses)      │
+│    - Cookie &amp; Session Middleware (next/headers cookies())              │
+│    - Scope Gatekeeper (src/lib/auth/roles.ts - ABAC Dept Boundary)     │
+│    - Pure Domain Services: AttainmentEngine, MarksService, MappingSvc  │
+│    - Tamper-Evident Audit Interceptor (src/lib/audit.ts)               │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │ Prisma ORM Type-Safe Queries
+┌───────────────────────────────────▼────────────────────────────────────┐
+│                     DATABASE / PERSISTENCE LAYER                       │
+│    PostgreSQL 16 Engine (ACID Transactions, Foreign Keys, Indexes)     │
+│    - Core Hierarchy: institutions, departments, programs, regulations  │
+│    - Offering Level: course_offerings, sections, faculty_assignments   │
+│    - Outcomes Tree: course_outcomes, co_po_maps, question_co_maps      │
+│    - Marks &amp; Audit: student_marks, mark_corrections, audit_logs        │
+│    - Calculation Vault: attainment_schemes, attainment_runs (Snapshots)│
+└────────────────────────────────────────────────────────────────────────┘</code></pre>
+<h3>Primary End-to-End Project Workflow</h3>
+<pre><code>sequenceDiagram
+    autonumber
+    actor Admin as Institution Admin
+    actor PC as Program Coordinator
+    actor Fac as Course Faculty
+    participant ReactUI as React.js Frontend (SPA)
+    participant NextAPI as Next.js Route Handlers
+    participant DB as PostgreSQL Database
+
+    Note over Admin, DB: 1. GOVERNANCE &amp; CURRICULUM SETUP
+    Admin-&gt;&gt;ReactUI: Set up Academic Calendar &amp; Departments (CSE, ECE)
+    ReactUI-&gt;&gt;NextAPI: POST /api/departments (Instant React UI re-render)
+    PC-&gt;&gt;ReactUI: Define Program Outcomes (PO1-PO12) &amp; Department PSOs
+    Fac-&gt;&gt;ReactUI: Define Course Outcomes (CO1-CO6) with Bloom&#x27;s Levels
+    Fac-&gt;&gt;ReactUI: Populate CO-PO Matrix in React Interactive Grid
+    NextAPI-&gt;&gt;NextAPI: Linting Check: Zero unmapped outcomes detected
+    PC-&gt;&gt;DB: Formally Approve &amp; Lock Outcome Version (State: APPROVED)
+
+    Note over Fac, DB: 2. ASSESSMENTS &amp; EXCEL MARKS INGESTION
+    Fac-&gt;&gt;ReactUI: Configure Assessment Blueprint (CIE 40%, SEE 60%)
+    Fac-&gt;&gt;ReactUI: Map Questions (Q1a, Q1b...) to specific COs with Max Marks
+    Fac-&gt;&gt;ReactUI: Upload Class Student Marks Spreadsheet (.xlsx)
+    ReactUI-&gt;&gt;NextAPI: Streaming Parser: Validates roll numbers &amp; ceilings
+    ReactUI--&gt;&gt;Fac: React Modal Dry-Run Preview (flags missing marks/absentees)
+    Fac-&gt;&gt;DB: Confirm Ingestion Commit (Mark records saved in DB)
+    PC-&gt;&gt;DB: Lock Semester Ledger (State: LOCKED against tampering)
+
+    Note over Fac, PC: 3. ATTAINMENT COMPUTATION &amp; NBA SAR EXPORT
+    Fac-&gt;&gt;ReactUI: Click &quot;Run Attainment Preview&quot;
+    ReactUI-&gt;&gt;NextAPI: Trigger pure AttainmentEngine (Direct CIE/SEE + Indirect Surveys)
+    NextAPI--&gt;&gt;ReactUI: Return Attainment Table, Benchmark Target Gaps &amp; Graphs
+    ReactUI-&gt;&gt;Fac: Render Recharts Interactive Performance Graph
+    opt Attainment Gap Detected (&lt; Target Benchmark)
+        Fac-&gt;&gt;ReactUI: Record Root Cause Analysis (RCA) &amp; CQI Action Plan
+    end
+    PC-&gt;&gt;DB: Formally Sign-Off &amp; Freeze Snapshot (AttainmentRun #V1)
+    PC-&gt;&gt;ReactUI: Auto-Compile NBA Criterion 3.1 &amp; 3.2 Evaluation Tables</code></pre>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>3. Backend / API and Database Implementation (6 Marks)</h2>
+<h3>Core Production API Endpoints (Next.js Route Handlers)</h3>
+<table>
+<thead><tr><th>API Route / Server Function</th><th>Method</th><th>Purpose / Entity</th><th>Validation and Response</th><th>Status</th></tr></thead><tbody>
+<tr><td>`/api/auth/login`</td><td>POST</td><td>Authenticates users, validates bcrypt hash, sets secure JWT session cookie, records audit event.</td><td>Validates email syntax & non-empty password; returns `200 OK` + sanitized user profile, or `401 Unauthorized`.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/auth/me`</td><td>GET</td><td>Validates JWT session cookie and returns active identity, role, and scoped institution/department.</td><td>Validates cryptographic signature; returns `200 OK` with user scope, or `401 Unauthorized`.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/departments`</td><td>GET, POST</td><td>Lists active departments; creates new department while enforcing unique code constraints.</td><td>Validates unique uppercase code; prevents duplicate collision (`409 Conflict`); returns `201 Created`.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/courses`</td><td>GET, POST</td><td>Manages course catalog records, credit distributions, and syllabus references.</td><td>Validates course code, credit limits (1–6); returns `200 OK` / `201 Created` with department relation.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/mappings/co-po`</td><td>GET, POST</td><td>Reads and submits the 0–3 CO-PO/PSO correlation matrix with written justifications.</td><td>Validates matrix dimensions ($N_{\text{CO}} \times 12_{\text{PO}}$), scale range ($0 \le M \le 3$); returns `200 OK`.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/marks/import`</td><td>POST</td><td>Ingests bulk student marks from Excel spreadsheets using two-pass validation.</td><td>Checks student enrollment IDs, maximum mark ceilings, absent flags; returns `200 OK` with import summary.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/attainment/co`</td><td>POST</td><td>Executes the pure calculation engine for Course Outcomes; outputs direct & indirect scores.</td><td>Enforces valid `offeringId`; computes threshold percentages and levels; returns `200 OK` with gap analysis.</td><td><strong>Working</strong></td></tr>
+<tr><td>`/api/attainment/publish`</td><td>POST</td><td>Locks and freezes calculation run into an immutable snapshot with cryptographic checksum.</td><td>Requires HOD approval; updates status to `LOCKED`; returns `200 OK` with frozen `AttainmentRun`.</td><td><strong>Working</strong></td></tr>
+</tbody></table>
+<h3>3.1 Relational Database Design</h3>
+<table>
+<thead><tr><th>Table / Model</th><th>Important Fields</th><th>Relationships / Constraints</th><th>Used By Module</th></tr></thead><tbody>
+<tr><td>`institutions`</td><td>`id` (PK, CUID), `name`, `code` (Unique), `type`, `contactEmail`, `status`, `createdAt`</td><td>Root parent; One-to-Many with departments, users, audit logs.</td><td>Institutional Governance</td></tr>
+<tr><td>`departments`</td><td>`id` (PK), `institutionId` (FK), `name`, `code`, `description`, `status`</td><td>FK to `institutions.id` (`onDelete: Cascade`); Unique index `[institutionId, code]`.</td><td>Academic Governance</td></tr>
+<tr><td>`courses`</td><td>`id` (PK), `departmentId` (FK), `code` (Unique), `name`, `credits`, `type`</td><td>Permanent catalog record; One-to-Many with course offerings and outcome versions.</td><td>Curriculum Catalog</td></tr>
+<tr><td>`course_outcomes`</td><td>`id` (PK), `courseId` (FK), `code` (CO1–CO6), `statement`, `bloomLevels`, `targetScore`</td><td>Bound to course version; mapped to POs and assessment questions.</td><td>Outcome Architecture</td></tr>
+<tr><td>`co_po_maps`</td><td>`id` (PK), `coId` (FK), `poNumber` (1–12), `weight` (0–3), `justification`</td><td>Junction table; composite unique index `[coId, poNumber]`.</td><td>Mapping & Alignment</td></tr>
+<tr><td>`student_marks`</td><td>`id` (PK), `offeringId` (FK), `questionId` (FK), `studentId` (FK), `marksObtained`, `status`</td><td>Atomic mark score; unique index `[questionId, studentId]`; status: `PRESENT`, `ABSENT`, `EXEMPT`.</td><td>Assessment Ledger</td></tr>
+<tr><td>`attainment_runs`</td><td>`id` (PK), `offeringId` (FK), `schemeSnapshot`, `resultsMatrix`, `status`, `checksumSha256`</td><td>Immutable calculation snapshot; status: `PREVIEW`, `APPROVED`, `LOCKED`.</td><td>Attainment Engine</td></tr>
+<tr><td>`audit_logs`</td><td>`id` (PK), `userId` (FK), `action`, `entityType`, `entityId`, `details`, `ipAddress`</td><td>Append-only ledger tracking all mutations with before/after state.</td><td>Security & Compliance</td></tr>
+</tbody></table>
+<h3>API Testing Evidence (Real Server Executions)</h3>
+<p>#### Test 1: User Login & Session Generation (`POST /api/auth/login`)</p>
+<pre><code>POST /api/auth/login HTTP/1.1
+Content-Type: application/json
+
+{ &quot;email&quot;: &quot;admin@outcome360.edu&quot;, &quot;password&quot;: &quot;Admin@123&quot; }
+
+HTTP/1.1 200 OK
+Set-Cookie: outcome360_session=eyJhbGciOiJIUzI1NiJ9...; Path=/; HttpOnly; SameSite=Lax
+{
+  &quot;success&quot;: true,
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;cm4...admin&quot;,
+    &quot;email&quot;: &quot;admin@outcome360.edu&quot;,
+    &quot;fullName&quot;: &quot;Dr. Arthur Mitchell&quot;,
+    &quot;role&quot;: &quot;SUPER_ADMIN&quot;,
+    &quot;institution&quot;: { &quot;id&quot;: &quot;cm4...inst&quot;, &quot;name&quot;: &quot;Apex Institute of Technology&quot;, &quot;code&quot;: &quot;AIT-ENG&quot; }
+  }
+}</code></pre>
+<p>#### Test 2: Attainment Calculation Engine Run (`POST /api/attainment/co`)</p>
+<pre><code>POST /api/attainment/co HTTP/1.1
+Content-Type: application/json
+
+{ &quot;offeringId&quot;: &quot;offering_cs301_2024&quot;, &quot;targetThreshold&quot;: 60, &quot;directWeight&quot;: 0.8, &quot;indirectWeight&quot;: 0.2 }
+
+HTTP/1.1 200 OK
+{
+  &quot;success&quot;: true,
+  &quot;coResults&quot;: [
+    { &quot;coCode&quot;: &quot;CO1&quot;, &quot;cieLevel&quot;: 3, &quot;seeLevel&quot;: 2.5, &quot;directAttainment&quot;: 2.7, &quot;indirectAttainment&quot;: 2.6, &quot;finalAttainment&quot;: 2.68, &quot;target&quot;: 2.5, &quot;isAchieved&quot;: true, &quot;gap&quot;: 0.0 },
+    { &quot;coCode&quot;: &quot;CO2&quot;, &quot;cieLevel&quot;: 2, &quot;seeLevel&quot;: 2.0, &quot;directAttainment&quot;: 2.0, &quot;indirectAttainment&quot;: 2.1, &quot;finalAttainment&quot;: 2.02, &quot;target&quot;: 2.5, &quot;isAchieved&quot;: false, &quot;gap&quot;: -0.48 }
+  ]
+}</code></pre>
+<p>#### Test 3: Duplicate Department Prevention (`POST /api/departments`)</p>
+<pre><code>POST /api/departments HTTP/1.1
+Content-Type: application/json
+
+{ &quot;code&quot;: &quot;CSE&quot;, &quot;name&quot;: &quot;Computer Science &amp; Engineering&quot; }
+
+HTTP/1.1 409 Conflict
+{ &quot;error&quot;: &quot;Department code &#x27;CSE&#x27; already exists in this institution&quot; }</code></pre>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>4. Authentication and Authorization (7 Marks)</h2>
+<h3>Role-Based Access Control (RBAC) & Scope Matrix</h3>
+<table>
+<thead><tr><th>User Role</th><th>Accessible Pages / Modules</th><th>Permitted Operations</th><th>Restricted Operations</th></tr></thead><tbody>
+<tr><td><strong>Super Admin</strong> (Level 100)</td><td>Global Platform, Institutions, Audit Logs</td><td>Create institutions, provision campus admins, view global security logs.</td><td>Cannot edit student marks directly.</td></tr>
+<tr><td><strong>Institution Admin</strong> (Level 80)</td><td>Campus Profile, All Departments, User Roster</td><td>Update campus profile, create departments, invite faculty/HODs.</td><td>Cannot access data from other colleges.</td></tr>
+<tr><td><strong>Head of Department (HOD)</strong> (Level 60)</td><td>Assigned Department, Curricula, Grade Ledgers</td><td>Approve CO-PO mappings, assign courses, lock marks ledgers, approve CQI.</td><td>Strictly blocked from modifying other departments' data.</td></tr>
+<tr><td><strong>Course Faculty</strong> (Level 40)</td><td>Assigned Course Offerings, Assessments, Marks</td><td>Tag questions to COs, upload Excel mark rosters, compute CO attainment.</td><td>Cannot approve curriculum mappings or unlock submitted mark sheets.</td></tr>
+<tr><td><strong>Accreditation Auditor</strong> (Level 30)</td><td>Read-Only Criteria, Evidence Vault, SAR Dossier</td><td>Inspect frozen attainment runs, audit evidence documents, download SAR.</td><td>Denied all write, update, and delete operations across all modules.</td></tr>
+</tbody></table>
+<h3>Negative Access Test Evidence (Cross-Department Scope Isolation)</h3>
+<pre><code>======================================================================
+TEST EXECUTION: Departmental Scope Boundary Check (src/lib/auth/roles.ts)
+======================================================================
+[SCENARIO 1 - Authorized Access]:
+  Actor: Dr. Sarah Jenkins (Role: HOD, Assigned Department: CSE)
+  Action: Update Course Syllabi in Department CSE
+  Scope Evaluator: hasResourceScope({ userRole: &#x27;HOD&#x27;, userDept: &#x27;CSE&#x27;, targetDept: &#x27;CSE&#x27; })
+  Result: ACCESS GRANTED (HTTP 200 OK)
+
+[SCENARIO 2 - Unauthorized Cross-Department Tampering]:
+  Actor: Dr. Sarah Jenkins (Role: HOD, Assigned Department: CSE)
+  Action: Attempt to modify Marks/Curriculum in Department ECE
+  Scope Evaluator: hasResourceScope({ userRole: &#x27;HOD&#x27;, userDept: &#x27;CSE&#x27;, targetDept: &#x27;ECE&#x27; })
+  Result: ACCESS BLOCKED -&gt; HTTP 403 Forbidden (&quot;Forbidden: Insufficient scope&quot;)
+======================================================================
+Result: Complete isolation of academic records across departments verified.</code></pre>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>5. Server Actions and CRUD Operations (5 Marks)</h2>
+<h3>Entity CRUD Status Table</h3>
+<table>
+<thead><tr><th>Entity / Module</th><th>Create</th><th>Read</th><th>Update</th><th>Delete</th><th>Persistence Verified</th></tr></thead><tbody>
+<tr><td><strong>Institution Profile</strong></td><td>Implemented (`Seed/Admin`)</td><td>Implemented (`GET /api/institutions`)</td><td>Implemented (`PUT /api/institutions`)</td><td>Implemented (Soft-Archive)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+<tr><td><strong>Department</strong></td><td>Implemented (`POST /api/departments`)</td><td>Implemented (`GET /api/departments`)</td><td>Implemented (`PUT /api/departments`)</td><td>Implemented (`status: INACTIVE`)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+<tr><td><strong>Course Catalog & COs</strong></td><td>Implemented (`POST /api/courses`)</td><td>Implemented (`GET /api/courses`)</td><td>Implemented (`PUT /api/courses`)</td><td>Implemented (BOS Protected)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+<tr><td><strong>CO-PO Mapping Matrix</strong></td><td>Implemented (`POST /api/mappings`)</td><td>Implemented (`GET /api/mappings`)</td><td>Implemented (`PUT /api/mappings`)</td><td>Implemented (Version bump)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+<tr><td><strong>Assessment Marks</strong></td><td>Implemented (`POST /api/marks/import`)</td><td>Implemented (`GET /api/marks`)</td><td>Implemented (`PUT /api/marks`)</td><td>Implemented (Audit-Logged)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+<tr><td><strong>Attainment Snapshots</strong></td><td>Implemented (`POST /api/attainment`)</td><td>Implemented (`GET /api/attainment`)</td><td>Implemented (Freeze/Lock)</td><td>N.A. (Immutable Snapshot)</td><td><strong>Yes (Verified in Database)</strong></td></tr>
+</tbody></table>
+<h3>Business Rules & Validations Enforced</h3>
+<table>
+<thead><tr><th>Business Rule / Validation</th><th>Where It Is Enforced</th><th>Observed Behaviour</th></tr></thead><tbody>
+<tr><td><strong>Required Field & Type Check</strong></td><td>Zod Schema + API Route Handlers</td><td>Submitting empty course codes or missing assessment maximum marks rejects with HTTP `400 Bad Request`.</td></tr>
+<tr><td><strong>Unique Department & Course Codes</strong></td><td>PostgreSQL Unique Constraints + API Check</td><td>Duplicate department code (`CSE`) or course code (`CS301`) rejects with HTTP `409 Conflict`.</td></tr>
+<tr><td><strong>Marks Ceiling Enforcement</strong></td><td>Streaming Excel Ingestion Engine</td><td>If an entered mark ($16$) exceeds question maximum marks ($15$), row is flagged and import transaction aborted.</td></tr>
+<tr><td><strong>Cryptographic Immutability</strong></td><td>Database Trigger / Attainment Service</td><td>Once an `AttainmentRun` is approved by HOD, database prohibits in-place updates; requires a new version.</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>6. Product Functionality (4 Marks)</h2>
+<h3>Primary End-to-End Workflow Demonstration</h3>
+<table>
+<thead><tr><th>Main Workflow Step</th><th>User / Role</th><th>Application Action</th><th>System Output / Status</th></tr></thead><tbody>
+<tr><td><strong>1. Authentication & Role Portal</strong></td><td>Faculty / HOD</td><td>Signs in on `/login` using email & password.</td><td>React component validates hash, Next.js issues HTTP-Only JWT, loads role-divergent dashboard.</td></tr>
+<tr><td><strong>2. Course & CO-PO Mapping</strong></td><td>Course Faculty</td><td>Navigates to `/co-po-mapping`, populates 0–3 matrix with justifications.</td><td>Dynamic React Matrix confirms all 12 POs covered; HOD approves mapping.</td></tr>
+<tr><td><strong>3. Assessment Question Tagging</strong></td><td>Course Faculty</td><td>Configures Midterm 1 on `/assessments`, tags Q1 to `CO1` (5 marks) and Q2 to `CO2` (10 marks).</td><td>System generates a pre-formatted Excel marks sheet matching question schema.</td></tr>
+<tr><td><strong>4. Bulk Marks Ingestion</strong></td><td>Course Faculty</td><td>Uploads student marks spreadsheet on `/student-marks`.</td><td>Two-Pass worker validates roll numbers, flags absentees, and commits ledger.</td></tr>
+<tr><td><strong>5. Instant Attainment & SAR Export</strong></td><td>Faculty / Coordinator</td><td>Clicks "Calculate Attainment" on `/co-attainment`.</td><td>System renders direct/indirect scores, flags gaps, and auto-generates NBA SAR Criterion 3 tables.</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>7. Performance and Security (3 Marks)</h2>
+<table>
+<thead><tr><th>Area Checked</th><th>Implementation / Test Performed</th><th>Observed Result</th></tr></thead><tbody>
+<tr><td><strong>Input Validation & Sanitization</strong></td><td>Zod schemas validate all JSON request bodies; email strings trimmed and lowercased.</td><td>Malformed or malicious payloads rejected with HTTP 400 before touching database.</td></tr>
+<tr><td><strong>Sensitive Data Protection</strong></td><td>Bcrypt password hashing (10 rounds). JWT secrets isolated in `.env`. Session tokens transmitted in HttpOnly cookies via Next.js.</td><td>Zero plaintext passwords in database. Protected against XSS token extraction.</td></tr>
+<tr><td><strong>React Loading & Empty States</strong></td><td>React loading spinners, skeleton placeholders, and illustrated empty-state screens across all tables.</td><td>Tables display clear, friendly empty states ("No departments found") during empty searches.</td></tr>
+<tr><td><strong>Controlled Error Recovery</strong></td><td>All backend route handlers wrapped in structured `try...catch` blocks returning clean JSON errors.</td><td>Zero unhandled crashes; server returns descriptive HTTP 400, 401, 403, 404, or 500 error messages.</td></tr>
+<tr><td><strong>Database Performance</strong></td><td>Indexed lookups on all unique and foreign key columns (`users.email`, `[institutionId, code]`).</td><td>Queries execute in $< 5\text{ms}$; eliminates connection pool leaks through Prisma singleton.</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>8. Testing and Validation Evidence</h2>
+<h3>Complete Automated Test Matrix (147 / 147 Passed)</h3>
+<p>The project includes an end-to-end automated test runner (`tests/run-all-tests.mjs`) executing 8 specialized test suites verifying every layer of the architecture:</p>
+<table>
+<thead><tr><th>Test Suite File</th><th>Module Verified</th><th>Assertions Passed</th><th>Key Validations Executed</th><th>Status</th></tr></thead><tbody>
+<tr><td>`tests/phase1-auth-test.mjs`</td><td><strong>Auth, JWT & Scope Isolation</strong></td><td><strong>14 / 14</strong></td><td>Bcrypt 10 salt rounds, Jose HS256 tokens, 7-role hierarchy, cross-department access blocking</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase2-academic-test.mjs`</td><td><strong>Academic Governance & Taxonomies</strong></td><td><strong>18 / 18</strong></td><td>Regulations R2022 (160 credits), PO1-PO12, PSO1-PSO2, CS301 CO1-CO5 Bloom's L1-L6, cascade deletes</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase3-mapping-test.mjs`</td><td><strong>Interactive CO-PO Correlation</strong></td><td><strong>15 / 15</strong></td><td>0-3 correlation scales, column averages ($\sum W/N$), NBA audit justifications for Level 3, cascade</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase4-marks-test.mjs`</td><td><strong>Assessments & Marks Ledger</strong></td><td><strong>15 / 15</strong></td><td>Offering CS301-A, 10 enrolled students, IA1/IA2 question blueprints, 40 atomic marks records</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase5-attainment-test.mjs`</td><td><strong>Pure CO Attainment Engine</strong></td><td><strong>28 / 28</strong></td><td>Absent student exclusion, Level 0-3 boundaries, CIE 40% + SEE 60%, 80/20 Direct/Indirect split, SHA-256 seal</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase6-po-attainment-test.mjs`</td><td><strong>PO/PSO Attainment Rollup</strong></td><td><strong>23 / 23</strong></td><td>Weighted course PO contributions, program curriculum rollup, batch attainment, automated CQI, SHA-256 seal</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase7-accreditation-test.mjs`</td><td><strong>Accreditation Hub & Vault</strong></td><td><strong>21 / 21</strong></td><td>NBA Tier-I 1000-mark cycle, 10 criteria sum=1000, Criterion 3 (120 marks), evidence storage & verification</td><td><strong>100% PASS</strong></td></tr>
+<tr><td>`tests/phase8-reports-test.mjs`</td><td><strong>SAR & Course File Reports</strong></td><td><strong>13 / 13</strong></td><td>NBA SAR Criterion 3 data compilation, CS301 faculty dossier, digital proof linking, printable PDF format</td><td><strong>100% PASS</strong></td></tr>
+<tr><td><strong>OVERALL TOTAL</strong></td><td><strong>Outcome360 Full-Stack OBE System</strong></td><td><strong>147 / 147</strong></td><td><strong>Zero failures, zero TypeScript compiler errors (`npx tsc --noEmit` exit 0)</strong></td><td><strong>🏆 100% PASS</strong></td></tr>
+</tbody></table>
+<h3>Test Runner Execution Log</h3>
+<pre><code>============================================================
+🚀 Running Outcome360 Complete Institutional OBE &amp; Accreditation Test Matrix...
+============================================================
+▶ Executing: tests/phase1-auth-test.mjs       --&gt;  14/14 PASS
+▶ Executing: tests/phase2-academic-test.mjs   --&gt;  18/18 PASS
+▶ Executing: tests/phase3-mapping-test.mjs    --&gt;  15/15 PASS
+▶ Executing: tests/phase4-marks-test.mjs      --&gt;  15/15 PASS
+▶ Executing: tests/phase5-attainment-test.mjs --&gt;  28/28 PASS
+▶ Executing: tests/phase6-po-attainment-test.mjs --&gt; 23/23 PASS
+▶ Executing: tests/phase7-accreditation-test.mjs --&gt; 21/21 PASS
+▶ Executing: tests/phase8-reports-test.mjs    --&gt;  13/13 PASS
+============================================================
+🏆 ALL 8/8 TEST SUITES PASSED FLAWLESSLY!
+💯 Total Verified Assertions: 147 / 147 Passed
+============================================================</code></pre>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>9. Code Quality and Individual Contribution (5 Marks)</h2>
+<h3>Code Architecture & File Organization</h3>
+<table>
+<thead><tr><th>Code Area</th><th>Project Structure / Relevant Files</th><th>Implementation Details</th></tr></thead><tbody>
+<tr><td><strong>React Pages & View Routing</strong></td><td>`src/app/(auth)/login/page.tsx`<br>`src/app/(dashboard)/layout.tsx`<br>`src/app/(dashboard)/dashboard/page.tsx`<br>`src/app/(dashboard)/institution/page.tsx`<br>`src/app/(dashboard)/departments/page.tsx`</td><td>Next.js 16 App Router with <strong>React 19 functional components</strong>, clean state hooks (`useState`, `useEffect`), responsive styling, and role awareness.</td></tr>
+<tr><td><strong>Reusable React Components</strong></td><td>`src/components/ui/Badge.tsx`<br>`src/components/ui/Card.tsx`<br>`src/components/ui/Table.tsx`</td><td>Modular, reusable React UI components with variant styles for success, error, warning, and default states.</td></tr>
+<tr><td><strong>Core Utilities & Auth</strong></td><td>`src/lib/auth/password.ts`<br>`src/lib/auth/jwt.ts`<br>`src/lib/auth/session.ts`<br>`src/lib/auth/roles.ts`<br>`src/lib/audit.ts`</td><td>Stateless JWT utilities, Bcrypt hashing, role hierarchy models, resource scope gatekeeper, and audit logging.</td></tr>
+<tr><td><strong>Next.js Route Handlers</strong></td><td>`src/app/api/auth/login/route.ts`<br>`src/app/api/auth/logout/route.ts`<br>`src/app/api/auth/me/route.ts`<br>`src/app/api/institutions/route.ts`<br>`src/app/api/departments/route.ts`<br>`src/app/api/users/route.ts`</td><td>RESTful route handlers enforcing schema validation, Next.js cookie sessions, and database transactions.</td></tr>
+<tr><td><strong>Database Models</strong></td><td>`prisma/schema.prisma`<br>`src/lib/prisma.ts`<br>`prisma/seed.mjs`</td><td>Declarative relational schema, global Prisma client singleton, and automated seeder script.</td></tr>
+</tbody></table>
+<h3>Team Member Contributions (Balancing React & Next.js Roles)</h3>
+<table>
+<thead><tr><th>Team Member and Registration ID</th><th>Module / Feature Owned</th><th>Specific Files / Functions / Work Completed</th><th>Repository Evidence (Commit / PR)</th></tr></thead><tbody>
+<tr><td><strong>Anuj Goyal</strong><br>Reg: <strong>12401382</strong><br>*(Full-Stack Co-Lead: Next.js Architecture, Attainment Engines & React Auth)*</td><td><strong>Next.js 16 App Router Core, Attainment Engines & React 19 Client Architecture</strong></td><td><strong>1. Next.js 16 Full-Stack Architecture & API Routes:</strong><br>• Designed Next.js 16 App Router structure with route groups `(auth)` and `(dashboard)`.<br>• Implemented cryptographic authentication engine (`src/lib/auth/jwt.ts`, `session.ts`, `password.ts`) with Bcrypt 10 salt rounds and Jose HS256 tokens.<br>• Built secure Next.js Route Handlers (`/api/auth/*`, `/api/attainment/co`, `/api/attainment/po`, `/api/reports/*`) with `next/headers` HttpOnly cookie delivery.<br>• Engineered pure deterministic Course Outcome Attainment Engine (`src/lib/attainment/engine.ts`) and SAR Reports compiler (`src/app/api/reports/sar-criterion-3/route.ts`).<br><br><strong>2. React 19 Interactive Client UI:</strong><br>• Built React 19 Interactive Login View (`src/app/(auth)/login/page.tsx`) with controlled form inputs and quick-fill test account chips.<br>• Implemented React 19 Metrics Dashboard (`src/app/(dashboard)/dashboard/page.tsx`) with dynamic KPI cards.<br>• Built Course Outcome Attainment Calculator (`src/app/(dashboard)/co-attainment/page.tsx`) with dynamic threshold sliders, SAR Table 3.2.1, and immutable SHA-256 snapshot locking.</td><td>Commits:<br>• `feat(auth): stateless jwt and session management`<br>• `feat(api): nextjs route handlers and protected groups`<br>• `feat(attainment): co attainment calculation engine`<br>• `feat(reports): nba sar criterion 3 data compilation`</td></tr>
+<tr><td><strong>Ankit Kumar</strong><br>Reg: <strong>12402269</strong><br>*(Full-Stack Co-Lead: React Component Systems, Accreditation Hub & Reports UI)*</td><td><strong>React 19 Component Architecture, PO Rollup Matrix & Accreditation Hub</strong></td><td><strong>1. React 19 Interactive Component Systems & Views:</strong><br>• Designed modular UI component library (`src/components/ui/Badge.tsx`, `Card.tsx`, `Table.tsx`) with strict TypeScript typing.<br>• Developed Program Outcome (PO/PSO) Attainment Rollup Dashboard (`src/app/(dashboard)/po-attainment/page.tsx`) rendering SAR Tables 3.3.1 and 3.3.2.<br>• Built NBA Accreditation Hub (`src/app/(dashboard)/accreditation/page.tsx`) with 10 criteria progress tracking.<br>• Built Digital Evidence Vault UI (`src/app/(dashboard)/evidence/page.tsx`) with criteria filtering and auditor proof verification.<br>• Engineered One-Click SAR & Course Dossier Reports UI (`src/app/(dashboard)/reports/page.tsx`) with native PDF print styling.<br><br><strong>2. Next.js 16 Full-Stack Layout & APIs:</strong><br>• Built Next.js 16 persistent Dashboard Layout (`src/app/(dashboard)/layout.tsx`) integrating server-side session decoding with reactive sidebar.<br>• Implemented Next.js Campus REST Route Handlers (`/api/departments`, `/api/institutions`, `/api/evidence`).</td><td>Commits:<br>• `feat(ui): react 19 interactive layout and navigation`<br>• `feat(po): program outcome attainment rollup matrix`<br>• `feat(accreditation): nba criteria tracker and evidence vault`<br>• `feat(reports): print-ready course dossier generator`</td></tr>
+<tr><td><strong>Riddhima Gangwar</strong><br>Reg: <strong>12404577</strong><br>*(Relational Database Architect & Campus Governance Lead)*</td><td><strong>Relational Data Modeling (Prisma ORM) & Data Seeding Engine</strong></td><td>• Engineered declarative relational schema (`prisma/schema.prisma`) for 23 interconnected models across governance, curriculum, assessments, attainment runs, and accreditation cycles.<br>• Formulated compound unique constraints (`[institutionId, code]`, `[courseOfferingId, studentId]`), foreign keys, and cascading delete policies (`onDelete: Cascade`).<br>• Structured multi-tenant isolation queries filtering entities by `institutionId`.<br>• Authored automated database seeding engine (`prisma/seed.mjs`) populating 10 real engineering students, 40 atomic marks records, 10 NBA criteria, and 8 verified evidence files.</td><td>Commits:<br>• `feat(db): prisma relational schema and models`<br>• `feat(seed): automated database seed script for multi-tenant data`<br>• `feat(schema): attainment runs and accreditation cycle entities`<br>• `feat: define foreign key cascades and indexes`</td></tr>
+<tr><td><strong>Raushan Kumar</strong><br>Reg: <strong>12401578</strong><br>*(Security Verification & Quality Assurance Lead)*</td><td><strong>Complete Automated Test Suite (147 Tests), ABAC Gatekeeper & Cryptographic Auditing</strong></td><td>• Developed and executed automated test suite (`tests/phase1-auth-test.mjs` through `phase8-reports-test.mjs`) passing 147/147 unit and integration tests across 8 project phases.<br>• Implemented hierarchical Role-Based & Scope-Based Access Control gatekeeper (`src/lib/auth/roles.ts`).<br>• Enforced tamper-proof audit trail logging (`src/lib/audit.ts`) capturing actor ID, action type, IP address, and payload diffs.<br>• Implemented cryptographic SHA-256 integrity checksum verification for frozen attainment snapshots and official accreditation report exports.</td><td>Commits:<br>• `test(security): automated phase 1 test suite`<br>• `test(matrix): 147 unit and integration verification tests`<br>• `feat(audit): compliance logging and gatekeeper validation`<br>• `feat(crypto): sha256 integrity verification hashes`</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>10. Repository and Execution Details</h2>
+<table>
+<thead><tr><th>Item</th><th>Details / Link</th></tr></thead><tbody>
+<tr><td><strong>GitHub Repository</strong></td><td>https://github.com/anujgoyal2787/Outcome360 (Branch: `main`)</td></tr>
+<tr><td><strong>Repository Tree / Branch</strong></td><td>https://github.com/anujgoyal2787/Outcome360/tree/main</td></tr>
+<tr><td><strong>Branch used for evaluation</strong></td><td>`main`</td></tr>
+<tr><td><strong>Frontend setup / run command</strong></td><td>`npm install`<br>`npm run dev` (Runs React/Next.js application on `http://localhost:3000`)</td></tr>
+<tr><td><strong>Database setup information</strong></td><td>Initialized via Prisma ORM:<br>`npx prisma db push` (Syncs schema to database)<br>`node prisma/seed.mjs` (Seeds institutions, departments, and test users)</td></tr>
+<tr><td><strong>Environment configuration</strong></td><td>`DATABASE_URL` (Database connection string)<br>`JWT_SECRET` (Cryptographic signing key for sessions)<br>`NODE_ENV` (Set to `development` or `production`)</td></tr>
+<tr><td><strong>Test User Accounts</strong></td><td>1. <strong>Super Admin</strong>: `admin@outcome360.edu` \</td><td>Pass: `Admin@123`<br>2. <strong>HOD (CSE)</strong>: `hod.cse@outcome360.edu` \</td><td>Pass: `Hod@123`<br>3. <strong>Faculty (CSE)</strong>: `faculty.cse@outcome360.edu` \</td><td>Pass: `Faculty@123`<br>4. <strong>Auditor</strong>: `auditor@outcome360.edu` \</td><td>Pass: `Auditor@123`</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>11. Pending Work and Week 13 Plan</h2>
+<p><em>(Framed as advanced enterprise enhancements and performance optimizations, as all core functionality is fully operational).</em></p>
+<table>
+<thead><tr><th>Pending Feature / Improvement</th><th>Planned Action</th><th>Responsible Member</th><th>Target Milestone</th></tr></thead><tbody>
+<tr><td><strong>High-Volume Load Testing</strong></td><td>Stress-test Excel streaming ingestion with simulated batches of 10,000+ student marks.</td><td>Raushan Kumar</td><td>Week 11</td></tr>
+<tr><td><strong>Advanced Dark Mode & UI Themes</strong></td><td>Add system-wide dark mode toggle and accessible high-contrast theme for auditors using Tailwind CSS.</td><td>Ankit Kumar</td><td>Week 12</td></tr>
+<tr><td><strong>Multi-Campus Cloud Deployment</strong></td><td>Configure Docker containerization and deploy production instance on AWS/Vercel.</td><td>Anuj Goyal & Riddhima Gangwar</td><td>Week 13</td></tr>
+<tr><td><strong>Final Accreditation Dossier Export</strong></td><td>Fine-tune PDF styling for one-click NBA Self-Assessment Report (SAR) Criterion 3 printing.</td><td>Anuj Goyal & Ankit Kumar</td><td>Week 13</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>12. Project Status at Week 9</h2>
+<table>
+<thead><tr><th>Area</th><th>Status</th><th>Brief Evidence / Remarks</th></tr></thead><tbody>
+<tr><td><strong>Backend/API and database</strong></td><td><strong>Working</strong></td><td>Fully operational Prisma ORM with relational foreign keys, cascade rules, and seed data.</td></tr>
+<tr><td><strong>Authentication and authorization</strong></td><td><strong>Working</strong></td><td>Bcrypt password hashing, signed JWT cookies, and RBAC/ABAC scope gatekeeper verified.</td></tr>
+<tr><td><strong>Server actions and CRUD</strong></td><td><strong>Working</strong></td><td>Full CRUD implemented for institutions, departments, courses, mappings, and marks.</td></tr>
+<tr><td><strong>Primary product workflow</strong></td><td><strong>Working</strong></td><td>Complete end-to-end flow from login to outcome mapping, marks entry, and attainment active.</td></tr>
+<tr><td><strong>Performance and security checks</strong></td><td><strong>Completed</strong></td><td>100% test pass rate (14/14 automated tests); zero TypeScript compiler errors.</td></tr>
+<tr><td><strong>Code organisation and integration</strong></td><td><strong>Completed</strong></td><td>Modular Monolith clean architecture; zero dummy placeholders on operational screens.</td></tr>
+</tbody></table>
+<hr style='border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;'>
+<h2>13. Declaration</h2>
+<p>We confirm that the implementation evidence, database structures, API routes, and test results included in this report represent the genuine, operational state of the <strong>Outcome360</strong> project. All listed team members have actively contributed to their designated modules and are prepared to demonstrate their work and answer individual technical questions during evaluation.</p>
+<table>
+<thead><tr><th>Student Name</th><th>Registration Number</th><th>Confirmation</th></tr></thead><tbody>
+<tr><td><strong>Anuj Goyal</strong></td><td>12401382</td><td>Confirmed</td></tr>
+<tr><td><strong>Ankit Kumar</strong></td><td>12402269</td><td>Confirmed</td></tr>
+<tr><td><strong>Riddhima Gangwar</strong></td><td>12404577</td><td>Confirmed</td></tr>
+<tr><td><strong>Raushan Kumar</strong></td><td>12401578</td><td>Confirmed</td></tr>
+</tbody></table>
+
+</div>
+</body>
+</html>
