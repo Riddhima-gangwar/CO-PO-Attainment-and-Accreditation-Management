@@ -79,22 +79,9 @@ const MODULES = [
 export default function LandingPage() {
   const [launchingRole, setLaunchingRole] = useState<string | null>(null);
 
-  const handleQuickLaunch = async (roleObj: (typeof ROLES)[number]) => {
+  const handleQuickLaunch = (roleObj: (typeof ROLES)[number]) => {
     setLaunchingRole(roleObj.role);
-    try {
-      const res = await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: roleObj.role }),
-      });
-      if (res.ok) {
-        window.location.href = roleObj.target;
-      } else {
-        window.location.href = '/login';
-      }
-    } catch {
-      window.location.href = '/login';
-    }
+    window.location.href = `/login?role=${roleObj.role.toLowerCase()}`;
   };
 
   return (
