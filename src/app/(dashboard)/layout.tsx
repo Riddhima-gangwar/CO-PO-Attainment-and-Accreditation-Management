@@ -735,7 +735,7 @@ export default function DashboardLayout({
             <span className="font-semibold text-slate-600">School of Computer Science &amp; Engineering</span>
           </div>
           <div className="text-[11px] font-medium text-slate-400">
-            Outcome360 OBE &amp; NBA Tier-I Washington Accord Accreditation Platform • Spring 2026-27
+            Outcome360 OBE &amp; NBA Accreditation Management • Spring 2026-27
           </div>
         </div>
       </footer>

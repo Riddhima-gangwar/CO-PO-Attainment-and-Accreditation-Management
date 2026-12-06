@@ -106,6 +106,35 @@ export async function GET(req: NextRequest) {
       let ciePercent: number | null = null;
       let seePercent: number | null = null;
 
+      // 1. Compute real pooled percentage from PRESENT StudentMarks
+      if (co.assessmentQuestions.length > 0) {
+        let totalScored = 0;
+        let totalMax = 0;
+        let cieScored = 0, cieMax = 0;
+        let seeScored = 0, seeMax = 0;
+
+        for (const q of co.assessmentQuestions) {
+          if (q.studentMarks.length === 0) continue;
+          const sumScored = q.studentMarks.reduce((s, m) => s + m.marksObtained, 0);
+          const sumMax = q.studentMarks.length * (q.maxMarks || 0);
+          totalScored += sumScored;
+          totalMax += sumMax;
+          const t = q.assessment.type.toUpperCase();
+          if (t === 'SEE' || t === 'ETE') {
+            seeScored += sumScored;
+            seeMax += sumMax;
+          } else {
+            cieScored += sumScored;
+            cieMax += sumMax;
+          }
+        }
+
+        if (cieMax > 0) ciePercent = Number(((cieScored / cieMax) * 100).toFixed(1));
+        if (seeMax > 0) seePercent = Number(((seeScored / seeMax) * 100).toFixed(1));
+        if (totalMax > 0) directPercent = Number(((totalScored / totalMax) * 100).toFixed(1));
+      }
+
+      // 2. Read indirectAttainment (if any) from latest AttainmentRun
       for (const off of co.course.offerings) {
         const latestRun = off.attainmentRuns[0];
         if (!latestRun?.resultsPayload) continue;
@@ -120,20 +149,8 @@ export async function GET(req: NextRequest) {
             (item: any) => String(item.coCode || item.code || '').toUpperCase() === co.code.toUpperCase()
           );
           if (match) {
-            if (typeof match.directAttainment === 'number') {
-              directPercent = Number(((match.directAttainment / 3.0) * 100).toFixed(1));
-            }
             if (typeof match.indirectAttainment === 'number') {
               indirectPercent = Number(((match.indirectAttainment / 3.0) * 100).toFixed(1));
-            }
-            if (typeof match.finalAttainment === 'number') {
-              finalPercent = Number(((match.finalAttainment / 3.0) * 100).toFixed(1));
-            }
-            if (typeof match.cieLevel === 'number') {
-              ciePercent = Number(((match.cieLevel / 3.0) * 100).toFixed(1));
-            }
-            if (typeof match.seeLevel === 'number') {
-              seePercent = Number(((match.seeLevel / 3.0) * 100).toFixed(1));
             }
             break;
           }
@@ -142,41 +159,11 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      // 2. Fallback to StudentMark aggregation across CIE & SEE questions mapped to this CO
-      if (finalPercent === null && co.assessmentQuestions.length > 0) {
-        let cieScored = 0, cieMax = 0;
-        let seeScored = 0, seeMax = 0;
-
-        for (const q of co.assessmentQuestions) {
-          if (q.studentMarks.length === 0) continue;
-          const sumScored = q.studentMarks.reduce((s, m) => s + m.marksObtained, 0);
-          const sumMax = q.studentMarks.length * (q.maxMarks || 0);
-          if (q.assessment.type.toUpperCase() === 'SEE') {
-            seeScored += sumScored;
-            seeMax += sumMax;
-          } else {
-            cieScored += sumScored;
-            cieMax += sumMax;
-          }
-        }
-
-        if (cieMax > 0) ciePercent = Number(((cieScored / cieMax) * 100).toFixed(1));
-        if (seeMax > 0) seePercent = Number(((seeScored / seeMax) * 100).toFixed(1));
-
-        if (ciePercent !== null && seePercent !== null) {
-          directPercent = Number((0.4 * ciePercent + 0.6 * seePercent).toFixed(1));
-        } else if (ciePercent !== null) {
-          directPercent = ciePercent;
-        } else if (seePercent !== null) {
-          directPercent = seePercent;
-        }
-
-        if (directPercent !== null) {
-          finalPercent =
-            indirectPercent !== null
-              ? Number((0.8 * directPercent + 0.2 * indirectPercent).toFixed(1))
-              : directPercent;
-        }
+      if (directPercent !== null) {
+        finalPercent =
+          indirectPercent !== null
+            ? Number((0.8 * directPercent + 0.2 * indirectPercent).toFixed(1))
+            : directPercent;
       }
 
       const attainmentLevel: 'L3' | 'L2' | 'L1' | 'L0' | 'PENDING' =

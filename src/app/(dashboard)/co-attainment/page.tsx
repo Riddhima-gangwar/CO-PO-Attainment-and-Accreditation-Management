@@ -715,7 +715,9 @@ function CoAttainmentContent() {
                       {co.directAttainment.toFixed(2)}
                     </td>
                     <td className="px-3 py-3.5 text-center font-mono font-semibold text-slate-700 border-r border-slate-100">
-                      {co.indirectAttainment.toFixed(2)}
+                      {co.indirectAttainment !== null && co.indirectAttainment !== undefined
+                        ? co.indirectAttainment.toFixed(2)
+                        : 'Survey pending'}
                     </td>
                     <td className="px-4 py-3.5 text-center font-mono font-black text-sm text-[#233876] bg-[#F1F5F9]/50 border-r border-slate-100">
                       {co.finalAttainment.toFixed(2)}

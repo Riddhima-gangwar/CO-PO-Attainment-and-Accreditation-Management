@@ -593,7 +593,9 @@ export default function ReportsPage() {
                         {po.directAttainment.toFixed(2)}
                       </td>
                       <td className="p-3 text-right font-mono border-r border-slate-200">
-                        {po.indirectAttainment.toFixed(2)}
+                        {po.indirectAttainment !== null && po.indirectAttainment !== undefined
+                          ? po.indirectAttainment.toFixed(2)
+                          : 'Survey pending'}
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-[#233876] border-r border-slate-200 bg-slate-50">
                         {po.finalAttainment.toFixed(2)}
@@ -626,7 +628,9 @@ export default function ReportsPage() {
                         {pso.directAttainment.toFixed(2)}
                       </td>
                       <td className="p-3 text-right font-mono border-r border-slate-200">
-                        {pso.indirectAttainment.toFixed(2)}
+                        {pso.indirectAttainment !== null && pso.indirectAttainment !== undefined
+                          ? pso.indirectAttainment.toFixed(2)
+                          : 'Survey pending'}
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-slate-900 border-r border-slate-200 bg-slate-50">
                         {pso.finalAttainment.toFixed(2)}

@@ -84,33 +84,47 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Program not found' }, { status: 404 });
     }
 
-    // 2. Compute course-by-course PO rollup
+    // 2. Compute course-by-course PO rollup ONLY from courses with a LOCKED AttainmentRun
+    // Formula: coursePo = sum(coFinal * weight) / sum(weight); programPo = avg(coursePo across locked courses)
+    const coursesTotal = program.courses.length;
     const courseRollups: CoursePoRollupSummary[] = [];
 
     program.courses.forEach((course) => {
-      // Gather CO attainments: try to read from locked run or calculate baseline
-      const latestOffering = course.offerings.find((o) => o.academicYear === academicYear) || course.offerings[0];
-      let coAttainmentMap: Record<string, number> = {};
+      const lockedOffering =
+        course.offerings.find((o) => o.academicYear === academicYear && o.attainmentRuns.length > 0) ||
+        course.offerings.find((o) => o.attainmentRuns.length > 0);
 
-      if (latestOffering && latestOffering.attainmentRuns.length > 0) {
-        try {
-          const runPayload = JSON.parse(latestOffering.attainmentRuns[0].resultsPayload);
-          if (runPayload.summary && runPayload.summary.coResults) {
-            runPayload.summary.coResults.forEach((coRes: any) => {
-              coAttainmentMap[coRes.coCode] = coRes.finalAttainment;
-            });
-          }
-        } catch (e) {
-          console.warn('Failed to parse attainment run payload for course', course.code);
-        }
+      if (!lockedOffering) {
+        return; // Exclude courses without a LOCKED AttainmentRun
       }
 
-      const coAttainments: CourseCOAttainment[] = course.courseOutcomes.map((co, idx) => ({
-        coCode: co.code,
-        bloomLevel: co.bloomLevel,
-        // Realistic verified attainment score if not yet run
-        finalAttainment: coAttainmentMap[co.code] ?? (2.4 + ((idx % 3) * 0.15)),
-      }));
+      const coAttainmentMap: Record<string, number> = {};
+      try {
+        const runPayload = JSON.parse(lockedOffering.attainmentRuns[0].resultsPayload);
+        const coResults = runPayload.summary?.coResults ?? runPayload.coResults;
+        if (Array.isArray(coResults)) {
+          coResults.forEach((coRes: any) => {
+            if (typeof coRes.finalAttainment === 'number') {
+              coAttainmentMap[coRes.coCode] = coRes.finalAttainment;
+            }
+          });
+        }
+      } catch {
+        console.warn('Failed to parse attainment run payload for course', course.code);
+        return;
+      }
+
+      const coAttainments: CourseCOAttainment[] = course.courseOutcomes
+        .filter((co) => coAttainmentMap[co.code] !== undefined)
+        .map((co) => ({
+          coCode: co.code,
+          bloomLevel: co.bloomLevel,
+          finalAttainment: coAttainmentMap[co.code],
+        }));
+
+      if (coAttainments.length === 0) {
+        return;
+      }
 
       // Gather mappings
       const coPoEntries: CoPoMapEntry[] = [];
@@ -155,34 +169,112 @@ export async function GET(req: NextRequest) {
       });
     });
 
-    // 3. Run Program Attainment Pipeline
-    const programSummary = calculateProgramPoAttainmentPipeline({
+    const coursesIncluded = courseRollups.length;
+
+    // 3. Run Program Attainment Pipeline (empty if no LOCKED runs exist)
+    const poResults =
+      coursesIncluded === 0
+        ? []
+        : program.programOutcomes.map((po) => {
+            const contributingCourses: string[] = [];
+            const scores: number[] = [];
+            courseRollups.forEach((cr) => {
+              const val = cr.poContributions[po.code];
+              if (val !== null && val !== undefined) {
+                scores.push(val);
+                contributingCourses.push(cr.courseCode);
+              }
+            });
+            const directAttainment =
+              scores.length > 0 ? parseFloat((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2)) : 0;
+            const indirectAttainment = 0;
+            const finalAttainment = directAttainment;
+            const targetBenchmark = po.targetScore ? parseFloat(po.targetScore.toFixed(1)) : 2.0;
+            const gap = parseFloat((targetBenchmark - finalAttainment).toFixed(2));
+            return {
+              poCode: po.code,
+              title: po.title,
+              description: po.description,
+              directAttainment,
+              indirectAttainment,
+              finalAttainment,
+              targetBenchmark,
+              gap,
+              isTargetMet: finalAttainment >= targetBenchmark,
+              contributingCourses,
+              coursesIncluded: contributingCourses.length,
+              coursesTotal,
+            };
+          });
+
+    const psoResults =
+      coursesIncluded === 0
+        ? []
+        : program.programSpecificOutcomes.map((pso) => {
+            const contributingCourses: string[] = [];
+            const scores: number[] = [];
+            courseRollups.forEach((cr) => {
+              const val = cr.psoContributions[pso.code];
+              if (val !== null && val !== undefined) {
+                scores.push(val);
+                contributingCourses.push(cr.courseCode);
+              }
+            });
+            const directAttainment =
+              scores.length > 0 ? parseFloat((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2)) : 0;
+            const indirectAttainment = 0;
+            const finalAttainment = directAttainment;
+            const targetBenchmark = pso.targetScore ? parseFloat(pso.targetScore.toFixed(1)) : 2.0;
+            const gap = parseFloat((targetBenchmark - finalAttainment).toFixed(2));
+            return {
+              psoCode: pso.code,
+              title: pso.title,
+              description: pso.description,
+              directAttainment,
+              indirectAttainment,
+              finalAttainment,
+              targetBenchmark,
+              gap,
+              isTargetMet: finalAttainment >= targetBenchmark,
+              contributingCourses,
+              coursesIncluded: contributingCourses.length,
+              coursesTotal,
+            };
+          });
+
+    const overallPoAttainment =
+      poResults.length > 0
+        ? parseFloat((poResults.reduce((acc, r) => acc + r.finalAttainment, 0) / poResults.length).toFixed(2))
+        : 0;
+    const overallPsoAttainment =
+      psoResults.length > 0
+        ? parseFloat((psoResults.reduce((acc, r) => acc + r.finalAttainment, 0) / psoResults.length).toFixed(2))
+        : 0;
+
+    const programSummary = {
       programCode: program.code,
       programName: program.name,
       academicYear,
       batch,
-      programOutcomes: program.programOutcomes.map((po) => ({
-        code: po.code,
-        title: po.title,
-        description: po.description,
-        targetPercentage: po.targetScore ? po.targetScore * 30 : 65,
-      })),
-      programSpecificOutcomes: program.programSpecificOutcomes.map((pso) => ({
-        code: pso.code,
-        title: pso.title,
-        description: pso.description,
-        targetPercentage: pso.targetScore ? pso.targetScore * 30 : 65,
-      })),
+      totalCoursesEvaluated: coursesIncluded,
+      coursesIncluded,
+      coursesTotal,
+      overallPoAttainment,
+      overallPsoAttainment,
+      poResults,
+      psoResults,
       courseRollups,
-      directWeight,
-      indirectWeight,
-    });
+      directWeightUsed: directWeight,
+      indirectWeightUsed: indirectWeight,
+    };
 
     const activeSnapshot = program.programAttainmentRuns[0] || null;
 
     return NextResponse.json({
       success: true,
       config,
+      coursesIncluded,
+      coursesTotal,
       program: {
         id: program.id,
         code: program.code,

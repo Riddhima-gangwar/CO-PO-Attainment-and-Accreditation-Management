@@ -89,7 +89,7 @@ export default function LoginPage() {
       ]
     },
     {
-      badge: 'NIRF Top Universities • NAAC A++ Accredited',
+      badge: 'OBE & NBA Accreditation Management',
       badgeIcon: Sparkles,
       badgeColor: 'text-[#86EFAC]',
       subtitle: 'Faculty & Student Governance',
@@ -97,8 +97,8 @@ export default function LoginPage() {
       titleSub: 'Digital Course Files & Ledgers',
       description: 'Zero-friction academic workflow from syllabus CO mapping, continuous internal evaluation (CIA) rubrics, end-term university examinations, to comprehensive NBA SAR Criterion 3 audit documentation.',
       metrics: [
-        { value: '1,500+', label: 'Active Faculty Members', color: 'text-white' },
-        { value: '35k+', label: 'Students Evaluated', color: 'text-[#86EFAC]' }
+        { value: 'CO–PO', label: 'Articulation Matrix', color: 'text-white' },
+        { value: 'SAR C3', label: 'Attainment Governance', color: 'text-[#86EFAC]' }
       ]
     }
   ];
@@ -263,10 +263,9 @@ export default function LoginPage() {
 
           {/* Institutional Benchmark Badges */}
           <div className="pt-2 flex items-center gap-2 text-[11px] text-blue-200/80">
-            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">NAAC A++</span>
-            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">NIRF Top 25</span>
-            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">Washington Accord</span>
-            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">NBA Tier-I</span>
+            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">OBE &amp; NBA Accreditation Management</span>
+            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">CO–PO Mapping</span>
+            <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-semibold">SAR Criterion 3</span>
           </div>
 
         </div>

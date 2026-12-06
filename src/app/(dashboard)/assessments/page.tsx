@@ -491,12 +491,12 @@ function AssessmentsContent() {
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={`px-3 py-1 rounded-full text-xs font-black border ${
-                  kpis.totalWeightage === 100
+                  kpis.totalBlueprintMarks > 0
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'
                 }`}
               >
-                Total Weightage: {kpis.totalWeightage}% / 100%
+                Total Marks: {kpis.totalBlueprintMarks}M (100% Share)
               </span>
               <span className="text-xs font-semibold text-slate-500">
                 {kpis.totalBlueprintMarks} Total Marks across {courseOutcomes.length} COs
@@ -594,7 +594,7 @@ function AssessmentsContent() {
                         {badge.label}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
-                        {assessment.maxMarks}M • {assessment.weightage}% Weight
+                        {assessment.maxMarks} / {kpis.totalBlueprintMarks}M ({kpis.totalBlueprintMarks > 0 ? Math.round((assessment.maxMarks / kpis.totalBlueprintMarks) * 100) : 0}% Share)
                       </span>
                       {assessment.conductedDate && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600">

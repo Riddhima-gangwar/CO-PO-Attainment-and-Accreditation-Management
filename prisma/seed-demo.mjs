@@ -67,11 +67,11 @@ async function main() {
   });
 
   const coDefs = [
-    { code: 'CO1', bloomLevel: 'UNDERSTAND', description: 'Explain relational data models, ER diagrams, and database architecture.' },
-    { code: 'CO2', bloomLevel: 'APPLY', description: 'Construct complex SQL queries, views, and integrity constraints.' },
-    { code: 'CO3', bloomLevel: 'ANALYZE', description: 'Analyze functional dependencies and normalize schemas up to BCNF.' },
-    { code: 'CO4', bloomLevel: 'APPLY', description: 'Apply transaction management, concurrency control, and recovery protocols.' },
-    { code: 'CO5', bloomLevel: 'EVALUATE', description: 'Evaluate indexing, query optimization, and NoSQL storage strategies.' },
+    { code: 'CO1', bloomLevel: 'UNDERSTAND', description: 'Explain time and space complexity and asymptotic notation of algorithms.' },
+    { code: 'CO2', bloomLevel: 'APPLY', description: 'Implement arrays, linked lists, stacks and queues to solve problems.' },
+    { code: 'CO3', bloomLevel: 'ANALYZE', description: 'Analyze the performance of sorting and searching algorithms.' },
+    { code: 'CO4', bloomLevel: 'APPLY', description: 'Apply trees, heaps and hashing to design efficient data structures.' },
+    { code: 'CO5', bloomLevel: 'EVALUATE', description: 'Evaluate graph algorithms (shortest path, spanning tree) for given constraints.' },
   ];
 
   const coMap = new Map();

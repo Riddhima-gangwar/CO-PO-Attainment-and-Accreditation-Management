@@ -71,25 +71,34 @@ export async function GET(req: NextRequest) {
     // Build Course PO Rollup
     const courseRollups: CoursePoRollupSummary[] = [];
     program.courses.forEach((course) => {
-      const latestOffering = course.offerings.find((o) => o.academicYear === academicYear) || course.offerings[0];
-      let coAttainmentMap: Record<string, number> = {};
+      const lockedOffering =
+        course.offerings.find((o) => o.academicYear === academicYear && o.attainmentRuns.length > 0) ||
+        course.offerings.find((o) => o.attainmentRuns.length > 0);
+      if (!lockedOffering) return;
 
-      if (latestOffering && latestOffering.attainmentRuns.length > 0) {
-        try {
-          const runPayload = JSON.parse(latestOffering.attainmentRuns[0].resultsPayload);
-          if (runPayload.summary && runPayload.summary.coResults) {
-            runPayload.summary.coResults.forEach((coRes: any) => {
+      let coAttainmentMap: Record<string, number> = {};
+      try {
+        const runPayload = JSON.parse(lockedOffering.attainmentRuns[0].resultsPayload);
+        const coResults = runPayload.summary?.coResults ?? runPayload.coResults;
+        if (Array.isArray(coResults)) {
+          coResults.forEach((coRes: any) => {
+            if (typeof coRes.finalAttainment === 'number') {
               coAttainmentMap[coRes.coCode] = coRes.finalAttainment;
-            });
-          }
-        } catch (e) {}
+            }
+          });
+        }
+      } catch (e) {
+        return;
       }
 
-      const coAttainments: CourseCOAttainment[] = course.courseOutcomes.map((co, idx) => ({
-        coCode: co.code,
-        bloomLevel: co.bloomLevel,
-        finalAttainment: coAttainmentMap[co.code] ?? (2.4 + ((idx % 3) * 0.15)),
-      }));
+      const coAttainments: CourseCOAttainment[] = course.courseOutcomes
+        .filter((co) => coAttainmentMap[co.code] !== undefined)
+        .map((co) => ({
+          coCode: co.code,
+          bloomLevel: co.bloomLevel,
+          finalAttainment: coAttainmentMap[co.code],
+        }));
+      if (coAttainments.length === 0) return;
 
       const coPoEntries: CoPoMapEntry[] = [];
       const coPsoEntries: CoPoMapEntry[] = [];

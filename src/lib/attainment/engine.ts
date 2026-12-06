@@ -50,7 +50,7 @@ export interface FinalCOAttainmentResult {
   cieLevel: number; // From IA1, IA2, assignments
   seeLevel: number; // From Semester End Exam
   directAttainment: number; // w_cie * cie + w_see * see
-  indirectAttainment: number; // From student exit surveys
+  indirectAttainment: number | null; // From student exit surveys (null if pending)
   finalAttainment: number; // w_dir * direct + w_indir * indirect
   gap: number; // Target - Final
   isTargetMet: boolean;
@@ -234,19 +234,21 @@ export function calculateCourseAttainmentPipeline({
         ? parseFloat((cieLevel * cieWeight + seeLevel * seeWeight).toFixed(2))
         : 0;
 
-    // 4. Indirect Attainment (Exit survey rating normalized to 0-3 scale, default 2.4 if absent)
-    const indirectAttainment =
+    // 4. Indirect Attainment (null if no survey data exists)
+    const indirectAttainment: number | null =
       !hasCie && !hasSee
-        ? 0
+        ? null
         : indirectSurveyLevels && indirectSurveyLevels[co.code] !== undefined
           ? indirectSurveyLevels[co.code]
-          : 2.4; // 80% satisfaction on 3-point Likert scale
+          : null;
 
-    // 5. Final Overall Attainment = (Direct * directWeight) + (Indirect * indirectWeight)
+    // 5. Final Overall Attainment = (Direct * directWeight) + (Indirect * indirectWeight) when survey exists, else Direct only
     const finalAttainment =
-      hasCie || hasSee
-        ? parseFloat((directAttainment * directWeight + indirectAttainment * indirectWeight).toFixed(2))
-        : 0;
+      !hasCie && !hasSee
+        ? 0
+        : indirectAttainment !== null
+          ? parseFloat((directAttainment * directWeight + indirectAttainment * indirectWeight).toFixed(2))
+          : directAttainment;
 
     // Target benchmark level on 0-3 scale (e.g. 60% benchmark maps to 2.0 level target)
     const targetAttainmentLevel = parseFloat(((co.targetPercentage / 100) * 3.0).toFixed(1));

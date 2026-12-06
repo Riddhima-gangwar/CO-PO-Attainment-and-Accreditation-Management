@@ -371,7 +371,9 @@ export default function PoAttainmentPage() {
         `"${outcome.poTitle}"`,
         outcome.contributingCoursesCount,
         outcome.directAttainment.toFixed(2),
-        outcome.indirectAttainment.toFixed(2),
+        outcome.indirectAttainment !== null && outcome.indirectAttainment !== undefined
+          ? outcome.indirectAttainment.toFixed(2)
+          : 'Survey pending',
         outcome.finalAttainment.toFixed(2),
         outcome.targetBenchmark.toFixed(1),
         outcome.gap <= 0 ? `+${Math.abs(outcome.gap).toFixed(2)}` : `-${outcome.gap.toFixed(2)}`,
@@ -841,7 +843,9 @@ export default function PoAttainmentPage() {
                           {po.directAttainment.toFixed(2)}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-700">
-                          {po.indirectAttainment.toFixed(2)}
+                          {po.indirectAttainment !== null && po.indirectAttainment !== undefined
+                            ? po.indirectAttainment.toFixed(2)
+                            : 'Survey pending'}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 bg-slate-50/50">
                           <span
@@ -908,7 +912,9 @@ export default function PoAttainmentPage() {
                           {pso.directAttainment.toFixed(2)}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-700">
-                          {pso.indirectAttainment.toFixed(2)}
+                          {pso.indirectAttainment !== null && pso.indirectAttainment !== undefined
+                            ? pso.indirectAttainment.toFixed(2)
+                            : 'Survey pending'}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 bg-slate-50/50">
                           <span
