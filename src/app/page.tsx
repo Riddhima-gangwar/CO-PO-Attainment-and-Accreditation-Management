@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Outcome360Logo } from '@/components/Outcome360Logo';
 import {
   ShieldCheck,
   BookOpen,
@@ -99,9 +100,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#EA580C] text-white flex items-center justify-center font-black text-lg shadow-xs">
-              O
-            </div>
+            <Outcome360Logo size={38} className="shadow-xs" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-black tracking-tight text-slate-900">

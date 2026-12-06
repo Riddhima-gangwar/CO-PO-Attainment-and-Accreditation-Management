@@ -9,6 +9,7 @@ import {
   calculateQuestionAttainment,
   calculateAssessmentCOAttainment,
   calculateCourseAttainmentPipeline,
+  classifyAssessmentGroup,
   QuestionScoreInput,
   QuestionAttainmentResult,
 } from '@/lib/attainment/engine';
@@ -165,10 +166,12 @@ export async function GET(req: NextRequest) {
 
     // Separate CIE and SEE assessments
     const cieAssessments = assessmentResultsList
-      .filter((a) => a.type === 'CIE')
+      .filter((a) => classifyAssessmentGroup(a.type, a.assessmentCode) === 'CIE')
       .map((a) => a.coScores);
 
-    const seeAssessmentObj = assessmentResultsList.find((a) => a.type === 'SEE');
+    const seeAssessmentObj = assessmentResultsList.find(
+      (a) => classifyAssessmentGroup(a.type, a.assessmentCode) === 'SEE'
+    );
     const seeAssessment = seeAssessmentObj ? seeAssessmentObj.coScores : undefined;
 
     // 4. Run Overall Attainment Pipeline

@@ -1,8 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { jwtVerify } from 'jose';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'outcome360_enterprise_secure_jwt_token_key_change_in_production_2026';
-const secretKey = new TextEncoder().encode(JWT_SECRET);
+import { verifySessionToken } from '@/lib/auth/jwt';
 
 interface SessionData {
   userId: string;
@@ -38,12 +35,7 @@ export async function middleware(request: NextRequest) {
 
   let session: SessionData | null = null;
   if (token) {
-    try {
-      const { payload } = await jwtVerify(token, secretKey);
-      session = payload as unknown as SessionData;
-    } catch {
-      session = null;
-    }
+    session = await verifySessionToken(token);
   }
 
   // 1. Public Routes: Home page (/) and Login page (/login)

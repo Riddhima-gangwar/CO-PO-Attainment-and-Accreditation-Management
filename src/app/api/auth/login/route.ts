@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
       role: user.role,
       institutionId: user.institutionId,
       departmentId: user.departmentId,
+      tokenVersion: user.tokenVersion,
     };
 
     const token = await createSessionToken(sessionPayload);

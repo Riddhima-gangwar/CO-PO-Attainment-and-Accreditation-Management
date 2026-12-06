@@ -76,6 +76,29 @@ export interface CourseAttainmentSummary {
 /**
  * Calculates attainment for an individual question based on student scores
  */
+export function classifyAssessmentGroup(
+  type?: string | null,
+  code?: string | null
+): 'CIE' | 'SEE' | 'OTHER' {
+  const normType = (type || '').trim().toUpperCase();
+  const normCode = (code || '').trim().toUpperCase();
+
+  if (normType === 'SEE' || normType === 'ETE' || normCode === 'SEE' || normCode === 'ETE') {
+    return 'SEE';
+  }
+  if (
+    normType === 'CIE' ||
+    normType === 'CA' ||
+    normType === 'MTE' ||
+    normCode === 'CIE' ||
+    normCode === 'MTE' ||
+    /^CA-?[123]$/.test(normCode)
+  ) {
+    return 'CIE';
+  }
+  return 'OTHER';
+}
+
 export function calculateQuestionAttainment(
   questionNumber: string,
   maxMarks: number,
@@ -195,23 +218,35 @@ export function calculateCourseAttainmentPipeline({
     });
     const cieLevel = cieCount > 0 ? parseFloat((cieSum / cieCount).toFixed(2)) : 0;
 
-    // 2. Compute SEE level for this CO (if SEE exam exists, otherwise estimate from CIE baseline)
-    const seeLevel = seeAssessmentResult && seeAssessmentResult[co.code]
-      ? seeAssessmentResult[co.code].averageLevel
-      : Math.min(3.0, Math.max(0.0, parseFloat((cieLevel * 0.95 + 0.1).toFixed(2)))); // Deterministic realistic proxy if SEE pending
+    const hasCie = cieCount > 0;
+    const hasSee = Boolean(seeAssessmentResult && seeAssessmentResult[co.code]);
+
+    // 2. Compute SEE level for this CO (if SEE exam exists, otherwise estimate from CIE baseline when CIE exists)
+    const seeLevel = hasSee
+      ? seeAssessmentResult![co.code].averageLevel
+      : hasCie
+        ? Math.min(3.0, Math.max(0.0, parseFloat((cieLevel * 0.95 + 0.1).toFixed(2))))
+        : 0;
 
     // 3. Direct Attainment = (CIE * cieWeight) + (SEE * seeWeight)
-    const directAttainment = parseFloat((cieLevel * cieWeight + seeLevel * seeWeight).toFixed(2));
+    const directAttainment =
+      hasCie || hasSee
+        ? parseFloat((cieLevel * cieWeight + seeLevel * seeWeight).toFixed(2))
+        : 0;
 
     // 4. Indirect Attainment (Exit survey rating normalized to 0-3 scale, default 2.4 if absent)
-    const indirectAttainment = indirectSurveyLevels && indirectSurveyLevels[co.code] !== undefined
-      ? indirectSurveyLevels[co.code]
-      : 2.4; // 80% satisfaction on 3-point Likert scale
+    const indirectAttainment =
+      !hasCie && !hasSee
+        ? 0
+        : indirectSurveyLevels && indirectSurveyLevels[co.code] !== undefined
+          ? indirectSurveyLevels[co.code]
+          : 2.4; // 80% satisfaction on 3-point Likert scale
 
     // 5. Final Overall Attainment = (Direct * directWeight) + (Indirect * indirectWeight)
-    const finalAttainment = parseFloat(
-      (directAttainment * directWeight + indirectAttainment * indirectWeight).toFixed(2)
-    );
+    const finalAttainment =
+      hasCie || hasSee
+        ? parseFloat((directAttainment * directWeight + indirectAttainment * indirectWeight).toFixed(2))
+        : 0;
 
     // Target benchmark level on 0-3 scale (e.g. 60% benchmark maps to 2.0 level target)
     const targetAttainmentLevel = parseFloat(((co.targetPercentage / 100) * 3.0).toFixed(1));
