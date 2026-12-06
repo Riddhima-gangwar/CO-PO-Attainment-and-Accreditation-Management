@@ -86,6 +86,10 @@ export default function OmrScannerPage() {
 
   // Detected / editable answers: questionId -> 'A' | 'B' | 'C' | 'D' | null
   const [detectedAnswers, setDetectedAnswers] = useState<Record<string, BubbleOption | null>>({});
+  // Global Master Answer Key OMR per assessment: questionIndex (0..59) -> 'A' | 'B' | 'C' | 'D' | null
+  const [masterAnswerKey, setMasterAnswerKey] = useState<Record<number, BubbleOption | null> | null>(
+    null
+  );
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -97,6 +101,7 @@ export default function OmrScannerPage() {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const masterKeyInputRef = useRef<HTMLInputElement>(null);
 
   const showToast = (type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -141,6 +146,19 @@ export default function OmrScannerPage() {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!selectedAssessmentId) {
+      setMasterAnswerKey(null);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(`omr_master_key_${selectedAssessmentId}`);
+      setMasterAnswerKey(saved ? JSON.parse(saved) : null);
+    } catch {
+      setMasterAnswerKey(null);
+    }
+  }, [selectedAssessmentId]);
 
   const activeOffering = offerings.find((o) => o.id === selectedOfferingId) || null;
   const activeAssessment = assessments.find((a) => a.id === selectedAssessmentId) || null;
@@ -271,10 +289,9 @@ export default function OmrScannerPage() {
     );
   };
 
-  // 2. Pixel-Based Bubble Detection on Uploaded OMR Image
-  const handleUploadOmr = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || questions.length === 0) return;
+  // 2. Pixel-Based Bubble Detection on Uploaded OMR Image (shared for Master Key & Student OMR)
+  const scanOmrImage = (file: File, mode: 'master' | 'student') => {
+    if (questions.length === 0) return;
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -312,6 +329,8 @@ export default function OmrScannerPage() {
         };
 
         const nextDetected: Record<string, BubbleOption | null> = {};
+        const nextMasterKey: Record<number, BubbleOption | null> = {};
+        let masterFilledCount = 0;
 
         for (let idx = 0; idx < TOTAL_OMR_QUESTIONS; idx++) {
           const q = questions[idx];
@@ -327,36 +346,89 @@ export default function OmrScannerPage() {
             }
           }
 
-          if (q) {
-            nextDetected[q.id] = bestOpt;
-          }
-          const answerKey = ((q?.correctOption || OPTIONS[idx % 4]).toUpperCase() as BubbleOption);
+          if (mode === 'master') {
+            nextMasterKey[idx] = bestOpt;
+            if (bestOpt) masterFilledCount += 1;
 
-          if (bestOpt) {
-            const { x, y } = getBubbleCenter(idx, bestOpt);
-            ctx.beginPath();
-            ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
-            ctx.strokeStyle = bestOpt === answerKey ? '#10B981' : '#EF4444';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
+            if (bestOpt) {
+              const { x, y } = getBubbleCenter(idx, bestOpt);
+              ctx.beginPath();
+              ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
+              ctx.strokeStyle = '#2563EB';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+            }
           } else {
-            const { x, y } = getBubbleCenter(idx, 'A');
-            ctx.beginPath();
-            ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
-            ctx.strokeStyle = '#F59E0B';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+            if (q) {
+              nextDetected[q.id] = bestOpt;
+            }
+            const answerKey = (
+              masterAnswerKey?.[idx] ||
+              q?.correctOption ||
+              OPTIONS[idx % 4]
+            ).toUpperCase() as BubbleOption;
+
+            if (bestOpt) {
+              const { x, y } = getBubbleCenter(idx, bestOpt);
+              ctx.beginPath();
+              ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
+              ctx.strokeStyle = bestOpt === answerKey ? '#10B981' : '#EF4444';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+            } else {
+              const { x, y } = getBubbleCenter(idx, 'A');
+              ctx.beginPath();
+              ctx.arc(x, y, BUBBLE_RADIUS + 3, 0, Math.PI * 2);
+              ctx.strokeStyle = '#F59E0B';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
           }
         }
 
-        setDetectedAnswers(nextDetected);
-        setPreviewDataUrl(canvas.toDataURL('image/png'));
-        setSyncResult(null);
-        showToast('success', 'OMR bubbles scanned & verified. Review and sync marks.');
+        if (mode === 'master') {
+          setMasterAnswerKey(nextMasterKey);
+          if (selectedAssessmentId) {
+            try {
+              localStorage.setItem(
+                `omr_master_key_${selectedAssessmentId}`,
+                JSON.stringify(nextMasterKey)
+              );
+            } catch {
+              // ignore storage quota errors
+            }
+          }
+          setPreviewDataUrl(canvas.toDataURL('image/png'));
+          showToast(
+            'success',
+            `Master Answer Key saved (${masterFilledCount}/${TOTAL_OMR_QUESTIONS} answers detected). Now scan any student's OMR.`
+          );
+        } else {
+          setDetectedAnswers(nextDetected);
+          setPreviewDataUrl(canvas.toDataURL('image/png'));
+          setSyncResult(null);
+          showToast(
+            'success',
+            masterAnswerKey
+              ? 'Student OMR scanned against Global Master Answer Key!'
+              : 'OMR bubbles scanned & verified. Review and sync marks.'
+          );
+        }
       };
       img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleUploadMasterKey = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) scanOmrImage(file, 'master');
+    if (masterKeyInputRef.current) masterKeyInputRef.current.value = '';
+  };
+
+  const handleUploadOmr = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) scanOmrImage(file, 'student');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -366,9 +438,9 @@ export default function OmrScannerPage() {
     let max = 0;
     const coMap = new Map<string, { coCode: string; earned: number; max: number }>();
 
-    for (const q of dbQuestions) {
+    dbQuestions.forEach((q, idx) => {
       const sel = detectedAnswers[q.id] ?? null;
-      const key = (q.correctOption || 'A').toUpperCase();
+      const key = (masterAnswerKey?.[idx] || q.correctOption || 'A').toUpperCase();
       const qEarned = sel !== null && sel === key ? q.maxMarks : 0;
       earned += qEarned;
       max += q.maxMarks;
@@ -379,10 +451,10 @@ export default function OmrScannerPage() {
         earned: prev.earned + qEarned,
         max: prev.max + q.maxMarks,
       });
-    }
+    });
 
     return { earned, max, coList: Array.from(coMap.values()) };
-  }, [dbQuestions, detectedAnswers]);
+  }, [dbQuestions, detectedAnswers, masterAnswerKey]);
 
   const handleConfirmAndSync = async () => {
     if (!selectedOfferingId || !selectedAssessmentId || !selectedStudentId) return;
@@ -579,6 +651,43 @@ export default function OmrScannerPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <input
+              ref={masterKeyInputRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              onChange={handleUploadMasterKey}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => masterKeyInputRef.current?.click()}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border ${
+                masterAnswerKey
+                  ? 'bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100'
+                  : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {masterAnswerKey ? 'Master Key Active (Replace)' : 'Upload Master Answer Key OMR'}
+              </span>
+            </button>
+            {masterAnswerKey && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMasterAnswerKey(null);
+                  if (selectedAssessmentId) {
+                    localStorage.removeItem(`omr_master_key_${selectedAssessmentId}`);
+                  }
+                  showToast('success', 'Master Answer Key cleared. Reverted to DB answer key.');
+                }}
+                className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+              >
+                Clear Key
+              </button>
+            )}
+
+            <input
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg"
@@ -591,7 +700,7 @@ export default function OmrScannerPage() {
               className="px-4 py-2 rounded-xl bg-[#EA580C] hover:bg-[#D94F1E] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Upload &amp; Scan OMR Sheet</span>
+              <span>Upload &amp; Scan Student OMR</span>
             </button>
 
             <button
@@ -685,9 +794,9 @@ export default function OmrScannerPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {questions.map((q) => {
+                {questions.map((q, idx) => {
                   const sel = detectedAnswers[q.id] ?? null;
-                  const key = (q.correctOption || 'A').toUpperCase();
+                  const key = (masterAnswerKey?.[idx] || q.correctOption || 'A').toUpperCase();
                   const isCorrect = sel !== null && sel === key;
                   return (
                     <tr key={q.id} className="hover:bg-slate-50/60">
