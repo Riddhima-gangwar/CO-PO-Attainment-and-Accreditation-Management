@@ -460,9 +460,10 @@ export default function OmrScannerPage() {
     if (!selectedOfferingId || !selectedAssessmentId || !selectedStudentId) return;
     setIsSyncing(true);
     try {
-      const answers = dbQuestions.map((q) => ({
+      const answers = dbQuestions.map((q, idx) => ({
         questionId: q.id,
         selectedOption: detectedAnswers[q.id] ?? null,
+        correctOption: masterAnswerKey?.[idx] ?? null,
       }));
 
       const res = await fetch('/api/omr/evaluate', {
@@ -484,9 +485,13 @@ export default function OmrScannerPage() {
         coBreakdown: data.coBreakdown || [],
       });
       await loadData(selectedOfferingId, selectedAssessmentId);
+      const coLabel =
+        Array.isArray(data.coBreakdown) && data.coBreakdown.length > 0
+          ? data.coBreakdown.map((c: { coCode: string }) => c.coCode).join(', ')
+          : 'CO';
       showToast(
         'success',
-        `Synced ${data.totalScored}/${data.totalMax} marks & recalculated CO1–CO5 attainment!`
+        `Synced ${data.totalScored}/${data.totalMax} marks & recalculated ${coLabel} attainment!`
       );
     } catch (err: any) {
       showToast('error', err?.message || 'Error syncing OMR evaluation');

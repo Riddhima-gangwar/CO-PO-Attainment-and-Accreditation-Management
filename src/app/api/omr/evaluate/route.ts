@@ -106,9 +106,10 @@ export async function POST(req: NextRequest) {
 
     const questionMap = new Map(assessment.questions.map((q) => [q.id, q]));
     const answerMap = new Map<string, 'A' | 'B' | 'C' | 'D' | null>();
+    const overrideKeyMap = new Map<string, string>();
     for (const item of rawAnswers) {
       if (!item || typeof item !== 'object') continue;
-      const a = item as OmrAnswerInput;
+      const a = item as OmrAnswerInput & { correctOption?: string | null };
       if (typeof a.questionId === 'string' && questionMap.has(a.questionId)) {
         const opt =
           a.selectedOption === 'A' ||
@@ -118,6 +119,14 @@ export async function POST(req: NextRequest) {
             ? a.selectedOption
             : null;
         answerMap.set(a.questionId, opt);
+        if (
+          a.correctOption === 'A' ||
+          a.correctOption === 'B' ||
+          a.correctOption === 'C' ||
+          a.correctOption === 'D'
+        ) {
+          overrideKeyMap.set(a.questionId, a.correctOption);
+        }
       }
     }
 
@@ -127,7 +136,7 @@ export async function POST(req: NextRequest) {
 
     const evaluatedRows = assessment.questions.map((q) => {
       const selectedOption = answerMap.get(q.id) ?? null;
-      const answerKey = (q.correctOption || 'A').toUpperCase();
+      const answerKey = (overrideKeyMap.get(q.id) || q.correctOption || 'A').toUpperCase();
       const isCorrect = selectedOption !== null && selectedOption === answerKey;
       const marksAwarded = isCorrect ? q.maxMarks : 0;
 
