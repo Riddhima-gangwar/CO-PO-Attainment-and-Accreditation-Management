@@ -150,7 +150,6 @@ export default function FacultyDashboardPage() {
 
   // Real per-student totals & grade distribution
   const { studentRows, gradeDistribution } = useMemo(() => {
-    const totalMax = liveAssessments.reduce((sum, a) => sum + (a.maxMarks || 0), 0);
     const buckets = [
       { label: 'O / A+ (>=85%)', count: 0, color: 'bg-emerald-500' },
       { label: 'A (75–84%)', count: 0, color: 'bg-blue-500' },
@@ -161,8 +160,11 @@ export default function FacultyDashboardPage() {
 
     const rows = liveStudents.map((st) => {
       let scored = 0;
+      let studentMax = 0;
       let hasAny = false;
       liveAssessments.forEach((a) => {
+        const hasAssessmentMarks = a.questions.some((q) => st.marks[q.id] !== undefined);
+        if (!hasAssessmentMarks) return;
         a.questions.forEach((q) => {
           const m = st.marks[q.id];
           if (m && !m.isAbsent && typeof m.marksObtained === 'number') {
@@ -170,8 +172,9 @@ export default function FacultyDashboardPage() {
             hasAny = true;
           }
         });
+        studentMax += a.maxMarks || 0;
       });
-      const pct = totalMax > 0 && hasAny ? Number(((scored / totalMax) * 100).toFixed(1)) : null;
+      const pct = studentMax > 0 && hasAny ? Number(((scored / studentMax) * 100).toFixed(1)) : null;
       if (pct !== null) {
         if (pct >= 85) buckets[0].count += 1;
         else if (pct >= 75) buckets[1].count += 1;
@@ -184,7 +187,7 @@ export default function FacultyDashboardPage() {
         rollNumber: st.rollNumber,
         fullName: st.fullName,
         scored,
-        totalMax,
+        totalMax: studentMax,
         pct,
       };
     });
