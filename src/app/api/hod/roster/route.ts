@@ -198,6 +198,10 @@ export async function GET(req: NextRequest) {
         overallStatus = 'MET';
       }
 
+      const totalScored = off.studentMarks.reduce((s, m) => s + m.marksObtained, 0);
+      const totalMax = off.studentMarks.reduce((s, m) => s + (m.question?.maxMarks || 0), 0);
+      const sectionAvgPct = totalMax > 0 ? Math.round((totalScored / totalMax) * 1000) / 10 : null;
+
       return {
         offeringId: off.id,
         course: {
@@ -219,8 +223,41 @@ export async function GET(req: NextRequest) {
         enrolledCount,
         marksCompletionPercent,
         overallAttainmentPercent,
+        sectionAvgPct,
         overallStatus,
         coBreakdown,
+      };
+    });
+
+    // Build faculty performance & load metrics for HOD allotment context
+    const deptFaculty = await prisma.user.findMany({
+      where: {
+        departmentId: targetDepartmentId,
+        role: { in: ['FACULTY', 'HOD'] },
+        status: 'ACTIVE',
+      },
+      select: { id: true, fullName: true, email: true, role: true },
+      orderBy: { fullName: 'asc' },
+    });
+
+    const facultyList = deptFaculty.map((f) => {
+      const assigned = roster.filter((r) => r.faculty?.id === f.id);
+      const attValues = assigned
+        .map((r) => r.overallAttainmentPercent)
+        .filter((v): v is number => typeof v === 'number');
+      const avgAttainment =
+        attValues.length > 0
+          ? Math.round((attValues.reduce((a, b) => a + b, 0) / attValues.length) * 10) / 10
+          : null;
+      const totalStudents = assigned.reduce((s, r) => s + r.enrolledCount, 0);
+      return {
+        id: f.id,
+        fullName: f.fullName,
+        email: f.email,
+        role: f.role,
+        sectionsAssigned: assigned.length,
+        totalStudents,
+        avgAttainment,
       };
     });
 
@@ -228,6 +265,7 @@ export async function GET(req: NextRequest) {
       success: true,
       departmentId: targetDepartmentId,
       roster,
+      facultyList,
     });
   } catch (error) {
     console.error('HOD Roster API error:', error);
@@ -235,5 +273,42 @@ export async function GET(req: NextRequest) {
       { error: 'Failed to load faculty teaching roster' },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const isAdmin = ADMIN_ROLES.has(user.role);
+    if (!isAdmin && user.role !== 'HOD') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const body = await req.json();
+    const offeringId = typeof body?.offeringId === 'string' ? body.offeringId.trim() : '';
+    const facultyId = typeof body?.facultyId === 'string' ? body.facultyId.trim() : '';
+    if (!offeringId || !facultyId) {
+      return NextResponse.json({ error: 'offeringId and facultyId are required' }, { status: 400 });
+    }
+
+    const updated = await prisma.courseOffering.update({
+      where: { id: offeringId },
+      data: { facultyId },
+      include: {
+        faculty: { select: { id: true, fullName: true, email: true } },
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      offeringId: updated.id,
+      faculty: updated.faculty,
+    });
+  } catch (error) {
+    console.error('HOD Faculty Allotment PATCH error:', error);
+    return NextResponse.json({ error: 'Failed to allot faculty' }, { status: 500 });
   }
 }
