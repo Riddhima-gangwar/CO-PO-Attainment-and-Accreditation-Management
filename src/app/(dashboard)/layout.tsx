@@ -264,10 +264,7 @@ export default function DashboardLayout({
     if (role === 'SUPER_ADMIN' || role === 'INSTITUTION_ADMIN') {
       academicSection = {
         title: 'INSTITUTION GOVERNANCE',
-        items: [
-          { href: '/hod/dashboard', label: 'Department Hub', icon: Building2, section: 'Academics' },
-          { href: '/courses', label: 'Courses & Allotment', icon: BookOpen, section: 'Academics' },
-        ],
+        items: [],
       };
       adminSection = { title: '', items: [] };
     } else if (role === 'HOD') {
