@@ -38,6 +38,18 @@ export async function middleware(request: NextRequest) {
     session = await verifySessionToken(token);
   }
 
+  // Academic pages and APIs retain their own resource checks. The administrative
+  // workspace exposes institution-scoped oversight through its server pages.
+  if (pathname.startsWith('/api/')) {
+    if (session && ['SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(session.role)) {
+      const permitted = pathname.startsWith('/api/auth/') || [
+        '/api/admin/users', '/api/users', '/api/departments', '/api/institutions', '/api/audit-logs',
+      ].includes(pathname.replace(/\/$/, ''));
+      if (!permitted) return NextResponse.json({ error: 'Use the administration workspace for institutional oversight.' }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+
   // 1. Public Routes: Home page (/) and Login page (/login)
   if (pathname === '/' || pathname === '/login') {
     return NextResponse.next();
@@ -98,6 +110,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/:path*',
     '/login',
     '/dashboard/:path*',
     '/admin/:path*',

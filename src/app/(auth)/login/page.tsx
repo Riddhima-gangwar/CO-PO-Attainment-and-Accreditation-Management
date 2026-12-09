@@ -43,6 +43,8 @@ export default function LoginPage() {
   const [selectedPanel, setSelectedPanel] = useState<PanelType>('HOD Panel');
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
+  const [needsSetup, setNeedsSetup] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -132,7 +134,7 @@ export default function LoginPage() {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userId.trim(), password }),
+        body: JSON.stringify({ email: userId.trim(), password, ...(needsSetup ? { newPassword } : {}) }),
       });
 
       const data = await response.json();
@@ -143,6 +145,11 @@ export default function LoginPage() {
         return;
       }
 
+      if (data.requiresPasswordSetup) {
+        setNeedsSetup(true);
+        setIsLoading(false);
+        return;
+      }
       setSuccessMessage(`Welcome back, ${data.user.fullName}! Redirecting to University Portal...`);
       
       const roleTarget = 
@@ -430,6 +437,10 @@ export default function LoginPage() {
 
             {/* Real Form Fields matching ums.lpu.in */}
             <form onSubmit={handleLogin} className="space-y-4">
+              {needsSetup && <label className="block text-sm font-bold">Choose your new password
+                <input autoFocus className="mt-2 w-full rounded-xl border border-slate-300 p-3" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e=>setNewPassword(e.target.value)}/>
+                <span className="text-xs font-normal">Use at least 8 characters. Your temporary password expires after this sign-in.</span>
+              </label>}
               
               {/* Field 1: User ID */}
               <div>
@@ -511,7 +522,7 @@ export default function LoginPage() {
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <>
-                      <span>Login</span>
+                      <span>{needsSetup ? 'Activate account and sign in' : 'Login'}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

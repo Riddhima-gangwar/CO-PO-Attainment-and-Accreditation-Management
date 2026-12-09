@@ -55,3 +55,9 @@ Outcome360 models Lovely Professional University's evaluation structure (**CA-1*
 | **Assessments (`/assessments`)** | LPU `CA-1..CA-3, MTE, ETE` blueprints, CO marks strip, 100% weightage tracker | `npx tsc --noEmit` + live `GET`/`POST`/`DELETE` |
 | **Student Marks (`/student-marks`)** | Marks ledger, CSV import/export, live `AttainmentRun` CO recalculation | `npx tsc --noEmit` + bounds check (`400`) & `POST` (`200`) |
 | **Week-13 Production Lock** | Two-role RBAC (`HOD` audit vs `Faculty` execution), `/api/health`, `README.md` | `npx tsc --noEmit` + `npm run build` |
+
+### Create a staff account
+
+Open **Staff & roles → Create staff account**, enter the staff member’s name, university email, role, department and login password, then select **Create account**. The account is active immediately. The staff member signs in with the university email and password.
+
+Run `node tests/admin-invitations-test.cjs` to check the admin pages and staff account lifecycle with a disposable SQLite database.

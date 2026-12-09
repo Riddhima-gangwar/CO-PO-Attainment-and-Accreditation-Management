@@ -146,17 +146,20 @@ export default function DashboardLayout({
     checkAuth();
   }, [router]);
 
+  const adminView = pathname.startsWith('/admin/') || ['SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(currentUser?.role || '');
+
   // Handle Ctrl+K shortcut for search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        setShowSearchModal((prev) => !prev);
+        if (adminView) router.push('/admin/staff');
+        else setShowSearchModal((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [adminView, router]);
 
   // Close menus on route change
   useEffect(() => {
@@ -185,12 +188,12 @@ export default function DashboardLayout({
       case 'SUPER_ADMIN':
       case 'INSTITUTION_ADMIN':
         return {
-          title: 'Super Admin',
+          title: role === 'SUPER_ADMIN' ? 'Super Admin' : 'Institution Admin',
           badgeBg: 'bg-[#233876]/10',
           badgeText: 'text-[#233876]',
           border: 'border-[#233876]/20',
           dashboardHref: '/admin/dashboard',
-          dashboardLabel: 'Executive Admin Hub',
+          dashboardLabel: 'Admin dashboard',
         };
       case 'HOD':
         return {
@@ -262,11 +265,24 @@ export default function DashboardLayout({
     let adminSection: NavSection;
 
     if (role === 'SUPER_ADMIN' || role === 'INSTITUTION_ADMIN') {
-      academicSection = {
-        title: 'INSTITUTION GOVERNANCE',
-        items: [],
-      };
-      adminSection = { title: '', items: [] };
+      return [
+        { ...primarySection, title: 'Overview' },
+        { title: 'University management', items: [
+          { href: '/admin/overview', label: 'Institution Overview', icon: Layers },
+          { href: '/admin/staff', label: 'Staff & roles', icon: Users },
+          { href: '/admin/departments', label: 'Departments', icon: FolderTree },
+          { href: '/admin/institution', label: 'Institution settings', icon: Building2 },
+        ] },
+        { title: 'Security & oversight', items: [
+          { href: '/admin/reviews', label: 'Access reviews', icon: UserCheck },
+          { href: '/admin/audit-logs', label: 'Audit logs', icon: FileText },
+          { href: '/admin/security', label: 'Security center', icon: ShieldCheck },
+        ] },
+        { title: 'Monitoring', items: [
+          { href: '/admin/academics', label: 'Academic overview', icon: GraduationCap },
+          { href: '/admin/health', label: 'System health', icon: BarChart4 },
+        ] },
+      ];
     } else if (role === 'HOD') {
       academicSection = {
         title: 'DEPARTMENT OBE',
@@ -390,7 +406,7 @@ export default function DashboardLayout({
                     UMS <span className="text-[#F15A24]">• OUTCOME360</span>
                   </div>
                   <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">
-                    School of Computer Science &amp; Engg.
+                    {adminView ? currentUser?.institution?.name : 'School of Computer Science & Engg.'}
                   </span>
                 </div>
               </Link>
@@ -400,12 +416,12 @@ export default function DashboardLayout({
             <div className="hidden md:flex flex-1 max-w-md mx-2">
               <button
                 type="button"
-                onClick={() => setShowSearchModal(true)}
+                onClick={() => adminView ? router.push('/admin/staff') : setShowSearchModal(true)}
                 className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100/90 hover:bg-slate-100 border border-slate-200/80 text-slate-500 text-xs transition cursor-pointer group"
               >
                 <div className="flex items-center gap-2">
                   <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600" />
-                  <span className="truncate">Search students, faculty, course code...</span>
+                  <span className="truncate">{adminView ? 'Search staff directory…' : 'Search students, faculty, course code...'}</span>
                 </div>
                 <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white rounded border border-slate-200 shadow-2xs">
                   Ctrl K
@@ -417,12 +433,11 @@ export default function DashboardLayout({
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               
               {/* Active Term Pill */}
-              <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600">
+{!adminView && (              <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600">
                 <Calendar className="w-3.5 h-3.5 text-[#233876]" />
                 <span className="text-slate-800 font-bold">{selectedTerm}</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
-              </div>
-
+              </div>)}
               {/* Role Indicator Pill */}
               <div className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${roleConfig.badgeBg} ${roleConfig.badgeText} ${roleConfig.border}`}>
                 <Sparkles className="w-3 h-3 text-[#F15A24]" />
@@ -430,7 +445,7 @@ export default function DashboardLayout({
               </div>
 
               {/* Notification Bell with Badge 60 (Exact match to studentums.lpu.in) */}
-              <div className="relative">
+{!adminView && (              <div className="relative">
                 <button
                   type="button"
                   onClick={() => setShowNotifications(!showNotifications)}
@@ -479,8 +494,7 @@ export default function DashboardLayout({
                     </div>
                   </>
                 )}
-              </div>
-
+              </div>)}
               {/* User Avatar Menu Dropdown */}
               <div className="relative">
                 <button
@@ -527,7 +541,7 @@ export default function DashboardLayout({
                           <span>My Role Dashboard</span>
                         </Link>
                         <Link
-                          href="/dashboard"
+                          href={adminView ? '/admin/overview' : '/dashboard'}
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
                         >
@@ -535,12 +549,12 @@ export default function DashboardLayout({
                           <span>Institution Overview</span>
                         </Link>
                         <Link
-                          href="/settings"
+                          href={adminView ? '/admin/institution' : '/settings'}
                           onClick={() => setIsUserMenuOpen(false)}
                           className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 rounded-xl font-medium"
                         >
                           <SettingsIcon className="w-4 h-4 text-slate-400" />
-                          <span>Account Settings</span>
+                          <span>{adminView ? 'Institution settings' : 'Account Settings'}</span>
                         </Link>
                       </div>
 
@@ -566,7 +580,7 @@ export default function DashboardLayout({
         {/* Tier 2: Desktop Horizontal Navigation Bar (Full Width, Crisp & Responsive) */}
         <div className="hidden lg:block border-t border-slate-200 bg-white">
           <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1.5">
+            <nav className={`flex items-center gap-1.5 py-1.5 ${adminView ? "flex-wrap" : "overflow-x-auto scrollbar-none"}`}>
               {allNavItems.map((item) => {
                 const active = isLinkActive(item.href);
                 const Icon = item.icon;
@@ -583,7 +597,7 @@ export default function DashboardLayout({
                   >
                     <Icon className={`w-3.5 h-3.5 shrink-0 transition ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'}`} />
                     <span>{item.label}</span>
-                    {item.badge && (
+                    {item.badge && (!adminView || active) && (
                       <span className={`text-[9px] font-black px-1.5 py-0.2 rounded-md ${
                         active 
                           ? 'bg-white/20 text-white' 
@@ -649,11 +663,10 @@ export default function DashboardLayout({
             </div>
 
             {/* Term indicator in mobile */}
-            <div className="px-5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-600">
+{!adminView && (            <div className="px-5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between text-xs font-medium text-slate-600">
               <span>Active Semester:</span>
               <span className="text-slate-900 font-bold">{selectedTerm}</span>
-            </div>
-
+            </div>)}
             {/* Scrollable Nav Sections */}
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
               {navSections.map((section, idx) => (
@@ -681,7 +694,7 @@ export default function DashboardLayout({
                             <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                             <span>{item.label}</span>
                           </div>
-                          {item.badge && (
+                          {item.badge && (!adminView || active) && (
                             <span className={`text-[9px] font-black px-2 py-0.5 rounded-md ${
                               active 
                                 ? 'bg-white/20 text-white' 
@@ -727,12 +740,12 @@ export default function DashboardLayout({
         <div className="max-w-[1600px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-slate-500">
           <div className="flex items-center gap-2 font-bold text-slate-800">
             <Building2 className="w-3.5 h-3.5 text-[#F15A24]" />
-            <span>Lovely Professional University</span>
+            <span>{adminView ? currentUser?.institution?.name : 'Lovely Professional University'}</span>
             <span className="text-slate-300">•</span>
-            <span className="font-semibold text-slate-600">School of Computer Science &amp; Engineering</span>
+            <span className="font-semibold text-slate-600">{adminView ? 'University administration' : 'School of Computer Science & Engineering'}</span>
           </div>
           <div className="text-[11px] font-medium text-slate-400">
-            Outcome360 OBE &amp; NBA Accreditation Management • Spring 2026-27
+            Outcome360 OBE &amp; NBA Accreditation Management {adminView ? null : '• Spring 2026-27'}
           </div>
         </div>
       </footer>

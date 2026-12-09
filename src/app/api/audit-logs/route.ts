@@ -17,7 +17,10 @@ export async function GET(req: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '50', 10);
     const skip = (page - 1) * limit;
 
-    const whereClause: any = {};
+    const admin = ['SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(session.role);
+    if (admin && !session.institutionId) return NextResponse.json({ error: 'Institution required.' }, { status: 403 });
+    const scope = admin ? { institutionId: session.institutionId } : {};
+    const whereClause: import('@prisma/client').Prisma.AuditLogWhereInput = { ...scope };
 
     // Role-based scoping: Faculty can only see their own actions; Auditors, HODs, Coordinators, Admins can inspect institution-wide logs
     if (session.role === 'FACULTY') {
@@ -63,6 +66,7 @@ export async function GET(req: NextRequest) {
       prisma.auditLog.count({ where: whereClause }),
       prisma.auditLog.findMany({
         select: { action: true },
+        where: scope,
         distinct: ['action'],
       }),
     ]);

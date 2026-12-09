@@ -67,7 +67,9 @@ export type PermissionAction =
  * Auditor has read-only access across all academic entities.
  */
 export function hasPermission(role: string, action: PermissionAction): boolean {
-  if (role === 'SUPER_ADMIN' || role === 'INSTITUTION_ADMIN') return true;
+  if (role === 'SUPER_ADMIN' || role === 'INSTITUTION_ADMIN') {
+    return ['VIEW_DASHBOARD','VIEW_ATTAINMENT','MANAGE_USERS','VIEW_AUDIT_LOGS'].includes(action);
+  }
 
   if (role === 'AUDITOR') {
     // Auditor is strictly read-only across all data

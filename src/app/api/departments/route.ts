@@ -1,3 +1,4 @@
+import { adminFailure, mutate, writeDepartment } from '@/lib/admin/governance';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentSession } from '@/lib/auth/session';
@@ -14,6 +15,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     let requestedInstId = searchParams.get('institutionId') || session.institutionId;
 
+    if (['SUPER_ADMIN','INSTITUTION_ADMIN'].includes(session.role) && (!session.institutionId || requestedInstId !== session.institutionId))
+      return NextResponse.json({ error: 'Institution outside your scope.' }, { status: 403 });
     if (!requestedInstId) {
       const defaultInst = await prisma.institution.findFirst();
       requestedInstId = defaultInst?.id;
@@ -57,78 +60,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const session = await getCurrentSession();
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    if (!isAuthorizedRole(session.role, 'INSTITUTION_ADMIN')) {
-      return NextResponse.json({ error: 'Forbidden: Insufficient privileges' }, { status: 403 });
-    }
-
-    const body = await req.json();
-    const { name, code, description, institutionId } = body;
-
-    if (!name || !code) {
-      return NextResponse.json(
-        { error: 'Department name and unique code are required' },
-        { status: 400 }
-      );
-    }
-
-    const targetInstId = session.role === 'SUPER_ADMIN' ? (institutionId || session.institutionId) : session.institutionId;
-
-    if (!targetInstId) {
-      return NextResponse.json({ error: 'Institution ID required' }, { status: 400 });
-    }
-
-    const cleanCode = code.trim().toUpperCase();
-
-    // Check for existing department with this code in the institution
-    const existing = await prisma.department.findUnique({
-      where: {
-        institutionId_code: {
-          institutionId: targetInstId,
-          code: cleanCode,
-        },
-      },
-    });
-
-    if (existing) {
-      return NextResponse.json(
-        { error: `Department code '${cleanCode}' already exists in this institution` },
-        { status: 409 }
-      );
-    }
-
-    const department = await prisma.department.create({
-      data: {
-        name: name.trim(),
-        code: cleanCode,
-        description: description?.trim() || null,
-        institutionId: targetInstId,
-        status: 'ACTIVE',
-      },
-    });
-
-    await logAuditEvent({
-      userId: session.userId,
-      institutionId: targetInstId,
-      action: 'CREATE_DEPARTMENT',
-      entityType: 'DEPARTMENT',
-      entityId: department.id,
-      details: { name: department.name, code: department.code },
-    });
-
-    return NextResponse.json({ success: true, department }, { status: 201 });
-  } catch (error) {
-    console.error('Create department error:', error);
-    return NextResponse.json(
-      { error: 'Failed to create department' },
-      { status: 500 }
-    );
-  }
+  return mutate(req, (tx, ctx, body) => writeDepartment(tx, ctx, body, true), 201);
 }
 
 export async function PUT(req: NextRequest) {
@@ -137,6 +69,8 @@ export async function PUT(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    if (['SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(session.role)) return mutate(req, (tx, ctx, body) => writeDepartment(tx, ctx, body, false));
 
     const body = await req.json();
     const { id, name, description, status } = body;
@@ -183,10 +117,6 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ success: true, department: updated });
   } catch (error) {
-    console.error('Update department error:', error);
-    return NextResponse.json(
-      { error: 'Failed to update department' },
-      { status: 500 }
-    );
+    return adminFailure(error);
   }
 }
